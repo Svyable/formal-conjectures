@@ -55,6 +55,41 @@ theorem seq_zero (n : ℕ) : seq n 0 = 0 := by
 theorem seq_one (n : ℕ) : seq n 1 = 1 := by
   rw [seq]
 
+/-- For `n = 5`, the least `a₂ > 1` coprime-compatible with `5` and `4` is `2`. -/
+@[category test, AMS 11]
+theorem seq_five_two : seq 5 2 = 2 := by
+  rw [seq]
+  refine le_antisymm (Nat.sInf_le ⟨?_, ?_⟩) (le_csInf ⟨2, ?_, ?_⟩ fun m hm => ?_)
+  · simp [seq_one]
+  · intro i
+    fin_cases i <;> simp [seq_zero, seq_one] <;> decide
+  · simp [seq_one]
+  · intro i
+    fin_cases i <;> simp [seq_zero, seq_one] <;> decide
+  · have := hm.1
+    simp [seq_one] at this
+    omega
+
+/-- For `n = 5`, the next term is `4`: `3` is excluded since `(5 - 3, 5 - 1) = (2, 4) = 2`. -/
+@[category test, AMS 11]
+theorem seq_five_three : seq 5 3 = 4 := by
+  rw [seq]
+  refine le_antisymm (Nat.sInf_le ⟨?_, ?_⟩) (le_csInf ⟨4, ?_, ?_⟩ fun m hm => ?_)
+  · simp [seq_five_two]
+  · intro i
+    fin_cases i <;> simp [seq_zero, seq_one, seq_five_two]
+  · simp [seq_five_two]
+  · intro i
+    fin_cases i <;> simp [seq_zero, seq_one, seq_five_two]
+  · obtain ⟨h1, h2⟩ := hm
+    simp [seq_five_two] at h1
+    by_contra h
+    have : m = 3 := by omega
+    subst this
+    have := h2 ⟨1, by omega⟩
+    simp [seq_one] at this
+    exact absurd this (by decide)
+
 /--
 The sum of `1 / a_i` over those `i` with `0 < a_i < n` that satisfy the predicate `P n a_i`.
 -/
