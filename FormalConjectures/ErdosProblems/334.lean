@@ -38,7 +38,7 @@ def IsSmooth (m a : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ a → p ≤ m
 noncomputable def f (n : ℕ) : ℕ :=
   sInf {m | ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = n ∧ IsSmooth m a ∧ IsSmooth m b}
 
-/-- `1`, `2` and `4` are `2`-smooth, while `3` is not. -/
+/-- `4` is `2`-smooth, while `3` is not. -/
 @[category test, AMS 11]
 theorem isSmooth_examples : IsSmooth 2 4 ∧ ¬ IsSmooth 2 3 := by
   refine ⟨fun p hp hpd => ?_, fun h => ?_⟩
