@@ -70,7 +70,7 @@ for all non-empty $A'\subsetneq A$. What is $\Theta(c(N))$?
 Trivially $c(N) \leq N$, and `erdos_319.variants.lb` gives $c(N) \geq (1 - \frac{1}{e} + o(1))N$,
 so $c(N) = \Theta(N)$. -/
 @[category research solved, question value, AMS 5]
-theorem erdos_319.variants.isTheta (N : ℕ) (c : ℕ → ℝ)
+theorem erdos_319.variants.isTheta (c : ℕ → ℝ)
     (h : ∀ N, IsGreatest
     { (#A : ℝ) | (A) (_ : A ⊆ Finset.Icc 1 N)
       (_ : ∃ δ : ℕ → ℤˣ, ∑ n ∈ A, (δ n : ℚ) / n = 0 ∧
