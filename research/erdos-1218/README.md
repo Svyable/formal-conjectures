@@ -56,7 +56,8 @@ For lex x<y<z, m(x,y) and m(y,z) are distinct comparable nodes. Give the triple 
 
 ## Verification ledger
 
-- Classical lex construction, non-strong-limit proof, block inflation: written proofs; novelty not assessed.
+- Classical lex construction and non-strong-limit proof: **Lean-verified** in [LexColouring.lean](LexColouring.lean), with no `sorry` and only the axioms `propext`, `Classical.choice` and `Quot.sound`. The file proves `2^μ ↛ (μ⁺,4)³`, the same-first-target variant in ZFC, and the corrected relation at `β = ω_{ω+1}` whenever `ℵ_β` is not a strong limit. Lean checks `example`s linking these to the repository statements. Run `lake env lean research/erdos-1218/LexColouring.lean`.
+- Block inflation: written proof; novelty not assessed.
 - Comb obstruction and tree-coloring reduction: written proofs; independent review and Lean formalization pending.
 - Finite regression on depth-three full binary tree: exhaustive test of 59,049 three-color assignments on ten comparable pairs; 43,681 satisfy chain gate, none gives a nonzero monochromatic quadruple; 8,424 of 15,368 rejected assignments do give one. All 256 leaf subsets satisfy equality of the triple-tested and branch-tested comparable pair sets.
 - Finite results do not validate the infinite-cardinal arguments.
