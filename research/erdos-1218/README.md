@@ -6,6 +6,10 @@ Research-only branch based on upstream PR [#8492](https://github.com/google-deep
 
 Put β = ω_{ω+1}, κ = ℵ_β, θ = cf(κ) = ℵ_{ω+1}. The corrected question asks under GCH whether κ⁺ ↛ (κ, (4)_ℵ₀)³. Our stronger goal is the same in ZFC. Komjáth's same-cardinal first target κ⁺ is weaker and follows from classical Erdős–Hajnal–Rado results (1965); do not label it a new open conjecture. The September 2026 correction is recorded in the [research index](https://erdosproblems.ai/wiki/problems/set_theory/E1218). Official problem page: https://www.erdosproblems.com/1218 (direct retrieval failed in this session). Related stepping-up question: https://www.erdosproblems.com/1167. Modern related pair-coloring work: https://arxiv.org/abs/2502.16625 (Garti, Hayut, Shelah; not a solution of 1218).
 
+## Reduction to Erdős #1168
+
+A [provability transfer](PROVABILITY_TRANSFER.md) shows that a ZFC proof of the corrected negative triple relation, even assuming GCH only at and above θ, would give a ZFC proof of the unrestricted pair relation in #1168. The argument preserves all subsets of θ while passing to a model in which ℵ_θ is strong limit. The published question assumes global GCH, which already gives the pair relation.
+
 ## ZFC partial result
 
 For any infinite μ, well-order the binary cube 2^μ and use lexicographic order as the second order. For lex x<y<z, color 1 iff y precedes both x,z in the well-order. A color-1 quadruple requires its two middle elements to precede one another. A zero homogeneous H splits into points that are lex minima or maxima of their well-order tails. Each part is monotone in the well-order and cannot have size μ⁺: by induction every coordinate of such a monotone μ⁺-sequence eventually stabilizes; regularity of μ⁺ bounds all stabilization stages. Thus |H|≤μ.
