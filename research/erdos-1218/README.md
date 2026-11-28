@@ -16,6 +16,10 @@ For any infinite μ, well-order the binary cube 2^μ and use lexicographic order
 
 If κ is singular and not strong limit, choose cf κ≤μ<κ with 2^μ≥κ. König gives cf(2^μ)>μ≥cf κ, hence 2^μ≥κ⁺. Restriction of the preceding coloring proves κ⁺ ↛ (κ,4)³. With μ=κ it also proves the weaker κ⁺ target without GCH. No novelty asserted.
 
+## Constructed ordinal variant and the remaining endpoint
+
+At the corrected index, the classical pair premise gives an explicit triple coloring on κ⁺ excluding positive monochromatic quadruples and zero sets of order type κ+1. A club interval refinement also excludes endpoint-free κ-sets whose supremum misses a prescribed club. A separate sparse-tree rule tests the two close branches at each split. Its limitation is proved by constructing a zero comb when the positive graph in each child is κ-colorable. [Construction, proofs and finite checks](TERMINAL_AND_SPLIT_LINKS.md).
+
 ## Pair premise and its limitation
 
 Under 2^{ℵ_ω}=ℵ_{ω+1}, the classical pair relation θ ↛ (θ,(3)_ℵ₀)² holds (see introduction of Garti–Hayut–Shelah). Partition κ into θ blocks of size <κ. Color within blocks zero and between blocks by the pair witness on θ. A nonzero monochromatic triangle would use three blocks; a zero homogeneous set meets <θ blocks and therefore has size <κ. This proves the pair premise κ ↛ (κ,(3)_ℵ₀)² under the local arithmetic assumption. It does not establish the required triple relation.
