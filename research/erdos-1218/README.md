@@ -22,6 +22,8 @@ Under 2^{ℵ_ω}=ℵ_{ω+1}, the classical pair relation θ ↛ (θ,(3)_ℵ₀)�
 
 For first difference Δ and lex x<y<z, tag a nonzero pair color f({Δ(x,y),Δ(y,z)}) by whether the first difference increases or decreases. A nonzero homogeneous quadruple forces the three consecutive differences to be strictly monotone; the minimum identity for Δ then produces a nonzero f-monochromatic triangle. Zero homogeneous H is equivalent to every D_x(H)={Δ(x,y): y∈H−{x}} being f-zero homogeneous. Merely knowing each D_x has size <κ is insufficient.
 
+The [full-cube classification with auxiliary well-orders](ORDERS_AND_SPARSE_CUBES.md) allows a triple rule to inspect all relative permutations as well as both first differences. Under GCH, even κ initial-type well-orders leave a zero set of size κ whenever positive monochromatic quadruples are excluded. The same note recodes actual meet nodes as first-difference coordinates when the subspace may vary.
+
 ## New comb obstruction (ZFC, author proof)
 
 **Theorem.** If κ is singular strong limit and X⊆2^κ has size κ⁺, there is H⊆X of size κ such that for every x∈H, sup D_x(H)<κ.
