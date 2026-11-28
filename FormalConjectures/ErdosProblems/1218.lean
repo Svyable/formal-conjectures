@@ -41,13 +41,6 @@ with countably many copies of $\kappa$. -/
 noncomputable def targets (κ₀ κ : Cardinal.{0}) : (ω : Ordinal.{0}).ToType → Cardinal.{0} :=
   fun i ↦ if typein (α := (ω : Ordinal.{0}).ToType) (· < ·) i = 0 then κ₀ else κ
 
-/-- Raising the first target raises every target. -/
-@[category API, AMS 3 5]
-theorem targets_mono {κ₀ κ₀' : Cardinal.{0}} (κ : Cardinal.{0}) (h : κ₀ ≤ κ₀') (i) :
-    targets κ₀ κ i ≤ targets κ₀' κ i := by
-  unfold targets
-  split_ifs <;> simp [h]
-
 /-- Colour $0$ has target $\kappa_0$. -/
 @[category test, AMS 3 5]
 theorem targets_zero (κ₀ κ : Cardinal.{0}) :
@@ -91,7 +84,8 @@ $$\aleph_{\beta+1} \not\to (\aleph_\beta,4,\ldots,4)^3$$
 
 A problem of Erdős, Hajnal, and Rado. In [ErHa71] Erdős and Hajnal describe this as the only
 problem of this type (concerning generalisations of Ramsey's theorem for cardinal numbers), not
-involving strongly inaccessible cardinals, that remains unsolved assuming GCH.
+involving strongly inaccessible cardinals, that remains unsolved assuming GCH. It is Problem 1 in
+the update of the Erdős–Hajnal list by Komjáth [Ko25b].
 -/
 @[category research open, question, AMS 3 5]
 theorem erdos_1218 :
@@ -99,23 +93,18 @@ theorem erdos_1218 :
   sorry
 
 /--
-Komjáth [Ko25b, Problem 1] states the problem with first target
-$\lambda=\aleph_{\beta+1}$ instead of $\aleph_\beta$: assuming GCH,
+With first target $\aleph_{\beta+1}$ instead of $\aleph_\beta$, the negative relation holds in
+ZFC:
 $$\aleph_{\beta+1} \not\to (\aleph_{\beta+1},4,4,\ldots)^3.$$
-This follows from `erdos_1218`, see `erdos_1218.variants.komjath_of_erdos_1218`.
+Fix a well-order $\lhd$ of $2^{\aleph_\beta}$ and give a lexicographically ordered triple
+$x<y<z$ colour $1$ if $y\lhd x$ and $y\lhd z$, and colour $0$ otherwise. No $4$-set has colour
+$1$. A $0$-homogeneous set splits into two lexicographically monotone well-ordered sequences, so it
+has size at most $\aleph_\beta$. Restrict the colouring to $\aleph_{\beta+1}\le 2^{\aleph_\beta}$
+points. So this form of the problem is not open.
 -/
-@[category research open, question, AMS 3 5]
-theorem erdos_1218.variants.komjath :
-    GCH → ¬ cardinalPartitionRel (ℵ_ (ω_ (ω + 1) + 1)) 3 ω (targets (ℵ_ (ω_ (ω + 1) + 1)) 4) := by
+@[category research solved, AMS 3 5]
+theorem erdos_1218.variants.same_first_target :
+    ¬ cardinalPartitionRel (ℵ_ (ω_ (ω + 1) + 1)) 3 ω (targets (ℵ_ (ω_ (ω + 1) + 1)) 4) := by
   sorry
-
-/-- The statement of `erdos_1218` implies that of `erdos_1218.variants.komjath`, since a negative
-partition relation stays negative when a target grows. -/
-@[category test, AMS 3 5]
-theorem erdos_1218.variants.komjath_of_erdos_1218
-    (h : GCH → ¬ cardinalPartitionRel (ℵ_ (ω_ (ω + 1) + 1)) 3 ω (targets (ℵ_ (ω_ (ω + 1))) 4)) :
-    GCH → ¬ cardinalPartitionRel (ℵ_ (ω_ (ω + 1) + 1)) 3 ω
-      (targets (ℵ_ (ω_ (ω + 1) + 1)) 4) :=
-  fun hG hrel ↦ h hG (hrel.mono (targets_mono 4 (aleph_le_aleph.2 (Order.le_succ _))))
 
 end Erdos1218
