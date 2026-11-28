@@ -4,7 +4,7 @@
 
 ## 0. Goal and proof obligations
 
-Let k be singular strong limit, t=cf(k), L=k⁺. For the intended instance t=aleph_(omega+1)=mu⁺ and mu=aleph_omega; since k is strong limit, mu is also strong limit. The target is L ↛ (k,(4)_omega)^3. The original problem assumes GCH; the stronger research goal assumes only ZFC. Do not conflate these.
+Let k be singular strong limit, t=cf(k), L=k⁺. For the intended instance t=aleph_(omega+1)=mu⁺ and mu=aleph_omega; the extra assumption that mu is strong limit is used only in sections 3–4 (and follows from the original GCH assumption, not from k being strong limit). The target is L ↛ (k,(4)_omega)^3. The original problem assumes GCH; the stronger research goal assumes only ZFC. Do not conflate these.
 
 <1>1. A countable triple coloring is a witness iff (Safety) no nonzero monochromatic quadruple exists and (Detection) no k-sized zero homogeneous set exists.
 
