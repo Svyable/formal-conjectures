@@ -8,7 +8,7 @@ Authority: [Palomar submission standard](https://github.com/PalomarRegistry/Palo
 
 The official [starter README](https://github.com/PalomarRegistry/PalomarTemplate/blob/main/README.md) requires a full 40-character commit SHA at submission. A SHA-256 Git repository can have green CI yet fail registry intake. Before the first commit and again before pushing/submitting run `git rev-parse --show-object-format` and require `sha1`. Never truncate a SHA-256 hash or assume a conversion preserves commit IDs or CI evidence. Use a fresh SHA-1 repository for migration, retain the historical SHA-256 repository and map old/new snapshots. See [submission-workflow.md](submission-workflow.md).
 
-The latest template also describes `repository.role: substantive-development` or `thin-wrapper` with a pinned 40-character underlying proof commit. Confirm the live metadata schema and template checks rather than relying only on an older schema validation.
+Check the live template/schema for repository metadata; the current starter YAML permits omission of `repository` for ordinary substantive development, and requires a pinned 40-character underlying proof commit for a thin wrapper. Do not rely on an older schema validation.
 
 ## Before preparing a submission
 

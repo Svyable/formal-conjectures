@@ -20,6 +20,8 @@ Before first commit in a local repo, use `git init --object-format=sha1 -b main`
 
 ## Preflight gates
 
+Use the reusable read-only [scripts/preflight.sh](scripts/preflight.sh): copy it outside the proof working tree and run `bash /path/to/preflight.sh NNN` before migration, then `bash /path/to/preflight.sh NNN --remote` after push. The script checks the exact remote main when requested and honors the legacy 1218 URL. It does not replace mathematical or metadata verification.
+
 Run in the actual proof checkout, not the FC fork:
 
 ```sh
@@ -39,12 +41,12 @@ This shell preflight checks identity/transport and required files only, not math
 
 ## Dec 5 recovery ledger: 514
 
-- Existing Svyable/erdos-514 is public, main 2042559128de1859400316b8cf6cb985f006c1bed303e71b3cc1bcef1507997c (64-char); merged PR #1 preserved. [Green CI](https://github.com/Svyable/erdos-514/actions/runs/47538807126) on 64be2a5db44e135010262569ac9e842f2547c23628f350fea4d6de3b453ed8e6. Do not submit this 64-character hash or truncate.
-- User-reported replacement local SHA-1 73a282de5091764cf2d751fced4ec4217fe54e0b. Remote lookup did not establish availability. Recheck local format and exact current SHA after metadata changes; do not hard-code the proposed hash if HEAD changes.
+- Existing Svyable/erdos-514 is public, main 2042559128de1859400316b8cf6cb985f006c1bed303e71b3cc1bcef1507997c (64-char); merged PR #1 preserved. Green CI run 47538807126 (historical repository ID 1484287994; [current location before rename](https://github.com/Svyable/erdos-514/actions/runs/47538807126), [archive location after rename](https://github.com/Svyable/erdos-514-sha256/actions/runs/47538807126)) on 64be2a5db44e135010262569ac9e842f2547c23628f350fea4d6de3b453ed8e6. Do not submit this 64-character hash or truncate.
+- User reports independently reproducing SHA-1 73a282de5091764cf2d751fced4ec4217fe54e0b from the public proof repository. This establishes reported reproducibility, not remote availability; the new metadata commit changes HEAD. Recheck local format and exact current SHA after metadata changes; do not hard-code the proposed hash if HEAD changes.
 - Target recovery: rename original repository to Svyable/erdos-514-sha256 (preserve PRs/history; do not delete); create new empty public Svyable/erdos-514; push the validated local SHA-1 main to the new URL with no force. No duplicate erdos-514-palomar; that older Hayman-only project is superseded, not a second intake target. The connector did not resolve it. Retain any external citations/registry records rather than claiming deletion.
 - Before renaming, ensure local SHA-1 snapshot is complete and back up source, proof and manuscript; record migration provenance and check old/new content diff. Remote admin rename/create and local push were not performed in this session; GitHub connector lacks admin mutations and desktop offline. Check old name and archive name first to avoid collisions.
 - From the verified SHA-1 working tree, only AFTER rename and new public repository creation: `git remote set-url origin https://github.com/Svyable/erdos-514.git`; `git push -u origin main`; `git ls-remote origin refs/heads/main`. Check exact remote commit, files, CI and metadata. If origin is absent add it instead; never push the SHA-256 clone to the new name.
-- Current main metadata (old remote) has no explicit repository.role; inspect replacement YAML using live template/schema. Its opening description uses the weaker uniform-ε wording, whereas Challenge.not_parts_iii negates ∀ f, ∃ ε > 0, ∃ γ. Align abstract with the actual stronger power-comparison result: there exists a transcendental entire f for which no positive exponent and escaping path satisfy the limit. Verify any user-reported local metadata fix; no edits made to old proof repo.
+- Before taking the new SHA-1 snapshot, apply the [reviewed replacement YAML](migration/514/formalization.yaml) to the local proof checkout after diffing against its actual metadata. Both project.description and status.scope now express ∃ f, ∀ ε > 0, ∀ escaping γ, not merely a uniform-exponent refutation. Reviewer line credits Bo only for FC statement/conditional deduction, not direct construction. Validate against the live schema and template, inspect diff, commit, and obtain new SHA-1. The current official template permits omission of repository for ordinary substantive development. No changes made to the historical SHA-256 proof repository.
 - Submit at [intake](https://submit.palomar-registry.org/) with canonical repository and verified 40-char SHA. User completes sign-in and keeps status-page URL. No registry acceptance claimed.
 
 ## Comparator lesson from 514
@@ -57,6 +59,6 @@ User reports original elaborated mismatch despite identical source statements: C
 |---|---|---|
 | 514 | Svyable/erdos-514 (SHA-256 migration pending) | #8514: part (i) requires separate proof + bridge coverage, linter override removed in fork commit daa3a2d; (iii) proof awaiting SHA-1 intake |
 | 460 | Svyable/erdos-460, main 1446c54e54427038b1b8339f2b9df8b582806aae | SHA-1 identifier verified; check proof scope and Comparator; do not claim truncated pointwise divergence |
-| 1218 | Svyable/erdos-1218-palomar, main 251e04670db1149ddab4e1ea00a636d0a2c72d20 | #8492 merged; coordinate rename to erdos-1218 after checking existing links, active agent, registry/version. Do not duplicate or overstate solved variant |
+| 1218 | Svyable/erdos-1218-palomar, main 251e04670db1149ddab4e1ea00a636d0a2c72d20 | #8492 merged; user reports Palomar submission on Nov 28 using this URL. Preserve it as a legacy canonical exception throughout review; do not rename, duplicate, or overstate solved variant |
 
-Recheck all current refs, ownership, and registry status before changes. No new proof repo or submission without authorization. Keep private submission links out of public context.
+Recheck all current refs, ownership, and registry status before changes. Preserve registered or pending submission URLs; naming convention yields to stable registry identity. No new proof repo or submission without authorization. Keep private submission links out of public context.
