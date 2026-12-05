@@ -4,6 +4,12 @@ Updated: 2026-12-05
 
 Authority: [Palomar submission standard](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md), [how to submit](https://palomar-registry.org/how-to-submit), [template](https://github.com/PalomarRegistry/PalomarTemplate), [verification workflow](https://github.com/PalomarRegistry/PalomarSubmission), [registry intake](https://submit.palomar-registry.org/). Read live policies at preparation; this is operational guidance, not a statement that Thomas Bloom personally imposed each rule. Bloom's source-level mathematical objections are recorded separately in research.md.
 
+## Transport is an independent gate
+
+The official [starter README](https://github.com/PalomarRegistry/PalomarTemplate/blob/main/README.md) requires a full 40-character commit SHA at submission. A SHA-256 Git repository can have green CI yet fail registry intake. Before the first commit and again before pushing/submitting run `git rev-parse --show-object-format` and require `sha1`. Never truncate a SHA-256 hash or assume a conversion preserves commit IDs or CI evidence. Use a fresh SHA-1 repository for migration, retain the historical SHA-256 repository and map old/new snapshots. See [submission-workflow.md](submission-workflow.md).
+
+The latest template also describes `repository.role: substantive-development` or `thin-wrapper` with a pinned 40-character underlying proof commit. Confirm the live metadata schema and template checks rather than relying only on an older schema validation.
+
 ## Before preparing a submission
 
 - Search the registry, public proof repos and prior submissions for the exact claim, not only problem number. Determine existing entry ID, version, immutable commit, config and coverage. A related proof is not the same result. Use an existing entry or revision process when appropriate, not a duplicate.
@@ -24,7 +30,7 @@ Challenge imports must resolve to Lean core and the currently allowlisted pinned
 
 ## Evidence gates
 
-1. Build exact Challenge and Solution with pinned versions; ensure the compared declarations are identical in type and definitions, including universe and quantifier choices. Challenge placeholders may be deliberate; Solution must not depend on them.
+1. Build exact Challenge and Solution with pinned versions; ensure the compared declarations are identical in type and definitions, including universe, quantifier and elaborated instance choices. Identical surface syntax can elaborate differently depending on imports; see the 514 instance-path lesson in submission-workflow.md. Challenge placeholders may be deliberate; Solution must not depend on them.
 2. Inspect actual axiom closure for every compared result: only permitted axioms (ordinarily propext, Classical.choice, Quot.sound); no sorryAx, custom axioms, native evaluation trust such as Lean.ofReduceBool, or hidden placeholder dependencies. A local axiom printout supplements but does not replace Comparator.
 3. Run Comparator against the actual config under supported toolchain and verification process. Record exact commit/config, local build and Comparator results separately; do not substitute a successful proof module build for successful comparison.
 4. Check official registry workflow, semantic review and final published entry/version. Record the exact covered declarations and any limitations; a submitted/pending entry is not a registered result. Independent kernel replay and formal-vs-informal review are distinct gates. Never infer correctness or equivalence solely from an entry's existence.
