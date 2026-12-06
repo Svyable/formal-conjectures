@@ -84,8 +84,9 @@ Updates 2.7 and 2.41]). The length in $\lvert z\rvert\leq r$ is at most the leng
 $\lvert z\rvert<2r$, so $\ell(r)=O(r)$ for the open disc used here would make the length in the
 closed disc $O(r)$ too.
 
-We formalise the last question only: the first part asks for a best possible path and an estimate
-in terms of $M(r)$ and has no precise claim to state, so it is not formalised. Reading choices:
+The theorem below formalises the linear-length question. The broader optimisation question
+asks for sharp bounds in terms of $M(r)$; it is not equivalent to this negative answer.
+See the slow-growth counterexample and slow-growth ray variants below. Reading choices:
 $f$ is non-constant (a constant has no path on which $f\to\infty$, which would make the statement
 trivially true); finite order is `Erdos516.OfFiniteOrder`; $\Gamma$ is given by its arc length
 parametrisation `γ` (every rectifiable path on which $f\to\infty$ has infinite length and can be
@@ -100,6 +101,40 @@ theorem erdos_1115 :
     ¬ ∀ f : ℂ → ℂ, Erdos516.OfFiniteOrder f → (¬ ∃ a : ℂ, ∀ z, f z = a) →
       ∃ γ : ℝ → ℂ, IsAsymptoticPath f γ ∧
         ∃ C : ℝ, ∀ᶠ r : ℝ in atTop, lengthInDisc γ r ≤ ENNReal.ofReal (C * r) := by
+  sorry
+
+/-- Circle maximum, used to express the sharp slow-growth threshold in Theorem 1 of [GoEr79]. -/
+noncomputable def maxModulus (f : ℂ → ℂ) (r : ℝ) : ℝ :=
+  ⨆ z : {z : ℂ // ‖z‖ = r}, ‖f z‖
+
+/-- [GoEr79, Theorem 1, pp. 510--513] constructs an entire function of order zero with
+arbitrarily slowly increasing excess over $(\log r)^2$ in the bound for $\log M(r)$, for
+which no asymptotic path has linear length. We include a positive constant in the growth
+bound and express order zero as an exponential growth bound for every positive order.
+
+The paper uses the closed disc; inclusion in the open disc of twice the radius transfers
+the obstruction. This is a precise classical refinement of `erdos_1115`, not a new conjecture.
+No formal proof of the analytic construction is claimed. -/
+@[category research solved, AMS 30]
+theorem erdos_1115.variants.slow_growth_counterexample :
+    ∀ φ : ℝ → ℝ, Tendsto φ atTop atTop →
+      ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ (¬ ∃ a : ℂ, ∀ z, f z = a) ∧
+        (∀ a > (0 : ℝ), ∃ c ≥ (0 : ℝ), ∀ z, ‖f z‖ ≤ c * Real.exp (‖z‖ ^ a)) ∧
+        (∃ C > (0 : ℝ), ∀ᶠ r : ℝ in atTop,
+          Real.log (maxModulus f r) ≤ C * φ r * Real.log r ^ 2) ∧
+        ∀ γ : ℝ → ℂ, IsAsymptoticPath f γ →
+          ¬ ∃ C : ℝ, ∀ᶠ r : ℝ in atTop, lengthInDisc γ r ≤ ENNReal.ofReal (C * r) := by
+  sorry
+
+/-- Hayman's slow-growth ray theorem [Ha60b], also recorded in [HaLi18, Problem 2.41].
+The logarithmic-square growth bound ensures a straight asymptotic ray for a nonconstant
+entire function. Together with [GoEr79, Theorem 1], this locates the classical sharp
+threshold for the guarantee of linear-length asymptotic paths. -/
+@[category research solved, AMS 30]
+theorem erdos_1115.variants.ray_of_log_square_growth :
+    ∀ f : ℂ → ℂ, Differentiable ℂ f → (¬ ∃ a : ℂ, ∀ z, f z = a) →
+      (∃ C > (0 : ℝ), ∀ᶠ r : ℝ in atTop, Real.log (maxModulus f r) ≤ C * Real.log r ^ 2) →
+      ∃ v : ℂ, ‖v‖ = 1 ∧ Tendsto (fun t : ℝ => ‖f ((t : ℂ) * v)‖) atTop atTop := by
   sorry
 
 end Erdos1115
