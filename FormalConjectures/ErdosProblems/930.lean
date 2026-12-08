@@ -153,7 +153,7 @@ theorem exists_pow_of_factorization_dvd {n q : ℕ} (hn : n ≠ 0)
     (h : ∀ p : ℕ, p.Prime → q ∣ n.factorization p) :
     ∃ m : ℕ, m ^ q = n := by
   refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / q), ?_⟩
-  rw [Finset.prod_pow]
+  rw [← Finset.prod_pow]
   calc
     (∏ p ∈ n.primeFactors, (p ^ (n.factorization p / q)) ^ q) =
         ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
@@ -217,5 +217,35 @@ theorem not_isPower_of_bounded_prime_valuation_obstructions {n p₀ : ℕ}
   have hle := Nat.le_of_dvd hv (exponent_dvd_factorization hm p₀)
   obtain ⟨p, _, hp⟩ := h q hq hle
   exact hp (exponent_dvd_factorization hm p)
+
+/-- Explicit square from two disjoint intervals, each of length four.
+This arithmetic identity is checked by kernel reduction, not native_decide. -/
+@[category test, AMS 11]
+theorem two_intervals_length_four_square :
+    (3361826160 : ℕ) ^ 2 =
+      ∏ i : Fin 2, ∏ m ∈ Icc ((![33, 1680] : Fin 2 → ℕ) i)
+        ((![36, 1683] : Fin 2 → ℕ) i), m := by
+  decide
+
+/-- Any valid threshold for the two-interval case must be at least five.
+The witness is [33,36] and [1680,1683], whose combined product is a square.
+This lower bound makes no claim that five suffices or that a threshold exists. -/
+@[category test, AMS 11]
+theorem two_interval_threshold_ge_five (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 2 → ℕ,
+      (∀ i : Fin 2, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin 2, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 2, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    5 ≤ k := by
+  by_contra hk
+  have hk4 : k ≤ 4 := by omega
+  let I₁ : Fin 2 → ℕ := ![33, 1680]
+  let I₂ : Fin 2 → ℕ := ![36, 1683]
+  have hlen4 : ∀ i : Fin 2, 0 < I₁ i ∧ I₁ i + 4 ≤ I₂ i + 1 := by decide
+  have hlen : ∀ i : Fin 2, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1 := by
+    intro i
+    exact ⟨(hlen4 i).1, (Nat.add_le_add_left hk4 _).trans (hlen4 i).2⟩
+  have hdisj : ∀ i j : Fin 2, i < j → I₂ i < I₁ j := by decide
+  exact h I₁ I₂ hlen hdisj ⟨3361826160, 2, by decide, two_intervals_length_four_square⟩
 
 end Erdos930
