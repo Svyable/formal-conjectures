@@ -1,0 +1,37 @@
+name: Erdős 1103 local saturation audit
+on:
+  push:
+    branches: ['research/erdos-1103-extension-pressure']
+    paths: ['research/erdos-1103/lean/**', '.github/workflows/erdos1103-local-saturation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: true
+      - name: Check both proof declarations and reject extra axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true research/erdos-1103/lean/LocalSaturation.lean | tee /tmp/erdos1103-local-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          output = Path('/tmp/erdos1103-local-axioms.txt').read_text()
+          for decl in ('exists_saturating_residue', 'squarefree_seed_local_step'):
+              match = re.search(r"'Erdos1103\." + decl + r"' depends on axioms: \[([^\]]*)\]", output)
+              if not match:
+                  if f"'Erdos1103.{decl}' does not depend on any axioms" in output:
+                      continue
+                  raise SystemExit(f'Missing audit for {decl}')
+              axioms = {x.strip() for x in match[1].split(',') if x.strip()}
+              if axioms - {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f'Unexpected axioms in {decl}: {axioms}')
+          PY
