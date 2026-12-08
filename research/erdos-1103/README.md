@@ -10,7 +10,7 @@ and the minimum over all admissible seeds A of size k is
 
     δ_k = (1/4) ∏_(p odd prime) [1−(1+min(k,(p²−1)/2))/p²].
 
-In fact, −log δ_k ∼ 4 log(1+√2) √k/log k as k→∞. One infinite sequence attains the minimum at **every** prefix size k. This does not give a uniform threshold for counting extensions or resolve #1103.
+In fact, −log δ_k ∼ 4 log(1+√2) √k/log k as k→∞. One infinite sequence attains the minimum at **every** prefix size k. The density calculation alone does not give a uniform threshold for counting extensions or resolve #1103. A [separate quantitative argument](QUANTITATIVE-SATURATION.md) now constructs a prefixwise minimizer with growth exp(O(√n)) and shows how to repair arbitrary seeds.
 
 ## Local counts and passage to actual integers
 
