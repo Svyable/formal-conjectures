@@ -16,16 +16,18 @@ jobs:
           build: false
           test: false
           use-mathlib-cache: true
-      - name: Check all three proof declarations and reject extra axioms
+      - name: Check all six proof declarations and reject extra axioms
         shell: bash
         run: |
           set -euo pipefail
           lake env lean -DwarningAsError=true research/erdos-1103/lean/LocalSaturation.lean | tee /tmp/erdos1103-local-axioms.txt
+          lake env lean -DwarningAsError=true research/erdos-1103/lean/IntervalCount.lean | tee -a /tmp/erdos1103-local-axioms.txt
           python3 - <<'PY'
           import re
           from pathlib import Path
           output = Path('/tmp/erdos1103-local-axioms.txt').read_text()
-          for decl in ('exists_saturating_residue', 'squarefree_seed_local_step', 'squarefree_seed_finite_steps'):
+          for decl in ('exists_saturating_residue', 'squarefree_seed_local_step', 'squarefree_seed_finite_steps',
+                       'card_residue_interval', 'card_residue_interval_error', 'card_residue_set_interval_error'):
               match = re.search(r"'Erdos1103\." + decl + r"' depends on axioms: \[([^\]]*)\]", output)
               if not match:
                   if f"'Erdos1103.{decl}' does not depend on any axioms" in output:

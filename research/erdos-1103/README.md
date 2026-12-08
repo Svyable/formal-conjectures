@@ -63,3 +63,5 @@ Replay from the repository root after fetching the pinned Mathlib cache:
 ```sh
 lake env lean -DwarningAsError=true research/erdos-1103/lean/LocalSaturation.lean
 ```
+
+[`lean/IntervalCount.lean`](lean/IntervalCount.lean) adds the exact count in `[X,X+H)` of one residue class and its strict rounding bound, then the additive rounding bound for any finite set of classes. The three new declarations pass with warnings as errors and the same standard axioms. Run `lake env lean -DwarningAsError=true research/erdos-1103/lean/IntervalCount.lean`. The next step is to index the CRT classes by forbidden-residue tuples and wire these bounds into Bonferroni. The full sieve remains a written proof.
