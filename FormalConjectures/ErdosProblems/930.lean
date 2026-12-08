@@ -145,4 +145,77 @@ theorem interval_power_free_of_valuation_obstructions
   intro I₁ I₂ hlen hdisj
   exact not_isPower_of_prime_valuation_obstruction (hk I₁ I₂ hlen hdisj)
 
+/-- Converse to the valuation obstruction for a nonzero integer:
+if every prime valuation is divisible by q, the integer is a q-th power.
+The base is constructed from the same prime factors with divided exponents. -/
+@[category test, AMS 11]
+theorem exists_pow_of_factorization_dvd {n q : ℕ} (hn : n ≠ 0)
+    (h : ∀ p : ℕ, p.Prime → q ∣ n.factorization p) :
+    ∃ m : ℕ, m ^ q = n := by
+  refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / q), ?_⟩
+  rw [Finset.prod_pow]
+  calc
+    (∏ p ∈ n.primeFactors, (p ^ (n.factorization p / q)) ^ q) =
+        ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
+          apply Finset.prod_congr rfl
+          intro p hp
+          rw [← pow_mul, Nat.div_mul_cancel (h p (Nat.prime_of_mem_primeFactors hp))]
+    _ = n := (Nat.prod_primeFactors_pow_factorization hn).symm
+
+/-- Exact arithmetic characterization of perfect powers, not just a sufficient test.
+Zero is excluded here because its factorization is empty by convention. -/
+@[category test, AMS 11]
+theorem isPower_iff_prime_valuation_dvd {n : ℕ} (hn : n ≠ 0) :
+    IsPower n ↔ ∃ q : ℕ, q.Prime ∧
+      ∀ p : ℕ, p.Prime → q ∣ n.factorization p := by
+  constructor
+  · intro h
+    obtain ⟨q, hq, m, hm⟩ := (isPower_iff_prime_exponent n).mp h
+    exact ⟨q, hq, fun p _ => exponent_dvd_factorization hm p⟩
+  · rintro ⟨q, hq, h⟩
+    obtain ⟨m, hm⟩ := exists_pow_of_factorization_dvd hn h
+    exact ⟨m, q, hq.one_lt, hm⟩
+
+/-- The valuation of an interval product is a sum over all its factors.
+Only positivity of left endpoints is needed, not disjointness or length. -/
+@[category test, AMS 11]
+theorem interval_product_factorization_sum {r : ℕ} (I₁ I₂ : Fin r → ℕ)
+    (hpos : ∀ i, 0 < I₁ i) (p : ℕ) :
+    (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m).factorization p =
+      ∑ i : Fin r, ∑ m ∈ Icc (I₁ i) (I₂ i), m.factorization p := by
+  have hne (i : Fin r) (m : ℕ) (hm : m ∈ Icc (I₁ i) (I₂ i)) : m ≠ 0 :=
+    (lt_of_lt_of_le (hpos i) (mem_Icc.mp hm).1).ne'
+  rw [Nat.factorization_prod_apply (fun i _ => Finset.prod_ne_zero_iff.mpr (hne i))]
+  apply Finset.sum_congr rfl
+  intro i _
+  exact Nat.factorization_prod_apply (hne i)
+
+/-- A prime occurring in just one factor of a finite nonzero product retains exactly
+its original valuation. This isolates a sufficient condition preventing cancellation. -/
+@[category test, AMS 11]
+theorem factorization_prod_eq_single_of_not_dvd {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (a : ι → ℕ) (i : ι) (p : ℕ)
+    (ha : ∀ j, a j ≠ 0) (h : ∀ j, j ≠ i → ¬ p ∣ a j) :
+    (∏ j, a j).factorization p = (a i).factorization p := by
+  rw [Nat.factorization_prod_apply (fun j _ => ha j)]
+  apply Finset.sum_eq_single i
+  · intro j _ hji
+    exact Nat.factorization_eq_zero_of_not_dvd (h j hji)
+  · simp
+
+/-- A single positive valuation bounds the prime exponent of any perfect-power
+representation. Thus only finitely many prime exponents need to be obstructed
+for a fixed product. This does not supply a uniform interval length threshold. -/
+@[category test, AMS 11]
+theorem not_isPower_of_bounded_prime_valuation_obstructions {n p₀ : ℕ}
+    (hv : 0 < n.factorization p₀)
+    (h : ∀ q : ℕ, q.Prime → q ≤ n.factorization p₀ →
+      ∃ p : ℕ, p.Prime ∧ ¬ q ∣ n.factorization p) :
+    ¬ IsPower n := by
+  intro hn
+  obtain ⟨q, hq, m, hm⟩ := (isPower_iff_prime_exponent n).mp hn
+  have hle := Nat.le_of_dvd hv (exponent_dvd_factorization hm p₀)
+  obtain ⟨p, _, hp⟩ := h q hq hle
+  exact hp (exponent_dvd_factorization hm p)
+
 end Erdos930
