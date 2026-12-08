@@ -1,151 +1,132 @@
-# Formal Conjectures
+# Erdős Problem 514(iii)
 
-[![.github/workflows/push_master.yml](https://github.com/google-deepmind/formal-conjectures/actions/workflows/build-and-docs.yml/badge.svg)](https://github.com/google-deepmind/formal-conjectures/actions/workflows/build-and-docs.yml)
-[![arXiv](https://img.shields.io/badge/arXiv-2605.13171-b31b1b.svg)](https://arxiv.org/abs/2605.13171)
-[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/google-deepmind/formal-conjectures)
-[![project chat](https://img.shields.io/badge/zulip-join_chat-brightgreen.svg)](https://leanprover.zulipchat.com/#narrow/channel/524981-Formal-conjectures)
+Direct alternating-exponential counterexamples for the power and prescribed divergent comparison readings of Erdős 514(iii). The negative power and arbitrary-prescribed-comparison theorems are independently verified and merged. The unconditional adaptive positive theorem is independently verified and merged. The countable-family obstruction is Lean/axiom-verified and merged. The unconditional cardinal classification and small-menu strengthening are also Lean/axiom-verified and merged in PR #11, with independent cardinal replay passed (see Cardinal classification below).
 
-A collection of formalised statements of conjectures in
-[Lean](https://leanprover.github.io/lean4/doc/whatIsLean.html), using
-[mathlib](https://github.com/leanprover-community/mathlib4).
+## Results and verification status
 
-Explore the docs: [Formal Conjectures Documentation](https://google-deepmind.github.io/formal-conjectures/)
+| Result | Status |
+| --- | --- |
+| No fast path under Hayman's growth hypotheses | Lean proof imported from the supplied Palomar project; previously reported kernel/Comparator checked |
+| Negative answer conditional on existence of a Hayman function | Lean proof imported |
+| One explicit entire function defeating every positive power of the maximum modulus | Lean-verified: `Erdos514.DirectConstruction.directConstruction` |
+| Unconditional negative answer in the exact upstream power-comparison formulation | Lean and independent kernels verified in [PR #1](https://github.com/Svyable/erdos-514/pull/1) and [run 47538807126](https://github.com/Svyable/erdos-514/actions/runs/47538807126) |
+| Counterexample for each prescribed divergent comparison function (same witness defeats all powers) | `Erdos514.prescribed_comparison`; initial Lean build and axiom audit [passed](https://github.com/Svyable/erdos-514/actions/runs/47572390774); independent replay [passed](https://github.com/Svyable/erdos-514/actions/runs/47572877434) |
+| No universal divergent comparison function | `Erdos514.not_exists_universal_comparison`; independently verified in [PR #2](https://github.com/Svyable/erdos-514/pull/2) |
+| Adaptive comparison given an escaping path with diverging modulus | Lean/axiom-verified in [PR #3](https://github.com/Svyable/erdos-514/pull/3) |
+| Adaptive comparison for every transcendental entire function, on a superpolynomial path | `Erdos514.adaptive_comparison`; independently verified in [PR #4](https://github.com/Svyable/erdos-514/pull/4) and [run 47587081292](https://github.com/Svyable/erdos-514/actions/runs/47587081292) |
 
-Join our [channel on the leanprover Zulip](https://leanprover.zulipchat.com/#narrow/channel/524981-Formal-conjectures)
+The classical result asserts that there is a single entire function \(f\), algebraically transcendental over \(\mathbb C[z]\), such that for every \(\varepsilon>0\) and every continuous path \(\gamma\) with \(|\gamma(t)|\to\infty\),
 
-## Goals
+$$
+\liminf_{t\to\infty}\frac{|f(\gamma(t))|}{M_f(|\gamma(t)|)^\varepsilon}=0,\qquad
+M_f(r)=\max_{|z|=r}|f(z)|.
+$$
 
-While there is a growing corpus of formalised theorems including proofs, there
-is a lack of open conjectures where only the statement has been formalised. This
-would be useful for a few reasons. It could
+The proof constructs \(f(z)=\sum_{n\ge1}\exp(\lambda_n((-1)^{n+1}z-n-1/2))\), where \(\lambda_0=0\) and \(\lambda_n=2n(n+1)(\lambda_{n-1}+n)\). Alternating semicircle bounds and a bounded imaginary axis obstruct every escaping path. For arbitrary prescribed \(\Phi\to+\infty\), choose the coefficients recursively to also defeat \(\Phi(M_f)\). The function may depend on \(\Phi\).
 
-*   Become a great benchmark for automated theorem provers and automated
-    formalisation tools.
-*   Help clarify the precise meaning of conjectures through formalisation.
-*   Encourage the expansion of `mathlib` by highlighting needed definitions.
+## Repository
 
-It is our hope that this initiative will form the seed of a much richer dataset of
-formalised conjectures.
+- [Manuscript (LaTeX)](paper/erdos514.tex): self-contained proof, precise quantifiers, provenance and limitations.
+- [Defs](Erdos514/Defs.lean): definitions ported from Formal Conjectures.
+- [FastPath](Erdos514/FastPath.lean): original Hayman-based proofs.
+- [Challenge](Challenge.lean) and [Solution](Solution.lean): matching Comparator statements and proofs. Challenge is intentionally a statement-only harness; it is not a proof artifact.
+- [DirectConstruction](Erdos514/DirectConstruction.lean): explicit series and precise witness proposition.
+- [Foundations](Erdos514/Foundations.lean): coefficient bounds, summability, entire limit and imaginary-axis bound.
+- [Bounds](Erdos514/Bounds.lean): real growth, maximum modulus, alternating semicircle estimates.
+- [PathBarrier](Erdos514/PathBarrier.lean) and [SmallRatio](Erdos514/SmallRatio.lean): geometric argument and arbitrarily late small ratios.
+- [Transcendence](Erdos514/Transcendence.lean): algebraic transcendence, full witness, unconditional negative answer.
+- [PrescribedComparison](Erdos514/PrescribedComparison.lean): generalized coefficient schedule, uniform eventual comparison thresholds and the arbitrary-comparison witness.
+- [Direct proof entry point](DirectProof.lean) and [axiom audit](research/DirectAudit.lean).
+- [Proof map and remaining scope](research/ROADMAP.md).
+- [Comparator configuration](comparator.json): matches the original reduction statements, unconditional power negative answer, prescribed comparison, explicit negation of a universal comparison, the adaptive positive theorem, exact liminf statements, and countable-menu negation.
 
-### Note on Formalisation Accuracy
+## Reproduce
 
-Formalizing mathematical statements without proofs is inherently challenging.
-Subtle inaccuracies can arise where the formal statement might not perfectly
-capture the nuances of the original conjecture. To mitigate this issue, we will
-rely on careful human review of contributions, and plan to periodically leverage
-AlphaProof to help identify potential misformalisations.
+Install [elan](https://github.com/leanprover/elan) and use the pinned toolchain and Mathlib manifest. From the repository root:
 
-## Contributing
+    lake exe cache get
+    lake build
+    lake env lean research/DirectAudit.lean
+    lake env lean research/Audit.lean
+    bash scripts/verify-comparator.sh
 
-Contributions are most welcome — consider adding (or even just opening an issue
-describing) your favourite conjecture. See [CONTRIBUTING.md](./CONTRIBUTING.md)
-for the full contribution guide, including ways to contribute, the
-step-by-step process, file structure conventions, attribute usage, and style
-guidelines.
+Comparator requires its bundled executables and bubblewrap on a supported system. Compile the paper with a standard TeX Live installation:
 
-## Usage, Structure & Features
+    cd paper
+    pdflatex -halt-on-error -interaction=nonstopmode erdos514.tex
+    pdflatex -halt-on-error -interaction=nonstopmode erdos514.tex
 
-This is a Lean 4 project managed with `lake` and a dependency `mathlib`. You
-first need to
-[install elan, lake, lean and if you want vscode](https://leanprover-community.github.io/get_started.html)
-and then run
+Verification evidence is the [CI run](https://github.com/Svyable/erdos-514/actions) for the exact revision being inspected. A proof is certified only after the Lean build and axiom audits pass; the Comparator job separately checks statement fidelity and replays the exported proofs with the toolchain's NanoDa and con-ron kernels. The intentionally admitted challenge declarations are not imported by the solution. The direct witness proof has no Hayman existence hypothesis. No registry submission or institutional endorsement is implied.
 
-```bash
-lake exe cache get
-lake build
-```
+## Provenance and scope
 
-### Directory structure
+- [Erdős Problem 514](https://www.erdosproblems.com/514) and its [discussion](https://www.erdosproblems.com/forum/thread/514).
+- W. K. Hayman, *On the growth of integral functions on asymptotic paths*, J. Indian Math. Soc. (N.S.) 24 (1960), 251–264.
+- Hayman and Lingham, [Research problems in function theory](https://arxiv.org/abs/1809.07200), Problem 2.6.
+- [Yuta Oriike's alternating-exponential note](https://github.com/yuta0x89/ErdosProblems/blob/main/notes/514/erdos_514_third_question_forum_note.tex), with revised historical attribution to Hayman's Theorem 2 in the [May 10, 2026 discussion](https://www.erdosproblems.com/forum/user/YutaOriike). The mathematical construction is adapted with fixed radii, an explicit recurrence, uniform eventual thresholds (no monotonicity assumption), and a proof of algebraic transcendence over C[z]. No external Lean source was copied for the direct negative construction. The positive adaptive proof separately imports the attributed part-(i) formalization.
+- [Formal Conjectures PR #8514](https://github.com/google-deepmind/formal-conjectures/pull/8514), from which the original formalization was ported via the supplied Palomar bundle.
 
-The directory structure is organised by the type of sources of the conjectures.
-There are two special directories:
+No novelty, external endorsement, or registry acceptance is claimed. The adaptive reading uses the attributed part-(i) formalization; path length (part ii) is separate. The original alternating-exponential construction does not prove Hayman's exact existence statement; the later localized Laplace construction proves the discrete radial-envelope property used in the cardinal classification.
 
--   `FormalConjecturesUtil` contains utilities like the
-    [`category` attribute](./FormalConjecturesUtil/Attributes/Basic.lean), the
-    [`question` attribute](./FormalConjecturesUtil/Attributes/Basic.lean) and some
-    linters.
--   `FormalConjecturesForMathlib` contains code potentially suitable to be upstreamed to
-    [mathlib](https://github.com/leanprover-community/mathlib4). Here we follow
-    mathlib's directory structure.
+Maintainer: Sven Hardy Benson. Research and formalization developed with AI assistance (Claude and ChatGPT). Apache-2.0; original definitions and ported proof credit the Formal Conjectures authors. Independent project, not affiliated with Google DeepMind or the Lean FRO.
 
-For details on the `@[category]`, `@[formal_proof]`, `@[AMS]`, `@[question]` attributes
-that statements in this repository use, see
-[CONTRIBUTING.md](./CONTRIBUTING.md).
+## Adaptive comparison (positive quantifier order)
 
-## Versioning
+If the divergent comparison can depend on the entire function, the answer is positive. The [selection lemma](Erdos514/AdaptiveComparison.lean) is Lean/axiom verified in PR #3. The unconditional `Erdos514.adaptive_comparison` combines it with [HongJin HE's imported part-(i) proof](Erdos514/ImportedPartI/NOTICE.md), retaining superpolynomial growth on the same path; the exact theorem passed Lean, NanoDa and con-ron. The imported proof is attributed, not claimed as original work. The distinct path-length question is not settled by this construction.
 
-This repo will track the monthly tagged releases of mathlib (which correspond to
-Lean releases), rather than tracking mathlib master.
+## Countable comparison families and exact lower limits
 
-To minimize friction when adding problem statements that need definitions that
-are not yet in mathlib, such definitions can be added to the `FormalConjecturesForMathlib`
-directory. This ensures that the addition of these problems to
-formal-conjectures is not locked to the mathlib release cadence.
+One witness defeats every member of any preassigned countable family of divergent comparisons, even if the index is chosen after f. The [countable theorem](Erdos514/CountableComparison.lean) passed Lean and its axiom audit in [PR #5](https://github.com/Svyable/erdos-514/pull/5). The public `countable_comparison_liminf`, `prescribed_comparison_liminf` and `not_exists_countable_comparison_menu` are additional exact Comparator targets, subject to current CI. The real-valued liminf bridge proves eventual nonnegativity and arbitrarily late smallness, rather than relying on a notational substitution.
 
-When `lean-toolchain` is updated on `main`, a GitHub Actions workflow
-automatically adds a git tag of the form `v4.{X}.{Y}`, following mathlib's
-tagging convention.
+## Dedication and structured proof
 
-Stable benchmark snapshots are tagged using the format
-`bench-v{N}-lean4.{X}.{Y}`, where:
+Dedicated to Leslie Lamport and Paul Erdős, for the discipline of proof and the inexhaustibility of mathematical questions. This dedication is an expression of respect, not an attribution of authorship or endorsement. The manuscript now includes the cardinal classification in a numbered dependency-oriented proof, alongside the original 514(iii) results. The separate `CardinalChallenge.lean` and `CardinalSolution.lean` specify the unconditional radial envelope and cardinal equality; `comparator-cardinal.json` is their independent replay configuration. `Erdos514/SmallMenu.lean` strengthens the lower bound: for any menu with fewer members than the dominating number, one transcendental entire function has quotients with lower limit zero for every member on every escaping path (`small_menu_liminf`). It also proves that the dominating number is uncountable and at most the continuum, so `ℵ₀ < universalNumber ≤ 𝔠`, and that the feasible sizes agree with no hypothesis. The needed radial-envelope property is proved directly in `SectorSpikes`, without assuming Hayman's theorem. Certification is determined by CI for the exact revision. See the repository provenance notices for the imported part-(i) proof and earlier mathematical sources.
 
--   **`v{N}` (Benchmark version):** Identifies the set of problems included in
-    the benchmark. The benchmark version is bumped whenever problems are added,
-    removed, or when misformalizations are corrected.
--   **`lean4.{X}.{Y}` (Lean version):** Identifies the Lean 4 toolchain
-    version used for that snapshot.
 
-Tags are immutable: fixes to misformalizations are never patched into an existing
-benchmark version but instead go into `v{N+1}`.
+## Cardinal classification (Lean-verified)
 
-## Citing formal-conjectures
-If your work has used formal-conjectures, please consider citing it via
-```
-@misc{FormalConjectures,
-  author       = {{The Formal Conjectures Authors}},
-  title        = {{T}he {F}ormal {C}onjectures {R}epository},
-  year         = {2025},
-  url          = {https://github.com/google-deepmind/formal-conjectures},
-}
+The minimum cardinality of a universal menu of divergent comparison
+functions is the dominating number of the continuum:
 
-@article{FormalConjecturesPaper,
-  authors = {Firsching, Moritz and Lezeau, Paul and Mercuri, Salvatore
-    and Horv{\'a}th, Mikl{\'o}s Z and Dillies, Ya{\"e}l and S{\"o}nne, Calle and Wieser, Eric and
-    Zhang, Fred and Hubert, Thomas and Ag{\"u}era y Arcas, Blaise and Kohli, Pushmeet},
-  title = {{F}ormal {C}onjectures: {A}n {O}pen and {E}volving {B}enchmark for {V}erified {D}iscovery in {M}athematics},
-  year = {2026},
-  url = {https://arxiv.org/abs/2605.13171v1},
-}
-```
+$$
+\aleph_0 < \mathfrak u_{514} = \mathfrak d \le 2^{\aleph_0}.
+$$
 
-## Licensing
+The unconditional Lean theorem is
+[SectorSpikes.exact_threshold_unconditional](Erdos514/SectorSpikes.lean).
+The explicit Laplace construction discharges the radial-envelope hypothesis
+rather than postulating Hayman's existence theorem.
+[SmallMenu.lean](Erdos514/SmallMenu.lean) strengthens the lower bound:
+for every family indexed by a type of cardinality below \(\mathfrak d\),
+one entire transcendental function defeats every comparison on every
+escaping path. The existing theorem expresses arbitrarily late small
+values; the public cardinal wrapper additionally expresses the literal
+real-valued filter lower limit.
 
-Copyright 2025 The Formal Conjectures Authors. All software is licensed under the Apache License,
-Version 2.0 (Apache 2.0); you may not use this file except in compliance with
-the Apache 2.0 license. You may obtain a copy of the Apache 2.0 license at:
-https://www.apache.org/licenses/LICENSE-2.0
+Evidence: commit [069a4e3](https://github.com/Svyable/erdos-514/commit/069a4e3a817ee604e44279036393c9921a993d6b2078b2489533e754ac871517),
+[16-declaration Laplace and six-declaration SmallMenu axiom audit](https://github.com/Svyable/erdos-514/actions/runs/47646822835),
+and [cardinal minimum audit](https://github.com/Svyable/erdos-514/actions/runs/47646822808)
+passed. Only propext, Classical.choice, Quot.sound were reported.
+PR #11 was merged. The [first independent cardinal replay](https://github.com/Svyable/erdos-514/actions/runs/47646822864)
+failed at exported statement matching, after successful compilation.
+The revised challenge and solution use shared proof-free proposition
+definitions and list each definition as a Comparator target. The
+[revised independent cardinal replay](https://github.com/Svyable/erdos-514/actions/runs/47647820285)
+passed, and the replay remains green on current `main`
+([run 47707232354](https://github.com/Svyable/erdos-514/actions/runs/47707232354)
+at `0dd0fb7`).
 
-All other materials are licensed under the Creative Commons Attribution 4.0
-International License (CC-BY). You may obtain a copy of the CC-BY license at:
-https://creativecommons.org/licenses/by/4.0/legalcode.
+Reproduce the cardinal results, in addition to the original checks:
 
-The content may be based on third party sources and may in some cases include
-third party content. The original source for each conjecture is indicated by a
-URL within the source file. Third party content may be subject to different
-licensing requirements. In particular:
+    lake build Erdos514.SmallMenu CardinalSolution
+    lake env lean research/LaplaceAudit.lean
+    lake env lean research/SmallMenuAudit.lean
+    lake env lean research/CardinalPublicationAudit.lean
+    bash scripts/verify-comparator.sh comparator-cardinal.json
 
--   Material from Wikipedia articles, MathOverflow and the OEIS is released under the
-    Creative Commons Attribution-Share-Alike License 4.0.
--   Material from bbchallenge.org is used under the Creative Commons Attribution
-    4.0 International License.
--   Material from the Equational Theories Project is used under Apache-2.0.
--   Material from arXiv is used under the licence applicable to the relevant
-    paper, as indicated at the URL within the source file.
+No mathematical priority or registry acceptance is claimed.
 
-Unless required by applicable law or agreed to in writing, all software and
-materials distributed here under the Apache 2.0 or CC-BY license are distributed
-on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
-express or implied. See the licenses for the specific language governing
-permissions and limitations under those licenses.
 
-This is not an official Google product.
+## Formal Conjectures integration
+
+See [the upstream proof package](research/UpstreamSubmission.md) for exact declaration-name replay and registry submission preparation. The long proofs remain in this repository; a Palomar registry entry has not yet been claimed.
