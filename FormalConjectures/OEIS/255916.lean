@@ -26,6 +26,22 @@ $P_8(x) = x(3x - 2)$ ($x \ge 0$), and a nonagonal number $P_9(y) = \frac{y(7y - 
 
 *References:*
 - [A255916](https://oeis.org/A255916)
+
+## Numerical evidence concerning the classifications
+
+[Issue #9678](https://github.com/google-deepmind/formal-conjectures/issues/9678) reports
+unlisted pairs that may be universal. An independent finite search with the same index domains
+($z \in \mathbb{Z}$ and $x, y \in \mathbb{N}$) found representations for every integer from
+$0$ to $10^6$ for the following unlisted pairs $(j, k)$:
+
+* Generalized heptagonal: $(3, 34), (3, 35), (3, 36), (3, 37), (3, 38), (3, 40),
+  $(3, 43), (4, 38)$.
+* Generalized pentagonal: $(3, 57)$.
+
+For comparison, the first missing integers for the unlisted heptagonal pair $(3, 33)$ and
+pentagonal pair $(3, 39)$ are $108$ and $923$, respectively.
+These finite checks do not establish universality or refute either conjecture.
+The statements below retain Sun's original classifications.
 -/
 
 @[expose] public section
