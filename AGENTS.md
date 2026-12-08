@@ -117,66 +117,77 @@ Before requesting review, check that:
 - `FormalConjecturesForMathlib/` contains no `sorry`
 - the diff contains only intended files and changes
 
-## Gap hunt and burner operating standard (research branches)
+## Research operating standard (Svyable research branches)
 
-This section governs the gap hunt and every research burner. It does not change
-the scope of upstream Formal Conjectures. Keep research proofs and exploratory
-artifacts in designated research branches or companion repositories. The
-upstream statement, proof, Palomar, and contribution rules above remain binding.
+This section applies to the gap hunt and every burner (an isolated research
+campaign or agent). Carry it into each new research branch and burner task.
+It supplements, never overrides, upstream statement and proof requirements.
+Keep the upstream mirror clean. Research notes, speculative arguments, and
+failed attempts belong in research artifacts, not upstream Lean files.
 
-Use the following pipeline for each target: scan → spec → define → attack →
-concentrate → certify → reduce. Iterate when evidence requires it; do not skip
-the specification or certification gates.
+**Scan → spec → define → attack → concentrate → certify → reduce.**
 
-1. **Scan (reuse before construction).** Read the original problem and current
-   status. Search literature, existing formalizations, Mathlib, shared libraries,
-   and earlier failed attacks. Record exact sources, hypotheses, reusable results,
-   unresolved dependencies, and ownership. Avoid duplicate burner work.
-2. **Spec (Lamport-style backwards reasoning).** Pin a source-faithful Lean
-   statement of the full target or a complete reduction to an identified result.
-   Work backwards from that statement into a proof skeleton and explicit missing
-   lemmas. Record quantifiers, domain, assumptions, boundary cases, and the
-   criterion for closure. Do not begin proof construction against an ambiguous
-   or unpinned target. An exploratory sketch is not a pinned proof specification.
-3. **Define (Alpöge-style definition-first).** Search for existing definitions
-   and APIs; construct the missing abstraction when it is the actual bottleneck.
-   Check that definitions are nonvacuous, match the intended mathematics, and
-   expose the needed invariants. Prove equivalences and bridge lemmas where
-   necessary. Do not redefine the problem to make it easier.
-4. **Attack (truth-first propose–verify–repair).** Test candidate lemmas with
-   exact small cases, counterexamples, and Lean. Retain failed attempts and
-   counterexamples when informative. Separate proved statements, conditional
-   results, bounded computations, heuristics, and open gaps. Use reproducible
-   traces rather than persuasive narrative as evidence.
-5. **Concentrate (best-first by leverage).** Rank the frontier by downstream
-   proof obligations discharged, reuse across targets, tractability, and evidence
-   of a genuine obstruction. Prioritize the lemma or definition that changes
-   the outcome, not the easiest isolated theorem. Re-rank after each material
-   result. Maintain explicit dependencies and avoid parallel duplication.
-6. **Certify (Lean as arbiter).** Build the changed proof scope with the pinned
-   toolchain and record commands, revision, outcomes, and axiom audit. Use
-   `#print axioms` on the deliverable; reject `sorryAx`, unjustified custom
-   axioms, or dependencies that conceal unproved obligations. List intentional
-   hypotheses and permitted foundation axioms explicitly. A clean build alone
-   does not establish source fidelity or mathematical novelty. Audit both before
-   making claims. Keep propose–verify–repair traces as review artifacts.
-7. **Reduce (full solutions and reductions).** A certified proof of the full
-   statement, or a certified implication from an explicitly named residual
-   problem to the full statement, is a first-class deliverable. For a reduction
-   of A to B, prove B → A with all domain and hypothesis translations; record
-   whether B is known, conditional, or open. If B is open, queue B as the next
-   target and leave A open. Never present an isolated lemma, barrier, finite
-   computation, or conditional proof as an unconditional solution. Such results
-   may be committed as accurately labeled research progress.
+1. **Scan.** Read the original problem, its exact Lean statement, known
+   results, literature, Mathlib, and neighboring definitions. Record sources,
+   existing reductions, and known obstructions. Search for counterexamples
+   and degenerate cases before assuming the statement is correct.
+2. **Spec (Lamport-style, backwards).** Pin the source-faithful full target,
+   quantifiers, hypotheses, and intended conclusion at a specific revision.
+   Work backward from the conclusion to a dependency skeleton of exact
+   lemma statements. Mark each node known, missing, or blocked. Pin the
+   resulting gap list and acceptance criteria before attempting proofs.
+   A reduction target must include the exact original problem, the exact
+   destination statement, and the direction of implication required.
+   Do not silently weaken or replace a target; record and justify any
+   specification revision and revalidate its dependencies.
+3. **Define (Alpöge-style).** Search for existing mathematical structures
+   and APIs that express the skeleton. When the right definition does not
+   exist, construct it, checking non-vacuity, boundary cases, equivalences
+   and compatibility with existing definitions. Recompute the skeleton
+   after a definition changes. Do not introduce a definition that merely
+   renames the desired conclusion or assumes the missing result.
+4. **Attack (propose–verify–repair).** Explore proof routes, reductions,
+   counterexamples, and computational experiments against the pinned spec.
+   Give each burner an exact target and isolated branch or worktree.
+   Preserve failed attempts and useful intermediate results with their
+   dependencies, commands, revisions, and observed errors. Treat numerical
+   evidence as evidence, not as a proof of an unrestricted theorem.
+5. **Concentrate.** Rank the frontier best-first by leverage: which single
+   missing lemma would unlock the largest portion of the full dependency
+   skeleton or eliminate the most consequential obstruction? Prefer a
+   decisive lemma to many easy peripheral lemmas. Break ties by tractability,
+   dependency cost, and the value of falsification. Re-rank when evidence
+   changes; stop or redirect burners pursuing dominated routes.
+6. **Certify (truth-first).** Lean's kernel is the arbiter of formal proof.
+   Build the changed scope with the pinned toolchain and warning policy,
+   inspect the exact theorem and transitive axioms (e.g. `#print axioms`),
+   and reject new axioms, `sorryAx`, hidden assumptions, or changed goals as
+   substitutes for proof. Respect repository-approved foundational axioms
+   and proof policy. Capture commands, outputs, toolchain and commit
+   revisions, theorem names, and verification traces as review artifacts.
+   For computational certificates, retain reproducible inputs, exact
+   verifier code, bounds and outputs, and distinguish externally verified
+   computation from kernel certification. If the required build or
+   verification cannot run, label the artifact unverified; do not claim
+   certification, a solved problem, or a completed formal proof.
+7. **Reduce.** Ship a full certified solution when available. Otherwise
+   ship a certified reduction A to B as a first-class deliverable: state
+   and prove B implies A (or the appropriate equivalence), list every
+   residual assumption, identify whether B is known or open, and queue
+   the remaining exact B target when unresolved. If B is known, cite and
+   connect its proof; do not call A solved until the composition is
+   certified. Repeat the pipeline on B. If neither a full solution nor
+   a certified reduction is available, record progress and blockers
+   without presenting them as shipped results.
 
-Each burner maintains a target record: source and exact statement, status and
-assumptions, pinned spec revision, backwards skeleton, definitions and prior art,
-ranked gap frontier, current decisive lemma, verification traces, axiom audit,
-and any residual target. Report changes to the frontier, not merely theorem
-counts. Claim work before duplicating another burner's task; share reusable
-certified infrastructure rather than copying it.
+Each target ledger records the source and pinned revision, specification,
+dependency skeleton, definitions, ranked gaps, burner ownership, proof and
+counterexample attempts, certification status, and remaining reductions.
+Claim work before duplicating it; share verified lemmas and negative results
+across burners. Keep conjectural, computationally checked, Lean-candidate,
+and kernel-certified statuses distinct. A trace is evidence of a check,
+not a replacement for it.
 
-Ship a solution or reduction only after its certification gate passes. Record
-partial results and precise barriers as such. Do not modify problem status,
-submit upstream, claim priority, or bypass Palomar or review requirements on the
-strength of an uncertified research artifact.
+Before upstream submission, follow the existing repository contribution
+and proof rules, including Palomar registration where required. Publish
+only claims supported by the actual checked artifact and its scope.
