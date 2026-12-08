@@ -248,4 +248,62 @@ theorem two_interval_threshold_ge_five (k : ℕ)
   have hdisj : ∀ i j : Fin 2, i < j → I₂ i < I₁ j := by decide
   exact h I₁ I₂ hlen hdisj ⟨3361826160, 2, by decide, two_intervals_length_four_square⟩
 
+/-- An explicit perfect-power witness with all intervals of length at least L
+rules out every threshold k ≤ L for that number of intervals. -/
+@[category test, AMS 11]
+theorem threshold_gt_of_power_witness {r k L : ℕ}
+    (I₁ I₂ : Fin r → ℕ)
+    (hlen : ∀ i : Fin r, 0 < I₁ i ∧ I₁ i + L ≤ I₂ i + 1)
+    (hdisj : ∀ i j : Fin r, i < j → I₂ i < I₁ j)
+    (hpower : IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m))
+    (h : ∀ A B : Fin r → ℕ,
+      (∀ i : Fin r, 0 < A i ∧ A i + k ≤ B i + 1) →
+      (∀ i j : Fin r, i < j → B i < A j) →
+      ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (A i) (B i), m)) :
+    L < k := by
+  by_contra hk
+  have hle : k ≤ L := by omega
+  exact h I₁ I₂ (fun i => ⟨(hlen i).1,
+    (Nat.add_le_add_left hle _).trans (hlen i).2⟩) hdisj hpower
+
+/-- Three disjoint intervals of length five whose product is a square. -/
+@[category test, AMS 11]
+theorem three_intervals_length_five_square :
+    (1247500800 : ℕ) ^ 2 =
+      ∏ i : Fin 3, ∏ m ∈ Icc ((![4, 13, 48] : Fin 3 → ℕ) i)
+        ((![8, 17, 52] : Fin 3 → ℕ) i), m := by
+  decide
+
+/-- Any valid threshold for three intervals is at least six. -/
+@[category test, AMS 11]
+theorem three_interval_threshold_ge_six (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 3 → ℕ,
+      (∀ i : Fin 3, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin 3, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 3, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    6 ≤ k := by
+  exact threshold_gt_of_power_witness (L := 5) ![4, 13, 48] ![8, 17, 52]
+    (by decide) (by decide)
+    ⟨1247500800, 2, by decide, three_intervals_length_five_square⟩ h
+
+/-- Four disjoint intervals of length seven whose product is a square. -/
+@[category test, AMS 11]
+theorem four_intervals_length_seven_square :
+    (32911310000172764160000 : ℕ) ^ 2 =
+      ∏ i : Fin 4, ∏ m ∈ Icc ((![14, 21, 54, 115] : Fin 4 → ℕ) i)
+        ((![20, 27, 60, 121] : Fin 4 → ℕ) i), m := by
+  decide
+
+/-- Any valid threshold for four intervals is at least eight. -/
+@[category test, AMS 11]
+theorem four_interval_threshold_ge_eight (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 4 → ℕ,
+      (∀ i : Fin 4, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin 4, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 4, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    8 ≤ k := by
+  exact threshold_gt_of_power_witness (L := 7) ![14, 21, 54, 115] ![20, 27, 60, 121]
+    (by decide) (by decide)
+    ⟨32911310000172764160000, 2, by decide, four_intervals_length_seven_square⟩ h
+
 end Erdos930
