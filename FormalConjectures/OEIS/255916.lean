@@ -122,7 +122,6 @@ theorem conjecture_3 (j k : ℕ) (hjk : 3 ≤ j ∧ j ≤ k) :
     (∀ n : ℕ, IsSumOfGmPjPk 5 n j k) ↔ (j, k) ∈ sunPolygonalPairsSet2 := by
   sorry
 
-
 /-- From index two onward an ordinary polygonal number is at least its order. -/
 @[category API, AMS 11]
 theorem polygonal_order_le (m x : ℕ) (hm : 3 ≤ m) (hx : 2 ≤ x) :
@@ -188,7 +187,12 @@ theorem small_third_gap_blocks (m j k n : ℕ) (hm : m = 5 ∨ m = 7)
   have hi : (i.val : ℤ) - (n : ℤ) = z := by
     dsimp [i]
     omega
-  exact hg i ⟨x, by omega⟩ ⟨y, hy⟩ (by simpa only [hi, ← hy'] using h)
+  rw [hy'] at h
+  apply hg i ⟨x, by omega⟩ ⟨y, hy⟩
+  change Nat.generalizedPolygonalNumber m ((i.val : ℤ) - (n : ℤ)) +
+    Nat.polygonalNumber j x + y = n
+  rw [hi]
+  exact h
 
 /-- Row cutoffs obtained by restricting the third polygonal summand to zero or one. -/
 def thirdOrderCap (m j : ℕ) : ℕ :=
