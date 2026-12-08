@@ -23,7 +23,7 @@ jobs:
           sudo apt-get install -y -qq bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Replay the five exact upstream statements
-        run: bash scripts/verify-comparator.sh comparator-upstream.json
+        run: bash scripts/verify-comparator.sh comparator.json
 
       - name: Check exact statement axioms
         run: |
