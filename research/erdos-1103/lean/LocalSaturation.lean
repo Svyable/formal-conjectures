@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Squarefree.Basic
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Positivity
 
@@ -119,12 +120,86 @@ theorem squarefree_seed_local_step {p : ℕ} (hp : p.Prime) (A : Finset ℕ)
   refine ⟨c, hc0, hcq, ?_, ?_⟩
   · intro a ha hz
     apply havoid (a % q) (Finset.mem_image.mpr ⟨a, ha, rfl⟩)
-    simpa only [Nat.add_mod c a q, Nat.mod_eq_of_lt hcq, Nat.mod_mod] using hz
+    change (c + a) % q = 0 at hz
+    rw [Nat.add_mod c a q, Nat.mod_eq_of_lt hcq] at hz
+    exact hz
   · change ((insert c A).image (· % q)).card = min (R.card + 1) ((q - 1) / 2)
     rw [Finset.image_insert, Nat.mod_eq_of_lt hcq]
     exact hstep
+
+/-- The local update rules can be met simultaneously at every prime in a finite list,
+above any prescribed lower bound. No constraint is asserted at the unlisted primes. -/
+theorem squarefree_seed_finite_steps (A P : Finset ℕ) (M : ℕ)
+    (hne : A.Nonempty) (hA : ∀ a ∈ A, ∀ b ∈ A, Squarefree (a + b))
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) :
+    ∃ x > M, ∀ p ∈ P, (2 * x) % p ^ 2 ≠ 0 ∧
+      (∀ a ∈ A, (x + a) % p ^ 2 ≠ 0) ∧
+      ((insert x A).image (· % p ^ 2)).card =
+        min ((A.image (· % p ^ 2)).card + 1) ((p ^ 2 - 1) / 2) := by
+  classical
+  have hLocal : ∀ p ∈ P, ∃ c : ℕ, 0 < c ∧ c < p ^ 2 ∧
+      (∀ a ∈ A, (c + a) % p ^ 2 ≠ 0) ∧
+      ((insert c A).image (· % p ^ 2)).card =
+        min ((A.image (· % p ^ 2)).card + 1) ((p ^ 2 - 1) / 2) :=
+    fun p hp => squarefree_seed_local_step (hP p hp).1 A hne hA
+  let c (p : ℕ) : ℕ := if hp : p ∈ P then Classical.choose (hLocal p hp) else 0
+  have hc (p : ℕ) (hp : p ∈ P) : 0 < c p ∧ c p < p ^ 2 ∧
+      (∀ a ∈ A, (c p + a) % p ^ 2 ≠ 0) ∧
+      ((insert (c p) A).image (· % p ^ 2)).card =
+        min ((A.image (· % p ^ 2)).card + 1) ((p ^ 2 - 1) / 2) := by
+    simpa only [c, dif_pos hp] using Classical.choose_spec (hLocal p hp)
+  let q (p : ℕ) := p ^ 2
+  have hq (p : ℕ) (hp : p ∈ P) : 0 < q p := by
+    have := (hP p hp).1.two_le
+    dsimp [q]
+    positivity
+  have hco : Set.Pairwise (↑P : Set ℕ) (fun p r => (q p).Coprime (q r)) := by
+    intro p hp r hr hpr
+    have hp' := (hP p hp).1
+    have hr' := (hP r hr).1
+    have co : p.Coprime r := hp'.coprime_iff_not_dvd.mpr
+      (fun h => hpr ((Nat.prime_dvd_prime_iff_eq hp' hr').mp h))
+    exact Nat.Coprime.pow_left _ (Nat.Coprime.pow_right _ co)
+  let b := Nat.chineseRemainderOfFinset c q P (fun p hp => (hq p hp).ne') hco
+  let W := ∏ p ∈ P, q p
+  have hW : 0 < W := Finset.prod_pos hq
+  let x := (b : ℕ) + (M + 1) * W
+  have hx : M < x := by
+    have hle := Nat.mul_le_mul_left (M + 1) (show 1 ≤ W by omega)
+    rw [Nat.mul_one] at hle
+    dsimp [x]
+    omega
+  refine ⟨x, hx, ?_⟩
+  intro p hp
+  obtain ⟨hc0, hcq, hs, hn⟩ := hc p hp
+  have hD : q p ∣ (M + 1) * W := dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem q hp) _
+  have hz : (M + 1) * W ≡ 0 [MOD q p] := by
+    exact Nat.modEq_zero_iff_dvd.mpr hD
+  have hm : x ≡ c p [MOD q p] := by
+    simpa [x] using (b.property p hp).add hz
+  have hres : x % p ^ 2 = c p := by
+    change x % p ^ 2 = c p % p ^ 2 at hm
+    exact hm.trans (Nat.mod_eq_of_lt hcq)
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    have he := hm.mul_left 2
+    change (2 * x) % p ^ 2 = (2 * c p) % p ^ 2 at he
+    have hd : (2 * c p) % p ^ 2 = 0 := he.symm.trans h
+    have hEq := add_mod_zero_complement hc0 hcq hcq (by simpa only [two_mul] using hd)
+    have hOdd : Odd (p ^ 2) := ((hP p hp).1.odd_of_ne_two (hP p hp).2).pow
+    obtain ⟨m, hM⟩ := hOdd
+    omega
+  · intro a ha hh
+    have he := hm.add_right a
+    change (x + a) % p ^ 2 = (c p + a) % p ^ 2 at he
+    exact hs a ha (he.symm.trans hh)
+  · rw [Finset.image_insert, hres]
+    rwa [Finset.image_insert, Nat.mod_eq_of_lt hcq] at hn
 
 end Erdos1103
 
 #print axioms Erdos1103.exists_saturating_residue
 #print axioms Erdos1103.squarefree_seed_local_step
+
+#print axioms Erdos1103.squarefree_seed_finite_steps
+

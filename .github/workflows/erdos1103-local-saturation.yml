@@ -16,7 +16,7 @@ jobs:
           build: false
           test: false
           use-mathlib-cache: true
-      - name: Check both proof declarations and reject extra axioms
+      - name: Check all three proof declarations and reject extra axioms
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
           import re
           from pathlib import Path
           output = Path('/tmp/erdos1103-local-axioms.txt').read_text()
-          for decl in ('exists_saturating_residue', 'squarefree_seed_local_step'):
+          for decl in ('exists_saturating_residue', 'squarefree_seed_local_step', 'squarefree_seed_finite_steps'):
               match = re.search(r"'Erdos1103\." + decl + r"' depends on axioms: \[([^\]]*)\]", output)
               if not match:
                   if f"'Erdos1103.{decl}' does not depend on any axioms" in output:

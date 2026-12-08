@@ -1,6 +1,6 @@
 # Quantitative saturation of squarefree-sum seeds
 
-**Written proof.** Erdős [#1103](https://www.erdosproblems.com/1103) asks how fast an infinite squarefree-sum sequence must grow. Here we impose an additional local requirement and prove that it can be met at a quantitative rate. This is a research note on the fork, not a Lean result, an upstream submission, or a resolution of #1103.
+**Written proof.** Erdős [#1103](https://www.erdosproblems.com/1103) asks how fast an infinite squarefree-sum sequence must grow. Here we impose an additional local requirement and prove that it can be met at a quantitative rate. This is a research note on the fork, not an upstream submission or a resolution of #1103. The [local and finite-prime steps](lean/LocalSaturation.lean) are Lean-checked; the quantitative sieve remains a written proof.
 
 Let A be a nonempty seed of k positive integers, with all sums in A+A squarefree, and write M=max A. For each odd prime p let R_p be its image modulo p², r_p=|R_p|, and h_p=(p²−1)/2. There is an absolute C and an integer x with
 

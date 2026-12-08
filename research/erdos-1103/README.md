@@ -53,3 +53,13 @@ node research/erdos-1103/check-minimizing-seeds.mjs
 The replay tests actual squarefree sums and exact local saturation. For p²>2 max A, all positive entries are distinct modulo p² and the target local cardinality is |A|, so no primes beyond the finite cutoff need testing. The examples are sanity checks, not the proof of arbitrary k or the density formula.
 
 Next analytic question: bound the first valid extension in terms of seed size and height, separating the true extension density from the interval length at which that density becomes informative. A density estimate with an unspecified seed-dependent threshold does not answer Erdős's growth question.
+
+## Lean checkpoint
+
+[`lean/LocalSaturation.lean`](lean/LocalSaturation.lean) proves the opposite-pair update, its application to squarefree-sum seeds, and the simultaneous update at any finite set of odd prime squares above a prescribed bound. Checked with warnings as errors on Lean v4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. All three declarations depend only on `propext`, `Classical.choice`, and `Quot.sound`. This does not formalize the interval sieve or the asymptotic bound.
+
+Replay from the repository root after fetching the pinned Mathlib cache:
+
+```sh
+lake env lean -DwarningAsError=true research/erdos-1103/lean/LocalSaturation.lean
+```
