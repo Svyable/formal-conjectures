@@ -306,4 +306,44 @@ theorem four_interval_threshold_ge_eight (k : ℕ)
     (by decide) (by decide)
     ⟨32911310000172764160000, 2, by decide, four_intervals_length_seven_square⟩ h
 
+/-- Five disjoint intervals of length nine whose product is a square. -/
+@[category test, AMS 11]
+theorem five_intervals_length_nine_square :
+    (48560714539386304000136967767921393664000000 : ℕ) ^ 2 =
+      ∏ i : Fin 5, ∏ m ∈ Icc ((![9, 65, 95, 200, 284] : Fin 5 → ℕ) i)
+        ((![17, 73, 103, 208, 292] : Fin 5 → ℕ) i), m := by
+  decide
+
+/-- Any valid threshold for five intervals is at least ten. -/
+@[category test, AMS 11]
+theorem five_interval_threshold_ge_ten (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 5 → ℕ,
+      (∀ i : Fin 5, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin 5, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 5, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    10 ≤ k := by
+  exact threshold_gt_of_power_witness (L := 9) ![9, 65, 95, 200, 284]
+    ![17, 73, 103, 208, 292] (by decide) (by decide)
+    ⟨48560714539386304000136967767921393664000000, 2, by decide, five_intervals_length_nine_square⟩ h
+
+/-- Six disjoint intervals of length eleven whose product is a square. -/
+@[category test, AMS 11]
+theorem six_intervals_length_eleven_square :
+    (3471797196336489372330202420047058314705715170399957811200000000 : ℕ) ^ 2 =
+      ∏ i : Fin 6, ∏ m ∈ Icc ((![23, 36, 63, 99, 200, 212] : Fin 6 → ℕ) i)
+        ((![33, 46, 73, 109, 210, 222] : Fin 6 → ℕ) i), m := by
+  decide
+
+/-- Any valid threshold for six intervals is at least twelve. -/
+@[category test, AMS 11]
+theorem six_interval_threshold_ge_twelve (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 6 → ℕ,
+      (∀ i : Fin 6, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin 6, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 6, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    12 ≤ k := by
+  exact threshold_gt_of_power_witness (L := 11) ![23, 36, 63, 99, 200, 212]
+    ![33, 46, 73, 109, 210, 222] (by decide) (by decide)
+    ⟨3471797196336489372330202420047058314705715170399957811200000000, 2, by decide, six_intervals_length_eleven_square⟩ h
+
 end Erdos930
