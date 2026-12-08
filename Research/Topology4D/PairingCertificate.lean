@@ -36,4 +36,14 @@ theorem link_certificate : linkRows.map (fun row => dot row z) = a := by
 theorem square_certificate : 16 * dot b z = 2176 := by
   decide
 
+def a₂ : List ℤ := [2,-2,2,2,2,2,-2,2,2,2,-2,-2,-2,-2,-2,2]
+def b₂ : List ℤ := [2,2,2,2,2,2,-2,2,2,2,-2,2,-2,2,-2,2]
+def z₂ : List ℤ := [22,8,-8,-8,22,-14,-16,16,16,-14,-12,-12,18,-12,-12,30]
+
+theorem second_link_certificate : linkRows.map (fun row => dot row z₂) = a₂ := by
+  decide
+
+theorem second_square_certificate : 16 * dot b₂ z₂ = 2176 := by
+  decide
+
 end LB001Research
