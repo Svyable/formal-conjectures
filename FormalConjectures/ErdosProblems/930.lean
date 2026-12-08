@@ -92,4 +92,57 @@ theorem erdos_930.variants.consecutive_integers :
       ¬ IsPower (∏ m ∈ Icc (n + 1) (n + k), m) := by
   sorry
 
+/-- A perfect power is already a power with prime exponent. The base may change. -/
+@[category test, AMS 11]
+theorem isPower_iff_prime_exponent (n : ℕ) :
+    IsPower n ↔ ∃ q : ℕ, q.Prime ∧ ∃ m : ℕ, m ^ q = n := by
+  constructor
+  · rintro ⟨m, l, hl, hm⟩
+    obtain ⟨q, hq, d, hd⟩ := Nat.exists_prime_and_dvd (show l ≠ 1 by omega)
+    refine ⟨q, hq, m ^ d, ?_⟩
+    calc
+      (m ^ d) ^ q = m ^ (d * q) := (pow_mul m d q).symm
+      _ = m ^ l := by rw [hd, Nat.mul_comm d q]
+      _ = n := hm
+  · rintro ⟨q, hq, m, hm⟩
+    exact ⟨m, q, hq.one_lt, hm⟩
+
+/-- Every prime valuation of a power is divisible by its exponent. -/
+@[category test, AMS 11]
+theorem exponent_dvd_factorization {n m q : ℕ} (hm : m ^ q = n) (p : ℕ) :
+    q ∣ n.factorization p := by
+  refine ⟨m.factorization p, ?_⟩
+  rw [← hm, Nat.factorization_pow]
+  simp [Finsupp.smul_apply, nsmul_eq_mul]
+
+/-- It suffices to obstruct each prime exponent, with a possibly different prime valuation. -/
+@[category test, AMS 11]
+theorem not_isPower_of_prime_valuation_obstruction {n : ℕ}
+    (h : ∀ q : ℕ, q.Prime → ∃ p : ℕ, p.Prime ∧ ¬ q ∣ n.factorization p) :
+    ¬ IsPower n := by
+  intro hn
+  obtain ⟨q, hq, m, hm⟩ := (isPower_iff_prime_exponent n).mp hn
+  obtain ⟨p, _, hp⟩ := h q hq
+  exact hp (exponent_dvd_factorization hm p)
+
+/-- Reduction of the original interval-product question to prime-valuation obstructions.
+The threshold must be uniform in the prime exponent; a threshold depending on it does not
+suffice. No assertion about existence of the required obstructions is made here. -/
+@[category test, AMS 11]
+theorem interval_power_free_of_valuation_obstructions
+    (h : ∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,
+      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin r, i < j → I₂ i < I₁ j) →
+      ∀ q : ℕ, q.Prime → ∃ p : ℕ, p.Prime ∧
+        ¬ q ∣ Nat.factorization (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m) p) :
+    ∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,
+      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j : Fin r, i < j → I₂ i < I₁ j) →
+        ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m) := by
+  intro r hr
+  obtain ⟨k, hk⟩ := h r hr
+  refine ⟨k, ?_⟩
+  intro I₁ I₂ hlen hdisj
+  exact not_isPower_of_prime_valuation_obstruction (hk I₁ I₂ hlen hdisj)
+
 end Erdos930
