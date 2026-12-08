@@ -25,8 +25,10 @@ In either range the gap pays the three errors. This is a written route, not a Le
 1. The exact finite ordered-pair bound, using the same exception predicate as PR #8223.
 2. A general three-error subadditivity transfer.
 3. A two-cutoff assembly lemma, requiring monotonicity only on the relevant upper interval.
+4. The eventual Big-O count for any monotone lower cutoff growing past 1, with rounding and the finite initial range absorbed.
+5. The exact exception exponent and logarithm in #8223, conditional on the exact subadditivity window at ε = 1.
 
-Checked locally with warnings as errors on Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. Each declaration reports only propext, Classical.choice and Quot.sound. This is not yet replayed against the upstream PR's current pins. The integral/log limits, the exact Schoenfeld import, the ceiling-to-Big-O conversion, and exact final theorem matches remain open in Lean.
+Checked locally with warnings as errors on Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. Each declaration reports only propext, Classical.choice and Quot.sound. This is not yet replayed against the upstream PR's current pins. The integral/log limits and exact Schoenfeld import for the first variant remain open in Lean. The second variant's deduction is now kernel-checked from the first at ε = 1; the final imported RH wrappers and upstream statement comparison remain to be checked.
 
 ## Ship gate
 
