@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Erdős 827: nine points suffice for four distinct-circumradius points"
+  description: "Classical formalization of the first bound in Martínez and Roldán-Pensado, Theorem 1.2. The exact Formal Conjectures variant n 4 ≤ 9 is proved, without a weakened statement."
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+classification:
+  arxiv: ["math.MG", "math.CO"]
+  msc2020: ["52C10", "51M16"]
+sources:
+  - title: "Points defining triangles with distinct circumradii"
+    authors:
+      - "Leonardo Martínez"
+      - "Edgardo Roldán-Pensado"
+    type: "preprint"
+    id: "arxiv:1402.6276"
+    location: "https://arxiv.org/abs/1402.6276"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: "Theorem 1.2, first part, manuscript page 2."
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/e45e0484418a66ec3bf9a9abcf36a5aa40fd7268/FormalConjectures/ErdosProblems/827.lean"
+    relationship: "builds-on"
+    note: "Exact upstream statement and its definitions."
+status:
+  scope: "Complete Lean proof of the n_four_le variant. The challenge module contains the specification placeholder; the solution contains no placeholders."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.2"]
+      framework: "ChatGPT"
+      tool_setup: "Lean 4.35.0-rc2, Mathlib at 065356127b1dc0016f66b7283ce0ce2c4055aa55"
+      prompting_notes: "Human-directed known-result formalization with Lean error feedback and axiom auditing."
+  spend_usd: "not tracked"
+fidelity:
+  divergences: "No theorem statement divergence. Standalone imports and copied upstream definitions replace the repository umbrella import."
+review:
+  status: "self-assessed"
+  notes: "Formal verification only; no claim of new mathematics or priority."
+alignment:
+  namespace: "Erdos827"
+  statements:
+    - source: "Theorem 1.2, first part (arXiv:1402.6276, p. 2)"
+      lean: "Erdos827.erdos_827.variants.n_four_le"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact theorem declaration from the pinned upstream revision."
+acknowledgements: "Lean 4, Mathlib, Formal Conjectures, and the original mathematical authors."
