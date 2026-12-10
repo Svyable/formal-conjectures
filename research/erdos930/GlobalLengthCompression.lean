@@ -40,22 +40,18 @@ import Mathlib.Tactic.Positivity
 /-!
 # Global length compression for Erdős 930 — REDUCTION, NOT A SOLUTION
 
-**Status: CERTIFIED.** This file is Batch 3 of the Erdős 930
-program (after Batch 1, two-block reduction, and Batch 2, maximal-slope
-rigidity + transfer, which run in parallel). It formalizes Sven's global
-length-compression argument as a REDUCTION: the compression theorem is
-conditional on two explicit analytic Props (`UpperPrimeBound`,
-`LowerPrimeBound`). It does NOT solve Erdős 930 and proves no infinitude
-result. It is not a Palomar submission. Certified by direct `lean` v4.33.1:
-exit 0, zero sorry/admit, `#print axioms global_length_compression` =
-`[propext, Classical.choice, Quot.sound]`.
+**Status: Lean candidate, NOT replayed.** Batch 4 extends the previously
+reported Lean-certified Batch 3 (commit 721917ecacdfb137e3b6f38eb3c5574e4a4dec2c) to
+products with no prime of valuation one. Every positive perfect power meets
+that premise, including odd powers. The analytic assumptions and compression
+constant are unchanged. No claim of unconditional resolution or certification.
 
 ## The argument
 
 A configuration is `r` disjoint blocks of consecutive integers, in increasing
-order, whose total product is a square. A prime `p` in the upper half of a
+order, whose total product has no prime of valuation one. A prime `p` in the upper half of a
 block, `p ∈ (b/2, b]`, occurs to the first power in exactly one integer of
-its block (since `2p > b`), so for the total product to be a square it must
+its block (since `2p > b`), so for the total product to have no valuation-one prime it must
 be absorbed by a later block (L1). Counting the absorption capacity with
 Brun–Titchmarsh on scaled intervals (L4, padding step) and the dyadic
 reciprocal-sum lemma (L3, sum `≤ 2`), against a quantitative short-interval
@@ -401,7 +397,7 @@ theorem blockProd_factorization_eq_zero_of_lt {a b p : ℕ} (ha : 1 ≤ a) (hab 
 
 /-! ## L1: absorption -/
 
-/-- L1 (absorption). In a configuration whose total product is a square, every
+/-- L1 (absorption). In a configuration whose total product has no prime of valuation one, every
 large prime `p ∈ (bᵢ/2, bᵢ]` lying in block `i` must divide the product of
 some LATER block: it occurs to the first power in block `i` alone (Batch 1
 L1), to the zeroth power in every earlier block, and to an even total
@@ -409,16 +405,13 @@ exponent overall, so some later block must contribute an odd exponent. -/
 theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p) :
     ∃ j, i < j ∧ j < r ∧ p ∣ blockProd (a j) (b j) := by
   classical
   have hPne : ∀ j < r, blockProd (a j) (b j) ≠ 0 :=
     fun j hj => ne_of_gt (blockProd_pos (hblk j hj).1 (hblk j hj).2)
-  obtain ⟨m, hm⟩ := hsq
-  have hev : 2 ∣ (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p := by
-    rw [hm, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-    exact dvd_mul_right 2 _
   have hsum : (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p =
       ∑ j ∈ Finset.range r, (blockProd (a j) (b j)).factorization p := by
     rw [Nat.factorization_prod (fun j hj => hPne j (Finset.mem_range.mp hj)),
@@ -467,17 +460,11 @@ theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
           ∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p := by
       rw [← Finset.sum_range_add_sum_Ico _ (by omega : i + 1 ≤ r)]
     rw [h2, h1]
-  have htail_odd :
-      Odd (∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p) := by
-    rw [hsum] at hev
-    rw [hsplit] at hev
-    rcases hev with ⟨c, hc⟩
-    exact ⟨c - 1, by omega⟩
   have htail_ne :
       (∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p) ≠ 0 := by
-    rintro h0
-    obtain ⟨k, hk⟩ := htail_odd
-    omega
+    intro h0
+    apply hnoOne p hp
+    rw [hsum, hsplit, h0, add_zero]
   have hex : ∃ j ∈ Finset.Ico (i + 1) r,
       (blockProd (a j) (b j)).factorization p ≠ 0 := by
     by_contra hcon
@@ -786,13 +773,14 @@ later block `j`, and then it lies in one of the absorption cells of `j`
 theorem absorbed_prime_in_cell {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {D H : ℝ} (hD : ∀ k < r, (b k : ℝ) ≤ D)
     (hHlen : ∀ j, i < j → j < r → (b j : ℝ) - (a j : ℝ) + 1 ≤ H)
     (hb2H : 2 * H ≤ (b i : ℝ)) (hH1 : 1 ≤ H)
     {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p) :
     ∃ j ∈ Finset.Ico (i + 1) r, ∃ m ∈ multSet a b i j D, p ∈ absorbCell a b i j m := by
-  obtain ⟨j, hij, hjr, hdvd⟩ := largePrime_absorbed hi hblk hord hsq hp h1 h2 h3
+  obtain ⟨j, hij, hjr, hdvd⟩ := largePrime_absorbed hi hblk hord hnoOne hp h1 h2 h3
   unfold blockProd at hdvd
   obtain ⟨n, hn_mem, hpn⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hdvd
   obtain ⟨m, hm⟩ := hpn
@@ -881,7 +869,8 @@ later block contributes at most `4 * B * H / log (H * bᵢ / (2 * D))` (L5). -/
 theorem prime_count_le_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {B D H θ : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
     (hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
     (hθ : 1 / 2 < θ)
@@ -917,7 +906,7 @@ theorem prime_count_le_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i 
       have h4 : (a i : ℝ) ≤ (p : ℝ) := by linarith [hat, hpt]
       exact_mod_cast h4
     obtain ⟨j, hj_mem, m, hm_mem, hp_cell⟩ :=
-      absorbed_prime_in_cell hi hblk hord hsq hD hHlen hb2H hH1 hpP h1 h2 h3
+      absorbed_prime_in_cell hi hblk hord hnoOne hD hHlen hb2H hH1 hpP h1 h2 h3
     exact Finset.mem_biUnion.mpr ⟨j, hj_mem,
       Finset.mem_biUnion.mpr ⟨m, hm_mem, hp_cell⟩⟩
   calc (((Finset.Icc 0 ⌊t + ((b i : ℝ) - t)⌋₊).filter
@@ -954,7 +943,8 @@ bound is trivial; otherwise count the large primes of the upper half of block
 theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {B c θ X0 D H : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
     (hL : LowerPrimeBound c θ X0) (hc : 0 < c)
     (hθ : 1 / 2 < θ) (hθ1 : θ < 1)
@@ -1010,7 +1000,7 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
             lower_prime_count hL hX0 hpow' (by linarith)
           have hup : (primeCount ((b i : ℝ) / 2) ((b i : ℝ) - (b i : ℝ) / 2) : ℝ) ≤
               (r : ℝ) * (4 * B * H / Real.log (H * (b i : ℝ) / (2 * D))) :=
-            prime_count_le_capacity hi hblk hord hsq hU hB hD hD1 hθ hHθ hHlen hb2H
+            prime_count_le_capacity hi hblk hord hnoOne hU hB hD hD1 hθ hHθ hHlen hb2H
               hHpos (le_refl _) (by linarith : (b i : ℝ) / 2 ≤ (b i : ℝ)) hA
           have hcomb : c * ((b i : ℝ) - (b i : ℝ) / 2) / Real.log D ≤
               (r : ℝ) * (4 * B * H) / ((2 * θ - 1) * Real.log D) :=
@@ -1065,7 +1055,7 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
               lower_prime_count hL hX0 hpow (by linarith)
             have hup : (primeCount (a i : ℝ) ((b i : ℝ) - (a i : ℝ)) : ℝ) ≤
                 (r : ℝ) * (4 * B * H / Real.log (H * (b i : ℝ) / (2 * D))) :=
-              prime_count_le_capacity hi hblk hord hsq hU hB hD hD1 hθ hHθ hHlen hb2H
+              prime_count_le_capacity hi hblk hord hnoOne hU hB hD hD1 hθ hHθ hHlen hb2H
                 hHpos (le_of_lt hBcase) hab (le_refl _)
             have hcomb : c * ((b i : ℝ) - (a i : ℝ)) / Real.log D ≤
                 (r : ℝ) * (4 * B * H) / ((2 * θ - 1) * Real.log D) :=
@@ -1120,7 +1110,8 @@ later block). -/
 theorem last_block_length_le {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {c θ X0 D : ℝ} (hL : LowerPrimeBound c θ X0) (hc : 0 < c)
     (hθ : 1 / 2 < θ) (hθ1 : θ < 1)
     (hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
@@ -1141,7 +1132,7 @@ theorem last_block_length_le {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
       omega
     have h2n : p ≤ b i := by exact_mod_cast h2
     have h3n : a i ≤ p := by exact_mod_cast h3
-    obtain ⟨j, hij, hjr, -⟩ := largePrime_absorbed hi hblk hord hsq hp h1n h2n h3n
+    obtain ⟨j, hij, hjr, -⟩ := largePrime_absorbed hi hblk hord hnoOne hp h1n h2n h3n
     omega
   by_cases hb : (b i : ℝ) < 2 * H₀
   · calc ((b i - a i + 1 : ℕ) : ℝ) = (b i : ℝ) - (a i : ℝ) + 1 :=
@@ -1235,17 +1226,18 @@ theorem last_block_length_le {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
         have h1 : X0 ≤ H₀ := le_max_left _ _
         linarith
 
-/-- L9 (final compression theorem). In a square-product configuration of `r`
+/-- L9 (final compression theorem). In a configuration with no valuation-one prime of `r`
 blocks, every block has length at most `max X0 (D ^ θ) * K ^ r` with
 `K = 2 + 8 * B * r / (c * (2 * θ - 1))`, conditional on the two analytic
 Props (`UpperPrimeBound B`, `LowerPrimeBound c θ X0`) and the endpoint bound
 `D`. The proof is reverse induction: the last block is at most `2 * H₀`
 (`last_block_length_le`), and each earlier block is at most `K` times the
 bound for the blocks after it (`one_step_compression`). -/
-theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
+theorem global_length_compression_no_singletons {r : ℕ} {a b : ℕ → ℕ}
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {B c θ X0 D : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
     (hL : LowerPrimeBound c θ X0) (hc : 0 < c)
     (hθ : 1 / 2 < θ) (hθ1 : θ < 1)
@@ -1275,7 +1267,7 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
       by_cases hk1 : k = 1
       · subst hk1
         have hlast : i + 1 = r := hik
-        have hbase := last_block_length_le hi hblk hord hsq hL hc hθ hθ1 hD hD1 hlast
+        have hbase := last_block_length_le hi hblk hord hnoOne hL hc hθ hθ1 hD hD1 hlast
         have hrw : (1 : ℕ) - 1 = 0 := rfl
         rw [hrw, pow_zero, mul_one]
         exact hbase
@@ -1312,7 +1304,7 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
           calc (2:ℝ) * H₀ = 2 * H₀ * 1 := by ring
             _ ≤ 2 * H₀ * K ^ (k - 1 - 1) := by
                 apply mul_le_mul_of_nonneg_left h2 (by linarith : (0:ℝ) ≤ 2 * H₀)
-        have hstep := one_step_compression hi hblk hord hsq hU hB hL hc hθ hθ1 hD hD1
+        have hstep := one_step_compression hi hblk hord hnoOne hU hB hL hc hθ hθ1 hD hD1
           hHθ hH0 hHlen
         have hexp : k - 1 = (k - 1 - 1) + 1 := by omega
         rw [hexp, pow_succ]
@@ -1335,5 +1327,53 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
         apply mul_le_mul_of_nonneg_left h1 (by linarith : (0:ℝ) ≤ 2 * H₀)
     _ ≤ H₀ * K ^ r := h2
 
--- Audit: the whole development rests on the standard axioms only.
+/-- Every natural perfect power of exponent greater than one has no
+prime of valuation one. -/
+theorem perfect_power_no_singleton {N : ℕ} (hpower : ∃ m q : ℕ, 1 < q ∧ N = m ^ q) :
+    ∀ p : ℕ, p.Prime → N.factorization p ≠ 1 := by
+  obtain ⟨m, q, hq, hm⟩ := hpower
+  intro p _hp hOne
+  have hdiv : q ∣ N.factorization p := by
+    rw [hm, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    exact dvd_mul_right q _
+  rw [hOne] at hdiv
+  have hle := Nat.le_of_dvd (by decide : 0 < (1 : ℕ)) hdiv
+  omega
+
+/-- Batch 4: the same compression applies to every perfect power,
+uniformly over all exponents greater than one. -/
+theorem global_length_compression_perfect_power {r : ℕ} {a b : ℕ → ℕ}
+    (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
+    (hord : ∀ j, j + 1 < r → b j < a (j + 1))
+    (hpower : ∃ m q : ℕ, 1 < q ∧
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ q)
+    {B c θ X0 D : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
+    (hL : LowerPrimeBound c θ X0) (hc : 0 < c)
+    (hθ : 1 / 2 < θ) (hθ1 : θ < 1)
+    (hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
+    (hr : 1 ≤ r) :
+    ∀ j < r, ((b j - a j + 1 : ℕ) : ℝ) ≤
+      max X0 (D ^ θ) * (2 + 8 * B * (r : ℝ) / (c * (2 * θ - 1))) ^ r := by
+  exact global_length_compression_no_singletons hblk hord
+    (perfect_power_no_singleton hpower) hU hB hL hc hθ hθ1 hD hD1 hr
+
+/-- Compatibility with the original square-product compression theorem. -/
+theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
+    (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
+    (hord : ∀ j, j + 1 < r → b j < a (j + 1))
+    (hsq : ∃ m, (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ 2)
+    {B c θ X0 D : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
+    (hL : LowerPrimeBound c θ X0) (hc : 0 < c)
+    (hθ : 1 / 2 < θ) (hθ1 : θ < 1)
+    (hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
+    (hr : 1 ≤ r) :
+    ∀ j < r, ((b j - a j + 1 : ℕ) : ℝ) ≤
+      max X0 (D ^ θ) * (2 + 8 * B * (r : ℝ) / (c * (2 * θ - 1))) ^ r := by
+  obtain ⟨m, hm⟩ := hsq
+  exact global_length_compression_perfect_power hblk hord
+    ⟨m, 2, by decide, hm⟩ hU hB hL hc hθ hθ1 hD hD1 hr
+
+#print axioms perfect_power_no_singleton
+#print axioms global_length_compression_no_singletons
+#print axioms global_length_compression_perfect_power
 #print axioms global_length_compression
