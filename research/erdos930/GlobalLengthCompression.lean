@@ -972,6 +972,7 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
       div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hB)) (Nat.cast_nonneg r))
         (le_of_lt (by positivity : (0:ℝ) < c * (2 * θ - 1)))
     rw [hKdef]; linarith
+  have hK1 : (1:ℝ) ≤ K := by linarith
   have hKexpand : K * H = 2 * H + 8 * B * (r : ℝ) * H / (c * (2 * θ - 1)) := by
     have hne : c * (2 * θ - 1) ≠ 0 := ne_of_gt (by positivity)
     rw [hKdef]
@@ -1035,13 +1036,13 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
             exact hpow hle
           calc ((b i - a i + 1 : ℕ) : ℝ) ≤ (b i : ℝ) := hlen_le
             _ ≤ H := by linarith [hb1, hH2]
-            _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK2
+            _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK1
       · -- `X0 > bᵢ/2`, so `bᵢ < 2X0 ≤ 2H₀ ≤ H`.
         calc ((b i - a i + 1 : ℕ) : ℝ) ≤ (b i : ℝ) := hlen_le
           _ ≤ H := by
               have h1 : X0 ≤ H₀ := le_max_left _ _
               linarith [hX0, hH0]
-          _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK2
+          _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK1
     · -- Case B: `bᵢ/2 < aᵢ`, so the counted interval is `(aᵢ, bᵢ]`.
       have hBcase : (b i : ℝ) / 2 < (a i : ℝ) := by linarith
       by_cases hX0 : X0 ≤ (a i : ℝ)
@@ -1052,7 +1053,7 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
                   blockLen_cast (fun k hk => (hblk k hk).2) hi
               _ ≤ 2 * H₀ := by linarith [hba0, hH₀1]
               _ ≤ H := hH0
-              _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK2
+              _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK1
           · -- Main counting subcase.
             have hlow : c * ((b i : ℝ) - (a i : ℝ)) / Real.log (b i : ℝ) ≤
                 (primeCount (a i : ℝ) ((b i : ℝ) - (a i : ℝ)) : ℝ) :=
@@ -1092,13 +1093,13 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
             _ ≤ H := by
                 have h1 : D ^ θ ≤ H₀ := le_max_right _ _
                 linarith [hpow, hle2, hH₀1, hH0]
-            _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK2
+            _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK1
       · -- `X0 > aᵢ`, so `bᵢ < 2aᵢ < 2X0 ≤ 2H₀ ≤ H`.
         calc ((b i - a i + 1 : ℕ) : ℝ) ≤ (b i : ℝ) := hlen_le
           _ ≤ H := by
               have h1 : X0 ≤ H₀ := le_max_left _ _
               linarith [hX0, hBcase, hH0]
-          _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK2
+          _ ≤ K * H := le_mul_of_one_le_left (le_of_lt hHpos) hK1
   · -- Trivial case: `bᵢ < 2H`, so the length is `< 2H ≤ K * H`.
     have hKH : 2 * H ≤ K * H := mul_le_mul_of_nonneg_right hK2 (le_of_lt hHpos)
     linarith [hlen_le, hKH]
