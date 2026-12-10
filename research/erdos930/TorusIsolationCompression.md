@@ -254,7 +254,7 @@ the asserted o(H/log H) bound along the further subsequence.
 The remaining singleton-hit primes include one with no p^2
 multiple, hence v_p(Q)=1. Contradiction.
 
-This proves the written target given Tao's stated theorem
+This completes the proposed written argument given Tao's stated theorem
 and the elementary lattice, Fourier, and measure arguments
 above. Every non-powerful product is not a perfect power.
 
@@ -273,9 +273,18 @@ above. Every non-powerful product is not a perfect power.
   and all three limits of N_i/H^2 are addressed above.
 - Independent review and Lean replay: NOT RUN. No assertion of
   kernel certification, unconditional formal proof, or novelty.
-- See the companion finite geometry check for regression tests of
-  the strict-hit construction; it is not proof of (A) or of the
-  asymptotic theorem.
+- Exact finite geometry regression executed in JavaScript (same function
+  committed in check_torus_isolation.js; replay with
+  `node research/erdos930/check_torus_isolation.js`).
+  Output: {"checked":1536,"rank1":1024,"rank2":512,"probes":1301536,
+  "u":256,"den":15360,"maxBlocks":8,"zeroLength":546,
+  "repeatedCharacter":1823}.
+  Every generated configuration had a strict singleton-hit witness,
+  evaluated with integer modular arithmetic. Rank one used grid
+  enumeration; rank two used seeded grid sampling. The cases include
+  equal-character disjoint offsets and zero-length limit blocks.
+  This does not prove the geometry in higher rank, (A), the square-hit
+  estimate, or the asymptotic theorem.
 
 Highest-leverage remaining mathematical target: the ultra-short
 regime D > exp((log H)^(3/2-eta)) for every fixed eta>0 small.
