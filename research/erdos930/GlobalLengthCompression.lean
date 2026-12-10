@@ -21,6 +21,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Init
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Associated
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
@@ -39,13 +40,15 @@ import Mathlib.Tactic.Positivity
 /-!
 # Global length compression for Erdős 930 — REDUCTION, NOT A SOLUTION
 
-**Status: DRAFT for compilation.** This file is Batch 3 of the Erdős 930
+**Status: CERTIFIED.** This file is Batch 3 of the Erdős 930
 program (after Batch 1, two-block reduction, and Batch 2, maximal-slope
 rigidity + transfer, which run in parallel). It formalizes Sven's global
 length-compression argument as a REDUCTION: the compression theorem is
 conditional on two explicit analytic Props (`UpperPrimeBound`,
 `LowerPrimeBound`). It does NOT solve Erdős 930 and proves no infinitude
-result. It is not a Palomar submission.
+result. It is not a Palomar submission. Certified by direct `lean` v4.33.1:
+exit 0, zero sorry/admit, `#print axioms global_length_compression` =
+`[propext, Classical.choice, Quot.sound]`.
 
 ## The argument
 
@@ -104,7 +107,7 @@ verbatim so the batches share one vocabulary.) -/
 def blockProd (a b : ℕ) : ℕ := ∏ i ∈ Finset.Icc a b, i
 
 /-- A block product over `[a, b]` with `1 ≤ a` is positive. -/
-theorem blockProd_pos {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) : 0 < blockProd a b := by
+theorem blockProd_pos {a b : ℕ} (ha : 1 ≤ a) (_hab : a ≤ b) : 0 < blockProd a b := by
   show 0 < ∏ i ∈ Finset.Icc a b, i
   apply Finset.prod_pos
   intro i hi
@@ -113,7 +116,7 @@ theorem blockProd_pos {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) : 0 < blockProd
 
 /-- The factorization of a block product is the sum of the factorizations of
 its factors. -/
-private theorem blockProd_factorization (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
+private theorem blockProd_factorization (a b : ℕ) (ha : 1 ≤ a) (_hab : a ≤ b) :
     (blockProd a b).factorization = ∑ i ∈ Finset.Icc a b, (i.factorization) := by
   unfold blockProd
   rw [Nat.factorization_prod]
@@ -125,7 +128,7 @@ private theorem blockProd_factorization (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ 
 exponent exactly equal to its count of multiples in the block — which is `1`
 if `p` lies in the block and `0` otherwise. (Copied from Batch 1's draft.) -/
 theorem largePrime_factorization_eq_count {a b p : ℕ} (ha : 1 ≤ a) (hab : a ≤ b)
-    (hp : p.Prime) (h1 : b / 2 < p) (h2 : p ≤ b) :
+    (hp : p.Prime) (h1 : b / 2 < p) (_h2 : p ≤ b) :
     (blockProd a b).factorization p =
       ((Finset.Icc a b).filter (fun i => p ∣ i)).card := by
   have hterm : ∀ i ∈ Finset.Icc a b,
@@ -149,7 +152,7 @@ theorem largePrime_factorization_eq_count {a b p : ℕ} (ha : 1 ≤ a) (hab : a 
         · have hc2 : 2 ≤ c := by omega
           have hle : 2 * p ≤ p * c := by
             calc 2 * p = p * 2 := by ring
-            _ ≤ p * c := mul_le_mul_left hc2 p
+            _ ≤ p * c := mul_le_mul_of_nonneg_left hc2 (Nat.zero_le p)
           omega
   have hfilter : (Finset.Icc a b).filter (fun x => x = p) =
       (Finset.Icc a b).filter (fun i => p ∣ i) := by
@@ -159,7 +162,6 @@ theorem largePrime_factorization_eq_count {a b p : ℕ} (ha : 1 ≤ a) (hab : a 
     constructor
     · intro h
       rw [h]
-      exact dvd_refl p
     · intro hdvd
       obtain ⟨c, hc⟩ := hdvd
       by_cases hc0 : c = 0
@@ -172,17 +174,18 @@ theorem largePrime_factorization_eq_count {a b p : ℕ} (ha : 1 ≤ a) (hab : a 
         · have hc2 : 2 ≤ c := by omega
           have hle : 2 * p ≤ p * c := by
             calc 2 * p = p * 2 := by ring
-            _ ≤ p * c := mul_le_mul_left hc2 p
+            _ ≤ p * c := mul_le_mul_of_nonneg_left hc2 (Nat.zero_le p)
           omega
   rw [blockProd_factorization a b ha hab, Finsupp.finsetSum_apply,
     Finset.sum_congr rfl hterm, Finset.sum_boole, hfilter]
+  simp only [Nat.cast_id]
 
 /-! ## Counting device and the two analytic Props -/
 
 /-- Number of primes in the half-open real interval `(x, x + L]`. This is the
 counting device for the whole compression argument: both analytic Props are
 stated in terms of it, so the reduction never leaves this vocabulary. -/
-def primeCount (x L : ℝ) : ℕ :=
+noncomputable def primeCount (x L : ℝ) : ℕ :=
   ((Finset.Icc 0 ⌊x + L⌋₊).filter
     (fun p : ℕ => p.Prime ∧ x < (p : ℝ) ∧ (p : ℝ) ≤ x + L)).card
 
@@ -393,7 +396,7 @@ theorem blockProd_factorization_eq_zero_of_lt {a b p : ℕ} (ha : 1 ≤ a) (hab 
   · subst hc0
     simp at hc
     omega
-  · have hle : p * 1 ≤ p * c := mul_le_mul_left hcpos p
+  · have hle : p * 1 ≤ p * c := mul_le_mul_of_nonneg_left hcpos (Nat.zero_le p)
     omega
 
 /-! ## L1: absorption -/
@@ -442,7 +445,7 @@ theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
           · have hc2 : 2 ≤ c := by omega
             have hle : 2 * p ≤ p * c := by
               calc 2 * p = p * 2 := by ring
-              _ ≤ p * c := mul_le_mul_left hc2 p
+              _ ≤ p * c := mul_le_mul_of_nonneg_left hc2 (Nat.zero_le p)
             omega
     rw [hset, Finset.card_singleton]
   have hv0 : ∀ j < r, j < i → (blockProd (a j) (b j)).factorization p = 0 := by
@@ -499,7 +502,7 @@ later block is `(c, d]` with `d = b j`. -/
 theorem multiplier_range {a b : ℕ → ℕ} {r i j p n m : ℕ} {D H : ℝ}
     (hblk : ∀ k < r, 1 ≤ a k ∧ a k ≤ b k)
     (hord : ∀ k, k + 1 < r → b k < a (k + 1))
-    (hi : i < r) (hj : j < r) (hij : i < j)
+    (_hi : i < r) (hj : j < r) (hij : i < j)
     (hD : ∀ k < r, (b k : ℝ) ≤ D)
     (hH : (b j : ℝ) - (a j : ℝ) + 1 ≤ H)
     (hb2H : 2 * H ≤ (b i : ℝ)) (hH1 : 1 ≤ H)
@@ -632,14 +635,14 @@ theorem padding_upper_bound {B c d m H b D : ℝ}
 /-- The multiplier set for a later block `j` absorbing primes of block `i`:
 the dyadic range `(c/b, 4c/b]` (with `c = a j - 1`), cut down to the
 multipliers that can actually occur (`m ≤ 2D/b`). -/
-private def multSet (a b : ℕ → ℕ) (i j : ℕ) (D : ℝ) : Finset ℕ :=
+private noncomputable def multSet (a b : ℕ → ℕ) (i j : ℕ) (D : ℝ) : Finset ℕ :=
   (Finset.Ioc ⌊((a j : ℝ) - 1) / (b i : ℝ)⌋₊ ⌊4 * ((a j : ℝ) - 1) / (b i : ℝ)⌋₊).filter
     (fun m => (m : ℝ) ≤ 2 * D / (b i : ℝ))
 
 /-- The cell of primes absorbed by block `j` with multiplier `m`: the primes
 in the scaled interval `((a j - 1)/m, (a j - 1)/m + (b j - (a j - 1))/m]`,
 i.e. the primes `p` with `p * m` in the later block `(c, d]`. -/
-private def absorbCell (a b : ℕ → ℕ) (i j m : ℕ) : Finset ℕ :=
+private noncomputable def absorbCell (a b : ℕ → ℕ) (_i j m : ℕ) : Finset ℕ :=
   (Finset.Icc 0 ⌊((a j : ℝ) - 1) / (m : ℝ) +
       (((b j : ℝ) - ((a j : ℝ) - 1)) / (m : ℝ))⌋₊).filter
     (fun p => p.Prime ∧ ((a j : ℝ) - 1) / (m : ℝ) < (p : ℝ) ∧
@@ -694,11 +697,11 @@ later block `j` number at most `4 * B * H / log (H * bᵢ / (2 * D))`: each
 multiplier `m` contributes at most `2 * B * (H / m) / log (...)` absorbed
 primes (L4, padding step), and the multipliers range over a dyadic interval
 whose reciprocal sum is at most `2` (L3'). -/
-theorem absorption_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
+theorem absorption_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (_hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
     {B D H θ : ℝ} (hU : UpperPrimeBound B) (hB : 0 < B)
-    (hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
+    (_hD : ∀ k < r, (b k : ℝ) ≤ D) (hD1 : 1 < D)
     (hθ : 1 / 2 < θ)
     (hHθ : D ^ θ ≤ H) (hHlen : ∀ j, i < j → j < r → (b j : ℝ) - (a j : ℝ) + 1 ≤ H)
     (hb2H : 2 * H ≤ (b i : ℝ)) (hH0 : 0 < H)
@@ -714,6 +717,7 @@ theorem absorption_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
   have haj1 : (0:ℝ) ≤ (a j : ℝ) - 1 := by
     have h1 : (1:ℝ) ≤ (a j : ℝ) := by exact_mod_cast (hblk j hj).1
     linarith
+  have haj2r : (2:ℝ) ≤ (a j : ℝ) := by exact_mod_cast haj2
   have ht0 : (0:ℝ) < ((a j : ℝ) - 1) / (b i : ℝ) :=
     div_pos (by linarith : (0:ℝ) < (a j : ℝ) - 1) hbi
   have h2BH : (0:ℝ) ≤ 2 * B * H / Real.log (H * (b i : ℝ) / (2 * D)) :=
@@ -758,7 +762,6 @@ theorem absorption_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
         intro m hm
         have hm0 : ((m : ℝ)) ≠ 0 := ne_of_gt (hmpos m hm)
         field_simp
-        ring
     _ ≤ (2 * B * H / Real.log (H * (b i : ℝ) / (2 * D))) * 2 := by
         apply mul_le_mul_of_nonneg_left _ h2BH
         have hsub : multSet a b i j D ⊆
@@ -770,7 +773,9 @@ theorem absorption_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
                   ⌊4 * ((a j : ℝ) - 1) / (b i : ℝ)⌋₊, (1 / (m : ℝ)) :=
               Finset.sum_le_sum_of_subset_of_nonneg hsub
                 (fun m _ _ => by positivity)
-          _ ≤ 2 := recip_sum_Ioc_four_le_two ht0
+          _ ≤ 2 := by
+            rw [mul_div_assoc]
+            exact recip_sum_Ioc_four_le_two ht0
     _ = 4 * B * H / Real.log (H * (b i : ℝ) / (2 * D)) := by ring
 
 /-! ## Placement: absorbed primes land in cells -/
@@ -789,7 +794,7 @@ theorem absorbed_prime_in_cell {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i <
     ∃ j ∈ Finset.Ico (i + 1) r, ∃ m ∈ multSet a b i j D, p ∈ absorbCell a b i j m := by
   obtain ⟨j, hij, hjr, hdvd⟩ := largePrime_absorbed hi hblk hord hsq hp h1 h2 h3
   unfold blockProd at hdvd
-  obtain ⟨n, hn_mem, hpn⟩ := (Nat.Prime.dvd_finset_prod_iff hp).mp hdvd
+  obtain ⟨n, hn_mem, hpn⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hdvd
   obtain ⟨m, hm⟩ := hpn
   have hn : a j ≤ n ∧ n ≤ b j := Finset.mem_Icc.mp hn_mem
   have hmrange := multiplier_range hblk hord hi hjr hij hD (hHlen j hij hjr) hb2H hH1
@@ -839,11 +844,12 @@ theorem clear_log_denominator {B θ D H : ℝ} {r : ℕ} {A : ℝ}
     A * (2 * θ - 1) ≤ (r : ℝ) * (4 * B * H) := by
   have h2θ1 : (0:ℝ) < 2 * θ - 1 := by linarith
   have hlogD : (0:ℝ) < Real.log D := Real.log_pos hD1
-  have h6 := (div_le_div_iff hlogD (mul_pos h2θ1 hlogD)).mp h
+  have h6 := (div_le_div_iff₀ hlogD (mul_pos h2θ1 hlogD)).mp h
   have h6' : (A * (2 * θ - 1)) * Real.log D ≤
       ((r : ℝ) * (4 * B * H)) * Real.log D := by
-    convert h6 using 1 <;> ring
-  exact (mul_le_mul_right hlogD).mp h6'
+    calc (A * (2 * θ - 1)) * Real.log D = A * ((2 * θ - 1) * Real.log D) := by ring
+      _ ≤ ((r : ℝ) * (4 * B * H)) * Real.log D := h6
+  exact le_of_mul_le_mul_right h6' hlogD
 
 /-- Combine a prime-count lower bound `A / L1 ≤ P` (with `L1 ≤ log D`) and an
 absorption-capacity upper bound `P ≤ r * (4 * B * H / L2)` (with
@@ -881,7 +887,7 @@ theorem prime_count_le_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i 
     (hθ : 1 / 2 < θ)
     (hHθ : D ^ θ ≤ H) (hHlen : ∀ j, i < j → j < r → (b j : ℝ) - (a j : ℝ) + 1 ≤ H)
     (hb2H : 2 * H ≤ (b i : ℝ)) (hH0 : 0 < H)
-    {t : ℝ} (ht : (b i : ℝ) / 2 ≤ t) (htb : t ≤ (b i : ℝ)) (hat : (a i : ℝ) ≤ t) :
+    {t : ℝ} (ht : (b i : ℝ) / 2 ≤ t) (_htb : t ≤ (b i : ℝ)) (hat : (a i : ℝ) ≤ t) :
     (primeCount t ((b i : ℝ) - t) : ℝ) ≤
       (r : ℝ) * (4 * B * H / Real.log (H * (b i : ℝ) / (2 * D))) := by
   have hH1 : 1 ≤ H := by
@@ -892,7 +898,7 @@ theorem prime_count_le_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i 
   have h4BH : (0:ℝ) ≤ 4 * B * H / Real.log (H * (b i : ℝ) / (2 * D)) := by positivity
   unfold primeCount
   have hsub : (Finset.Icc 0 ⌊t + ((b i : ℝ) - t)⌋₊).filter
-        (fun p => p.Prime ∧ t < (p : ℝ) ∧ (p : ℝ) ≤ t + ((b i : ℝ) - t)) ⊆
+        (fun (p : ℕ) => p.Prime ∧ t < (p : ℝ) ∧ (p : ℝ) ≤ t + ((b i : ℝ) - t)) ⊆
       (Finset.Ico (i + 1) r).biUnion
         (fun j => (multSet a b i j D).biUnion (absorbCell a b i j)) := by
     intro p hp
@@ -915,7 +921,7 @@ theorem prime_count_le_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i 
     exact Finset.mem_biUnion.mpr ⟨j, hj_mem,
       Finset.mem_biUnion.mpr ⟨m, hm_mem, hp_cell⟩⟩
   calc (((Finset.Icc 0 ⌊t + ((b i : ℝ) - t)⌋₊).filter
-          (fun p => p.Prime ∧ t < (p : ℝ) ∧ (p : ℝ) ≤ t + ((b i : ℝ) - t))).card : ℝ)
+          (fun (p : ℕ) => p.Prime ∧ t < (p : ℝ) ∧ (p : ℝ) ≤ t + ((b i : ℝ) - t))).card : ℝ)
       ≤ (((Finset.Ico (i + 1) r).biUnion
           (fun j => (multSet a b i j D).biUnion (absorbCell a b i j))).card : ℝ) := by
         exact_mod_cast Finset.card_le_card hsub
@@ -970,14 +976,13 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
   have hK2 : (2:ℝ) ≤ K := by
     have hnonneg : (0:ℝ) ≤ 8 * B * (r : ℝ) / (c * (2 * θ - 1)) :=
       div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hB)) (Nat.cast_nonneg r))
-        (le_of_lt (by positivity : (0:ℝ) < c * (2 * θ - 1)))
+        (le_of_lt (mul_pos hc (by linarith [hθ])))
     rw [hKdef]; linarith
   have hK1 : (1:ℝ) ≤ K := by linarith
   have hKexpand : K * H = 2 * H + 8 * B * (r : ℝ) * H / (c * (2 * θ - 1)) := by
     have hne : c * (2 * θ - 1) ≠ 0 := ne_of_gt (by positivity)
     rw [hKdef]
     field_simp
-    ring
   have hab : (a i : ℝ) ≤ (b i : ℝ) := by exact_mod_cast (hblk i hi).2
   have hlen_le : ((b i - a i + 1 : ℕ) : ℝ) ≤ (b i : ℝ) := by
     rw [blockLen_cast (fun k hk => (hblk k hk).2) hi]
@@ -1082,7 +1087,9 @@ theorem one_step_compression {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
                   rw [hKexpand]
                   have hX0' : (0:ℝ) ≤ 4 * B * (r : ℝ) * H / (c * (2 * θ - 1)) := by
                     positivity
-                  linarith [hH1, hX0']
+                  have hX : 8 * B * (r : ℝ) * H / (c * (2 * θ - 1)) =
+                      2 * (4 * B * (r : ℝ) * H / (c * (2 * θ - 1))) := by ring
+                  linarith [hH1, hX0', hX]
         · -- `aᵢ^θ > bᵢ - aᵢ`, so the length is `< aᵢ^θ + 1 ≤ H₀ + 1 ≤ 2H₀ ≤ H`.
           have hle2 : (a i : ℝ) ^ θ ≤ D ^ θ := by
             apply Real.rpow_le_rpow (by linarith : (0:ℝ) ≤ (a i : ℝ)) _ _
@@ -1137,8 +1144,9 @@ theorem last_block_length_le {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r
     obtain ⟨j, hij, hjr, -⟩ := largePrime_absorbed hi hblk hord hsq hp h1n h2n h3n
     omega
   by_cases hb : (b i : ℝ) < 2 * H₀
-  · calc ((b i - a i + 1 : ℕ) : ℝ) ≤ (b i : ℝ) := by
-        rw [blockLen_cast (fun k hk => (hblk k hk).2) hi]
+  · calc ((b i - a i + 1 : ℕ) : ℝ) = (b i : ℝ) - (a i : ℝ) + 1 :=
+        blockLen_cast (fun k hk => (hblk k hk).2) hi
+      _ ≤ (b i : ℝ) := by
         have h1 : (1:ℝ) ≤ (a i : ℝ) := by exact_mod_cast (hblk i hi).1
         linarith
       _ ≤ 2 * H₀ := le_of_lt hb
@@ -1254,7 +1262,7 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
   have hK2 : (2:ℝ) ≤ K := by
     have hnonneg : (0:ℝ) ≤ 8 * B * (r : ℝ) / (c * (2 * θ - 1)) :=
       div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hB)) (Nat.cast_nonneg r))
-        (le_of_lt (by positivity : (0:ℝ) < c * (2 * θ - 1)))
+        (le_of_lt (mul_pos hc (by linarith [hθ])))
     rw [hKdef]; linarith
   have hK1 : (1:ℝ) ≤ K := by linarith
   -- Strong induction on `k = r - i`: the claim for blocks at distance `k`.
@@ -1282,8 +1290,10 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
             pow_le_pow_right₀ hK1 hexp
           have hlen : ((b j - a j + 1 : ℕ) : ℝ) = (b j : ℝ) - (a j : ℝ) + 1 :=
             blockLen_cast (fun k hk => (hblk k hk).2) hjr
-          rw [hlen]
-          calc (b j : ℝ) - (a j : ℝ) + 1 ≤ 2 * H₀ * K ^ (r - j - 1) := hih
+          have hih' : (b j : ℝ) - (a j : ℝ) + 1 ≤ 2 * H₀ * K ^ (r - j - 1) := by
+            rw [← hlen]
+            exact hih
+          calc (b j : ℝ) - (a j : ℝ) + 1 ≤ 2 * H₀ * K ^ (r - j - 1) := hih'
             _ ≤ 2 * H₀ * K ^ (k - 1 - 1) := by
                 apply mul_le_mul_of_nonneg_left hpow (by linarith : (0:ℝ) ≤ 2 * H₀)
             _ = H := rfl
@@ -1325,5 +1335,5 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
         apply mul_le_mul_of_nonneg_left h1 (by linarith : (0:ℝ) ≤ 2 * H₀)
     _ ≤ H₀ * K ^ r := h2
 
-/-- Audit: the whole development rests on the standard axioms only. -/
+-- Audit: the whole development rests on the standard axioms only.
 #print axioms global_length_compression
