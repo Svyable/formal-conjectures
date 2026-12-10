@@ -397,18 +397,13 @@ theorem blockProd_factorization_eq_zero_of_lt {a b p : ℕ} (ha : 1 ≤ a) (hab 
 
 /-! ## L1: absorption -/
 
-/-- L1 (absorption). In a configuration whose total product has no prime of valuation one, every
-large prime `p ∈ (bᵢ/2, bᵢ]` lying in block `i` must divide the product of
-some LATER block: it occurs to the first power in block `i` alone (Batch 1
-L1), to the zeroth power in every earlier block, and to an even total
-exponent overall, so some later block must contribute an odd exponent. -/
-theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
+/-- Exact valuation decomposition at a prime in the upper half of a block. -/
+theorem prime_valuation_eq_one_add_tail {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
     (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
     (hord : ∀ j, j + 1 < r → b j < a (j + 1))
-    (hnoOne : ∀ p : ℕ, p.Prime →
-      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
     {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p) :
-    ∃ j, i < j ∧ j < r ∧ p ∣ blockProd (a j) (b j) := by
+    (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p =
+      1 + ∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p := by
   classical
   have hPne : ∀ j < r, blockProd (a j) (b j) ≠ 0 :=
     fun j hj => ne_of_gt (blockProd_pos (hblk j hj).1 (hblk j hj).2)
@@ -460,11 +455,25 @@ theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
           ∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p := by
       rw [← Finset.sum_range_add_sum_Ico _ (by omega : i + 1 ≤ r)]
     rw [h2, h1]
+  exact hsum.trans hsplit
+
+/-- L1 (absorption): if the total product has no prime of valuation one,
+a prime in the upper half of a block must divide a later block. -/
+theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
+    (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
+    (hord : ∀ j, j + 1 < r → b j < a (j + 1))
+    (hnoOne : ∀ p : ℕ, p.Prime →
+      (∏ j ∈ Finset.range r, blockProd (a j) (b j)).factorization p ≠ 1)
+    {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p) :
+    ∃ j, i < j ∧ j < r ∧ p ∣ blockProd (a j) (b j) := by
+  classical
+  have hPne : ∀ j < r, blockProd (a j) (b j) ≠ 0 :=
+    fun j hj => ne_of_gt (blockProd_pos (hblk j hj).1 (hblk j hj).2)
   have htail_ne :
       (∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p) ≠ 0 := by
     intro h0
     apply hnoOne p hp
-    rw [hsum, hsplit, h0, add_zero]
+    rw [prime_valuation_eq_one_add_tail hi hblk hord hp h1 h2 h3, h0, add_zero]
   have hex : ∃ j ∈ Finset.Ico (i + 1) r,
       (blockProd (a j) (b j)).factorization p ≠ 0 := by
     by_contra hcon
@@ -477,6 +486,92 @@ theorem largePrime_absorbed {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
   rw [Finset.mem_Ico] at hj
   refine ⟨j, by omega, by omega, ?_⟩
   exact (Nat.Prime.dvd_iff_one_le_factorization hp (hPne j hj.2)).mpr (by omega)
+
+/-- Exponent-sensitive absorption: an upper-half prime contributes one in
+its own block, so a perfect q-th power requires at least q - 1 more
+valuation units from the later blocks. -/
+theorem prime_tail_demand {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
+    (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
+    (hord : ∀ j, j + 1 < r → b j < a (j + 1))
+    {m q : ℕ} (hq : 1 < q)
+    (hpower : (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ q)
+    {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p) :
+    q - 1 ≤ ∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p := by
+  have hsplit := prime_valuation_eq_one_add_tail hi hblk hord hp h1 h2 h3
+  have hd : q ∣ 1 + ∑ j ∈ Finset.Ico (i + 1) r,
+      (blockProd (a j) (b j)).factorization p := by
+    rw [← hsplit, hpower, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    exact dvd_mul_right q _
+  have hl := Nat.le_of_dvd (by omega : 0 < 1 + ∑ j ∈ Finset.Ico (i + 1) r,
+    (blockProd (a j) (b j)).factorization p) hd
+  omega
+
+/-- A short positive block below p² can supply at most one unit of
+p-adic valuation when its length is at most p. -/
+theorem short_block_valuation_le_one {a b p : ℕ} (ha : 1 ≤ a) (hab : a ≤ b)
+    (hp : p.Prime) (hlen : b - a + 1 ≤ p) (hb : b < p ^ 2) :
+    (blockProd a b).factorization p ≤ 1 := by
+  classical
+  rw [blockProd_factorization a b ha hab, Finsupp.finsetSum_apply]
+  by_cases h : ∃ n ∈ Finset.Icc a b, p ∣ n
+  · obtain ⟨n, hn, hpn⟩ := h
+    have hnab := Finset.mem_Icc.mp hn
+    have hnpos : 0 < n := by omega
+    have hnval : n.factorization p ≤ 1 := by
+      by_contra hbad
+      have hd := (hp.pow_dvd_iff_le_factorization hnpos.ne').mpr
+        (show 2 ≤ n.factorization p by omega)
+      have hl := Nat.le_of_dvd hnpos hd
+      omega
+    rw [Finset.sum_eq_single n]
+    · exact hnval
+    · intro x hx hxn
+      have hxab := Finset.mem_Icc.mp hx
+      apply Nat.factorization_eq_zero_of_not_dvd
+      intro hpx
+      rcases lt_or_gt_of_ne hxn with hlt | hgt
+      · have hd : p ∣ n - x := Nat.dvd_sub hpn hpx
+        have hl := Nat.le_of_dvd (by omega : 0 < n - x) hd
+        omega
+      · have hd : p ∣ x - n := Nat.dvd_sub hpx hpn
+        have hl := Nat.le_of_dvd (by omega : 0 < x - n) hd
+        omega
+    · intro hnot
+      exact False.elim (hnot hn)
+  · have hz : ∑ n ∈ Finset.Icc a b, n.factorization p = 0 := by
+      apply Finset.sum_eq_zero
+      intro n hn
+      apply Nat.factorization_eq_zero_of_not_dvd
+      exact fun hd => h ⟨n, hn, hd⟩
+    rw [hz]
+    omega
+
+/-- Suffix exclusion for arbitrary exponents: if every later block has
+length at most p and ends below p², an upper-half prime can occur only
+in a block with at least q - 1 later blocks. -/
+theorem exponent_le_suffix_capacity {r : ℕ} {a b : ℕ → ℕ} {i : ℕ} (hi : i < r)
+    (hblk : ∀ j < r, 1 ≤ a j ∧ a j ≤ b j)
+    (hord : ∀ j, j + 1 < r → b j < a (j + 1))
+    {m q : ℕ} (hq : 1 < q)
+    (hpower : (∏ j ∈ Finset.range r, blockProd (a j) (b j)) = m ^ q)
+    {p : ℕ} (hp : p.Prime) (h1 : b i / 2 < p) (h2 : p ≤ b i) (h3 : a i ≤ p)
+    (hlen : ∀ j, i < j → j < r → b j - a j + 1 ≤ p)
+    (hb : ∀ j, i < j → j < r → b j < p ^ 2) :
+    q ≤ r - i := by
+  have hd := prime_tail_demand hi hblk hord hq hpower hp h1 h2 h3
+  have hcap : ∀ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p ≤ 1 := by
+    intro j hj
+    have hmem := Finset.mem_Ico.mp hj
+    have hij : i < j := by omega
+    exact short_block_valuation_le_one (hblk j hmem.2).1 (hblk j hmem.2).2 hp
+      (hlen j hij hmem.2) (hb j hij hmem.2)
+  have hsum : (∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p) ≤
+      ∑ _j ∈ Finset.Ico (i + 1) r, (1 : ℕ) :=
+    Finset.sum_le_sum hcap
+  have hsum' : (∑ j ∈ Finset.Ico (i + 1) r, (blockProd (a j) (b j)).factorization p) ≤
+      r - (i + 1) := by
+    simpa [Nat.card_Ico] using hsum
+  omega
 
 /-! ## L2: the multiplier range -/
 
@@ -1377,3 +1472,10 @@ theorem global_length_compression {r : ℕ} {a b : ℕ → ℕ}
 #print axioms global_length_compression_no_singletons
 #print axioms global_length_compression_perfect_power
 #print axioms global_length_compression
+
+#print axioms prime_valuation_eq_one_add_tail
+#print axioms prime_tail_demand
+#print axioms short_block_valuation_le_one
+#print axioms exponent_le_suffix_capacity
+
+end Erdos930Compression
