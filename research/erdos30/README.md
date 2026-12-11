@@ -1,8 +1,9 @@
 # Erdős #30 — endpoint ownership / weighted defect
 
 **Scope:** research-only supporting lemmas. No new asymptotic bound, solution,
-Palomar submission, or source-statement change. The Lean file is a candidate
-until a warning-as-error replay and axiom audit are recorded.
+Palomar submission, or source-statement change. The finite endpoint lemmas now passed a warning-as-error replay and
+axiom audit on the standalone pinned research toolchain. See
+ARITHMETIC-RECTANGLES.md and endpoint-check.log for the continuation.
 
 ## Specification and frontier
 

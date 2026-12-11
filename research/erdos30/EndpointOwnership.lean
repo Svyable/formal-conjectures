@@ -75,7 +75,7 @@ theorem reflected_card (A : Finset ℕ) (v s : ℕ)
     (hA : UniqueSums A) (hv : ∀ a ∈ A, a < v) (hs : 2*s ≤ v) :
     (reflected A v s).card = (rightStrip A v s).card * (leftStrip A s).card := by
   unfold reflected
-  rw [Finset.card_image_of_injOn, Finset.card_product]
+  rw [Finset.product_eq_sprod, Finset.card_image_of_injOn, Finset.card_product]
   intro ⟨b,a⟩ hp ⟨d,c⟩ hq he
   change (b,a) ∈ (rightStrip A v s).product (leftStrip A s) at hp
   change (d,c) ∈ (rightStrip A v s).product (leftStrip A s) at hq
