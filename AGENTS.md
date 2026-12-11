@@ -331,3 +331,33 @@ it as a completed result in public correspondence.
   the complete proof once their premises are discharged.
 - Require explicit user approval for the external submission itself. Never
   describe a candidate as registered without a registry record.
+
+## Pyramid → bridge → clone: hypothesis transport
+
+Apply this rule to every gap hunt and burner that transfers a proof between
+domains. The clone inherits the proof plan, never the proof status.
+
+- **Pyramid:** pin the apex theorem, the dependency pyramid, and exact source
+  assumptions, declarations, and verification evidence.
+- **Bridge:** give an explicit source-to-target map and a hypothesis ledger.
+  For each source premise record its target counterpart, direction of
+  transport, evidence, and status (certified, computational, proposed, or
+  open). Do not transfer a theorem merely because its proof architecture
+  resembles the target.
+- **Clone:** reuse the proof skeleton only. Re-certify each transported lemma
+  and its target dependency closure under the target definitions and rank.
+  Open premises become named target lemmas, not implicit assumptions.
+  Concentrate on the missing bridge lemma with highest leverage.
+
+The all-child Bellman rule is an exact inductive bridge when a checked
+transition certificate gives the parent conclusion from all child conclusions
+and every child has strictly lower rank. A path to one good child, a numerical
+score, or a decrease in expected rank cannot replace those hypotheses.
+
+The Samotij/Sidon-to-Collatz container idea remains a proposed bridge. Its
+next target is an exact fingerprint lemma on the actual live-parent domain
+with justified rank-safe exclusions, a reconstruction or bounded-fiber
+property, and a quantitative container bound. Do not assume all live parents
+are independent, transfer Sidon counts, or promote a finite replay to a
+uniform result. A certified fingerprint interface alone does not certify the
+container bound or the Collatz conjecture.
