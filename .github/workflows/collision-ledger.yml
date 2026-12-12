@@ -33,7 +33,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch only proof dependencies
         run: |
-          lake exe cache get Mathlib/Data/Finset/Max.lean Mathlib/Data/Finset/Prod.lean Mathlib/Algebra/Group/Pointwise/Finset/Basic.lean
+          lake exe cache get Mathlib.Data.Finset.Max Mathlib.Data.Finset.Prod Mathlib.Algebra.Group.Pointwise.Finset.Basic
       - name: Kernel proof, exact statements, axioms, and falsifiers
         run: bash research/novel-variants-20261212/verify.sh
       - name: Upload proof evidence
