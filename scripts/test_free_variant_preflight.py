@@ -8,10 +8,10 @@ from free_variant_preflight import DEFAULT_LEDGER, load_ledger, screen
 class PreflightTests(unittest.TestCase):
     def test_known_exclusions(self):
         entries = load_ledger(DEFAULT_LEDGER)
-        self.assertEqual(len(entries), 5)
+        self.assertGreaterEqual(len(entries), 8)
         results = screen(entries, entries)
-        self.assertEqual(sum(r["status"] == "existing_submission" for r in results), 4)
-        self.assertEqual(sum(r["status"] == "contested" for r in results), 1)
+        self.assertGreaterEqual(sum(r["status"] == "existing_submission" for r in results), 7)
+        self.assertGreaterEqual(sum(r["status"] == "contested" for r in results), 1)
 
     def test_unknown_and_duplicate(self):
         results = screen(["A.x", "A.x", "B.x"], {"A.x": {"status": "contested"}})

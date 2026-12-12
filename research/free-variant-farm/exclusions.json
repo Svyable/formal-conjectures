@@ -25,6 +25,21 @@
       "status": "contested",
       "evidence": "https://lefttosolve.com/p/Erdos827.erdos_827.variants.n_five_le",
       "note": "Prior audit reported active research; recheck board before any reassignment."
+    },
+    "Bugeaud09.problem_10_9.variants.measure_zero": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/9241",
+      "note": "Exact-name GitHub PR search returned an open upstream proof PR and four merged external PRs. Not independently replayed."
+    },
+    "Green100.green_100.variants.residuallyFinite_isSofic": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/8794",
+      "note": "Exact-name GitHub PR search returned a merged upstream proof-link PR and merged external PRs. Not independently replayed."
+    },
+    "SymbolLengthMilnorKTheory.symbol_length_problem.variants.zero_mem_of_lt": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/140932",
+      "note": "Exact-name GitHub PR search returned a merged exact-target PR and an open exact-target PR #164061. Not independently replayed."
     }
   }
 }
