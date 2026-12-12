@@ -21,7 +21,7 @@ open scoped BigOperators
 
 namespace Erdos25.CollisionBudget
 
-variable {ι : Type*} [DecidableEq ι]
+variable {ι : Type*}
 
 /-- Every prime divides at most r of the indexed moduli. Repeated moduli
 are counted with their index multiplicity. -/
@@ -36,9 +36,17 @@ theorem gcd_sub_one_eq_divisor_sum (a b : ℕ) (ha : 0 < a) :
   have hset : (a.gcd b).divisors.erase 1 =
       (a.divisors.erase 1).filter fun d ↦ d ∣ b := by
     ext d
-    simp only [Finset.mem_erase, Finset.mem_filter, Nat.mem_divisors,
-      hag, ha.ne', and_true, Nat.dvd_gcd_iff]
-    simp only [and_assoc]
+    constructor
+    · intro hd
+      obtain ⟨hdne, hdg⟩ := Finset.mem_erase.mp hd
+      obtain ⟨hda, hdb⟩ := Nat.dvd_gcd_iff.mp (Nat.mem_divisors.mp hdg).1
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_erase.mpr ⟨hdne, Nat.mem_divisors.mpr ⟨hda, ha.ne'⟩⟩, hdb⟩
+    · intro hd
+      obtain ⟨hda, hdb⟩ := Finset.mem_filter.mp hd
+      obtain ⟨hdne, hda⟩ := Finset.mem_erase.mp hda
+      exact Finset.mem_erase.mpr
+        ⟨hdne, Nat.mem_divisors.mpr ⟨Nat.dvd_gcd (Nat.mem_divisors.mp hda).1 hdb, hag⟩⟩
   rw [← Finset.sum_filter, ← hset]
   have heq := Finset.sum_erase_add (s := (a.gcd b).divisors)
     (f := Nat.totient) (Nat.one_mem_divisors.mpr hag)
@@ -174,3 +182,4 @@ end Erdos25.CollisionBudget
 #print axioms Erdos25.CollisionBudget.quadratic_le_row_budget
 #print axioms Erdos25.CollisionBudget.gcd_quadratic_le
 #print axioms Erdos25.CollisionBudget.reciprocal_gcd_budget
+
