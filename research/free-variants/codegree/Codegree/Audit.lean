@@ -1,14 +1,33 @@
 import Codegree
 
+#print axioms Erdos644.Codegree.twoPierceable_empty
+#print axioms Erdos644.Codegree.TwoPierceable.mono
+#print axioms Erdos644.Codegree.coversPair_twoPierceable
+#print axioms Erdos644.Codegree.twoPierceable_iff_pair
+#print axioms Erdos644.Codegree.PairCodegreeLE.mono
+#print axioms Erdos644.Codegree.eq_of_many_common_edges
+#print axioms Erdos644.Codegree.card_le_star_add_star
+#print axioms Erdos644.Codegree.pair_contains_center
+#print axioms Erdos644.Codegree.commonVertex_of_local
+#print axioms Erdos644.Codegree.twoPierceable_of_large_star
+#print axioms Erdos644.Codegree.star_card_le_of_not_twoPierceable
 #print axioms Erdos644.Codegree.twoPierceable_of_boundedCodegree
 #print axioms Erdos644.Codegree.twoPierceable_of_codegree_two
 #print axioms Erdos644.Codegree.extremal_star_card_le
 #print axioms Erdos644.Codegree.Nine.degree_four
 #print axioms Erdos644.Codegree.Nine.pairCodegree_two
+#print axioms Erdos644.Codegree.Nine.codegree_two_attained
 #print axioms Erdos644.Codegree.Nine.edge_size_eight
 #print axioms Erdos644.Codegree.Nine.edge_separation
+#print axioms Erdos644.Codegree.Nine.pair_at_missing
 #print axioms Erdos644.Codegree.Nine.locally_eight
 #print axioms Erdos644.Codegree.Nine.not_twoPierceable
 #print axioms Erdos644.Codegree.Nine.sharp_obstruction
+#print axioms Erdos644.Codegree.Nine.local_iff
+#print axioms Erdos644.Codegree.codegreeTwoCutoff_iff
+#print axioms Erdos644.Codegree.difference_eq_zero_of_signedEnergy_eq_zero
+#print axioms Erdos644.Codegree.switching_of_signedEnergy_eq_zero
+#print axioms Erdos644.Codegree.signedEnergy_eq_twice_quadratic
+#print axioms Erdos644.Codegree.signedEnergy_eq_zero_of_kernel
 #print axioms Erdos644.Codegree.switching_of_signedLaplacian_kernel
 #print axioms Erdos644.Codegree.exists_nonzero_signedLaplacian_kernel_iff

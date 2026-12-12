@@ -38,24 +38,13 @@ jobs:
           key: codegree-4331-${{ hashFiles('lake-manifest.json') }}-v1
       - name: Fetch required Mathlib modules
         run: |
-          lake exe cache get Mathlib/Data/Finset/Card.lean Mathlib/Data/Fintype/Fin.lean Mathlib/Data/Fintype/Prod.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Tactic/Ring.lean
-      - name: Build proof-only target
-        run: |
-          set -euo pipefail
-          lake --wfail build Codegree 2>&1 | tee /tmp/codegree-build.txt
-      - name: Audit exact declarations and transitive axioms
-        run: |
-          set -euo pipefail
-          lake env lean -DwarningAsError=true research/free-variants/codegree/Codegree/Audit.lean 2>&1 | tee /tmp/codegree-axioms.txt
-          python3 research/free-variants/codegree/audit.py /tmp/codegree-axioms.txt
-      - name: Replay certificates with optimization enabled and disabled
-        run: |
-          python3 research/free-variants/644_codegree_certificate.py
-          python3 -O research/free-variants/644_codegree_certificate.py
+          lake exe cache get Mathlib.Data.Finset.Card Mathlib.Data.Fintype.Fin Mathlib.Data.Fintype.Prod Mathlib.Data.Real.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Tactic.Ring
+      - name: Exact-revision proof, axiom and falsifier replay
+        run: python3 research/free-variants/codegree/verify.py /tmp/codegree-evidence --fresh
       - name: Preserve proof evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: codegree-644-${{ github.event.pull_request.head.sha || github.sha }}
-          path: /tmp/codegree-*.txt
+          path: /tmp/codegree-evidence/
           if-no-files-found: warn

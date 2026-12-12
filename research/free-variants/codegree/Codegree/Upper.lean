@@ -19,6 +19,7 @@ namespace Erdos644.Codegree
 variable {E V : Type*} [DecidableEq E] [DecidableEq V]
 variable {R : E → V → Prop} [DecidableRel R]
 
+omit [DecidableEq E] [DecidableEq V] in
 theorem PairCodegreeLE.mono {F H : Finset E} {d : ℕ}
     (h : PairCodegreeLE R H d) (hFH : F ⊆ H) : PairCodegreeLE R F d := by
   intro u v huv
@@ -27,6 +28,7 @@ theorem PairCodegreeLE.mono {F H : Finset E} {d : ℕ}
   obtain ⟨heF, heR⟩ := Finset.mem_filter.mp he
   exact Finset.mem_filter.mpr ⟨hFH heF, heR⟩
 
+omit [DecidableEq E] in
 /-- More than d common edges identify a vertex uniquely. -/
 theorem eq_of_many_common_edges {F H : Finset E} {d : ℕ} {u v : V}
     (hcodeg : PairCodegreeLE R H d) (hFH : F ⊆ H) (hcard : d < F.card)
@@ -38,6 +40,7 @@ theorem eq_of_many_common_edges {F H : Finset E} {d : ℕ} {u v : V}
   have hc := (Finset.card_le_card hsub).trans (hcodeg u v huv)
   omega
 
+omit [DecidableEq V] in
 theorem card_le_star_add_star {F : Finset E} {u v : V}
     (h : CoversPair R F u v) :
     F.card ≤ (star R F u).card + (star R F v).card := by
@@ -95,7 +98,7 @@ theorem twoPierceable_of_large_star {H : Finset E} {d r : ℕ} {v : V}
     (hcodeg : PairCodegreeLE R H d) (hlocal : LocallyTwoPierceable R H r)
     (hr : 3 * d + 3 ≤ r) (hdegree : 2 * d + 1 ≤ (star R H v).card) :
     TwoPierceable R H := by
-  letI : Nonempty V := ⟨v⟩
+  let : Nonempty V := ⟨v⟩
   obtain ⟨S, hSstar, hScard⟩ := Finset.exists_subset_card_eq hdegree
   have hSH : S ⊆ H := fun e he => (Finset.mem_filter.mp (hSstar he)).1
   have hSv : ∀ e ∈ S, R e v := fun e he => (Finset.mem_filter.mp (hSstar he)).2
@@ -135,7 +138,7 @@ theorem star_card_le_of_not_twoPierceable {H : Finset E} {d r : ℕ}
     (hr : 3 * d + 3 ≤ r) (hnot : ¬ TwoPierceable R H) (v : V) :
     (star R H v).card ≤ 2 * d := by
   by_contra h
-  exact hnot (twoPierceable_of_large_star hcodeg hlocal hr (by omega))
+  exact hnot (twoPierceable_of_large_star (v := v) hcodeg hlocal hr (by omega))
 
 /-- Unconditional local-to-global two-transversal theorem with bounded pair-codegree. -/
 theorem twoPierceable_of_boundedCodegree {H : Finset E} {d : ℕ}
@@ -155,7 +158,7 @@ theorem twoPierceable_of_boundedCodegree {H : Finset E} {d : ℕ}
       obtain ⟨T, _, hcover⟩ := hF
       obtain ⟨v, _, _⟩ := hcover e he
       exact ⟨v⟩
-    letI := hnV
+    let : Nonempty V := hnV
     obtain ⟨u, v, huv⟩ := (twoPierceable_iff_pair R F).mp hF
     have hc := card_le_star_add_star huv
     have hdegree : 2 * d + 1 ≤ (star R F u).card ∨

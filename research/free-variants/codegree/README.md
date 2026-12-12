@@ -1,78 +1,112 @@
 # Bounded-codegree two-transversal research
 
-## Exact target
+## Exact result
 
-For any finite indexed incidence family, if every pair of distinct vertices
-is incident with at most d edges and every subfamily of at most
-max(4*d+1,3*d+3) edges has a transversal of cardinality at most two,
-then the whole family has such a transversal.
+For every natural number r, CodegreeTwoCutoff r holds if and only if 9 <= r.
+Here CodegreeTwoCutoff r says that every finite indexed incidence family with
+pair-codegree at most two has a transversal of cardinality at most two whenever
+each subfamily of at most r edges has such a transversal. This is the precise
+minimal-cutoff formulation of h2(2)=9, proved in Codegree/Threshold.lean.
 
-For d=2 the bound is nine. The explicit three-by-three-grid construction
-in Codegree/Nine.lean has nine distinct nonempty edges of size eight,
-on eighteen vertices. Every eight edges have a two-point transversal,
-but the entire family does not. Together these statements establish the
-sharp threshold h2(2)=9 once both modules compile and pass the axiom audit.
+The general theorem in Upper.lean is unconditional: pair-codegree at most d and
+local two-transversals through max(4*d+1,3*d+3) imply a global two-transversal.
+No uniformity, finite vertex type, nonempty vertex type, or matrix-existence
+assumption is needed. For d>=2, the cutoff simplifies to 4*d+1.
 
-## Status at initial implementation commit
+The explicit three-by-three-grid construction in Nine.lean has nine distinct
+nonempty edges of size eight on eighteen vertices. Each vertex meets four edges,
+pair-codegree is exactly two, and the family satisfies precisely the local
+cutoffs r<=8. It has no global two-transversal.
 
-Lean proof candidates and a dedicated exact-commit CI workflow are included.
-Certification is pending; a successful commit does not certify its proofs.
-The local workspace went offline after exhausting its disk before compilation.
-The GitHub workflow compiles the named target, prints the transitive axioms,
-and rejects every axiom outside propext, Classical.choice and Quot.sound.
-The full Erdős #644 conjecture and conference-matrix equivalence remain open
-in this formal development. No novelty priority claim or Palomar submission.
+## Verification status
 
-## Definitions and proof plan
+The proof-only target compiles with Lean 4.33.1 and warnings treated as failures.
+All 31 public theorem declarations have been inspected with #print axioms and
+depend only on propext, Classical.choice, and Quot.sound. There are no sorry
+holes, custom axioms, or native_decide calls in this target.
 
-TwoPierceable uses a Finset witness of cardinality at most two. This handles
-empty vertex types, empty edge families and singleton transversals correctly.
-The generic proof permits repeated edge contents and does not assume uniformity.
-The lower witness separately checks distinct contents and uniformity.
+The initial candidate commit 5a6b4d95db3b4786c19c4519e572310e1ce79c0a did not
+compile. The corrected source and the new exact-threshold wrapper belong to
+this follow-up. The full exact-revision replay is performed after committing;
+its revision and hashes are reported in the PR. The hosted workflow is supplied,
+but local build success does not assert a hosted CI run.
 
-The upper proof forces the center of any star with at least 2*d+1 edges.
-The outside edges then have a common point by a d+2 local intersection argument.
-The same proof certifies that every remaining obstruction has degrees at most 2*d.
+The original Erdős #644 statement, full conference-matrix equivalence, and
+general finite-field construction are outside this formal closure. No
+mathematical priority claim or Palomar submission is made.
 
-Codegree/SignedEnergy.lean replaces the maximum-coordinate argument in the
-written conference proof by an exact identity: directed signed energy is twice
-the signed-Laplacian quadratic form. Unit off-diagonal signs and a nonzero
-kernel vector imply a vertex-sign switching; the converse also holds.
-This is classical algebraic infrastructure, not an independent novelty claim.
+## Geometry before terminology
+
+A star is the set of edge labels containing one vertex v. If a star has
+2*d+1 labels, two vertices different from v can cover at most 2*d of them.
+Thus any covering pair must contain v.
+
+Add at most d+2 edges outside that star. The other member of the covering pair
+must meet them all. Any d+1 such edges identify their common vertex uniquely:
+two different common vertices would exceed the pair-codegree bound. Adding
+each further edge forces it through the same vertex.
+
+Starting from a covered local family of 4*d+1 edges guarantees a star of
+2*d+1. The second count needs 3*d+3 edges, producing the maximum in the bound.
+For d=2, both counts are nine.
 
 ## Hypothesis transport ledger
 
-| Step | Source premise | Target obligation |
+| Step | Exact premises | Formal status |
 | --- | --- | --- |
-| Incidence to forced center | Pair-codegree bound, local two-transversals | Upper.lean |
-| Sharpness | Explicit nine labels and eighteen vertices | Nine.lean |
-| Obstruction degree bound | d>=3, local cutoff4*d, no global transversal | extremal_star_card_le |
-| Local witnesses to signed matrix | Complementary stars, distinct witnesses, four-cell counts | Not yet formalized |
-| Matrix to signed kernel | A*1=0 and exact Gram entries | Not yet formalized |
-| Signed kernel to switching | Unit signs, nonzero kernel vector | SignedEnergy.lean |
+| Incidence to forced center | Pair-codegree <=d; star cardinality >2*d | pair_contains_center |
+| Local to global | Pair-codegree <=d; local cutoff max(4*d+1,3*d+3) | twoPierceable_of_boundedCodegree |
+| Exact cutoff nine | Universal upper bound; explicit local-eight obstruction | codegreeTwoCutoff_iff |
+| Obstruction degree bound | d>=3; local cutoff4*d; no global transversal | extremal_star_card_le |
+| Local witnesses to signed matrix | Complementary stars; distinct witnesses; exact four-cell counts | Not yet formalized |
+| Matrix to signed kernel | A*1=0; exact Gram entries; nonzero left-kernel transport | Not yet formalized |
+| Signed kernel to switching | Unit off-diagonal signs; nonzero kernel vector | exists_nonzero_signedLaplacian_kernel_iff |
 | Switching to conference matrix | Bordering and exact matrix identities | Not yet formalized |
-| Arithmetic consequence h2(5)<=20 | Certified conference bridge plus order22 nonexistence | Not yet formalized |
+| Arithmetic consequence h2(5)<=20 | Certified conference bridge; order22 nonexistence | Not yet formalized |
 
-## Prior art and source scope
+SignedEnergy.lean proves an exact directed-energy identity without a symmetry
+assumption. A nonzero complete signed-Laplacian kernel is equivalent to
+sigma(i,j)=s(i)*s(j), where each s(i)^2=1. This is supporting classical
+algebraic infrastructure; its certification does not cross the unproved
+incidence-to-Gram steps.
+
+## Falsifiers and computational replay
+
+The Lean nine-edge construction falsifies every proposed universal cutoff <=8.
+The Python checker independently verifies the Fano witness, the nine-edge
+witness, and prime-field witnesses with 13,17,29,37,41 edge labels. It rejects
+five invalid incidence certificates and checks two failures of the signed
+bridge when a substantive premise is removed. All checks remain active with
+Python optimization enabled.
+
+The verification runner also rejects three damaged axiom reports: one missing
+declaration, one duplicated declaration, and one report containing sorryAx.
+These are gate tests, not additional mathematical proofs.
+
+## Prior art and scope
 
 - Original problem: https://www.erdosproblems.com/644
 - Chelnokov and Dol'nikov, On transversals of quasialgebraic families of sets:
-  https://arxiv.org/abs/1312.4110 . Distinguish edge-intersection bounds from
-  the present dual pair-codegree bound. No identical result was located in
-  the limited search; this is not a claim of original priority.
+  https://arxiv.org/abs/1312.4110 . Their Definition 6 {1,d+1} property matches
+  bounded pair-codegree; their main [d,1] edge-intersection theorem is a
+  different constraint for d>=2. No identical result was located in the
+  limited search. Original priority remains unestablished.
 - Haemers and Parsaei Majd, Spectral symmetry in conference matrices:
-  https://arxiv.org/abs/2004.05829 . Classical conference constructions and
-  arithmetic restrictions are donors. No external proof code was copied.
+  https://arxiv.org/abs/2004.05829 . Conference constructions and arithmetic
+  restrictions are classical donors. No external proof code was copied.
 
-## Replay
+## Replay at a clean revision
 
-Use the root Lean4.33.1 and Mathlib revision from lake-manifest.json.
+Use root Lean 4.33.1 and the Mathlib revision in lake-manifest.json. Fetch the
+required cached modules using their module names:
 
-    lake --wfail build Codegree
-    lake env lean -DwarningAsError=true research/free-variants/codegree/Codegree/Audit.lean > axiom-audit.txt
-    python3 research/free-variants/codegree/audit.py axiom-audit.txt
-    python3 research/free-variants/644_codegree_certificate.py
-    python3 -O research/free-variants/644_codegree_certificate.py
+    lake exe cache get Mathlib.Data.Finset.Card Mathlib.Data.Fintype.Fin Mathlib.Data.Fintype.Prod Mathlib.Data.Real.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Tactic.Ring
 
-The Python checks are computational regression evidence. They are separate from
-kernel-checked Lean proofs; every check remains active under Python optimization.
+Then, from a clean checkout:
+
+    python3 research/free-variants/codegree/verify.py /tmp/codegree-evidence --fresh
+
+The runner rebuilds only the Codegree artifacts, checks all named axioms,
+replays both certificate modes, and records the exact git SHA, input SHA-256
+hashes, compiler revision, Mathlib revision, command exits, and log hashes.
+It fails if the revision or any proof input changes during the replay.

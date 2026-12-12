@@ -126,7 +126,7 @@ theorem signedEnergy_eq_twice_quadratic
     _ = 2 * (∑ i, x i * (∑ j ∈ Finset.univ.erase i, (x i - σ i j * x j))) +
         ((∑ i, ∑ j ∈ Finset.univ.erase i, x j ^ 2) -
           (∑ i, ∑ j ∈ Finset.univ.erase i, x i ^ 2)) := by
-      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum, mul_sub]
     _ = _ := by rw [hswap, sub_self, add_zero]
 
 /-- A kernel vector has zero signed energy. -/

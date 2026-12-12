@@ -47,6 +47,7 @@ set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 /-- Any two distinct vertices lie together on at most two edges. -/
 theorem pairCodegree_two : PairCodegreeLE incident edges 2 := by
+  unfold PairCodegreeLE
   decide
 
 /-- This incidence family attains codegree two. -/

@@ -77,7 +77,8 @@ theorem twoPierceable_iff_pair [DecidableEq V] [Nonempty V]
       refine ⟨u, v, ?_⟩
       intro e he
       obtain ⟨w, hw, hRw⟩ := hcover e he
-      rcases Finset.mem_pair.mp hw with rfl | rfl
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+      rcases hw with rfl | rfl
       · exact Or.inl hRw
       · exact Or.inr hRw
   · rintro ⟨u, v, h⟩
