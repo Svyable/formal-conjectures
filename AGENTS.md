@@ -361,3 +361,44 @@ property, and a quantitative container bound. Do not assume all live parents
 are independent, transfer Sidon counts, or promote a finite replay to a
 uniform result. A certified fingerprint interface alone does not certify the
 container bound or the Collatz conjecture.
+
+## Novel or free-variant resolution: Mira_speed × Svyable_bridge
+
+Use this operating contract for resolution-focused burners. It supplements the
+submission and certification gates above, never substitutes for them.
+
+- **Scan:** recover the exact current upstream FC open statement or named variant,
+  literature statement and hypotheses, pinned revision, Palomar registry coverage,
+  other public formalizations, and active local work. A stale fork or an empty
+  registry search is not evidence of novelty. Record unavailable checks as such.
+- **Rank:** compare value/effort, novel mechanism, bridge leverage, and distance to
+  complete Lean closure. Prefer a full resolution or falsifier to peripheral
+  lemma volume; avoid duplicating claimed work. Pin the next decisive theorem.
+- **Build:** definition-first and backwards induction where appropriate. Use
+  pyramid → bridge → clone → reflect: transport exact hypotheses and the proof
+  plan, never proof status; reflect counterexamples or failures back into the
+  source/target hypothesis ledger and re-rank.
+- **Lean:** first-principles proofs, exact source statements, exit 0, zero reachable
+  admissions, standard axioms only, exact-head CI and required independent replay.
+  Never use a changed target or a new axiom to manufacture closure.
+- **Test:** include positive controls, falsifiers, boundary cases, a perturbation
+  pair changing one relevant premise, and a heuristic null baseline when relevant.
+  Record exact cases and scope; explain non-applicable tests. Tests guide proof,
+  not replace it.
+- **Label:** preserve the PURE/CLAIM distinction from the work item; independently
+  label evidence written, computational, conditional, or kernel-certified. If the
+  PURE/CLAIM classification is not defined by the task, leave it unresolved rather
+  than guess. No conditional claim is a resolution.
+- **Ship:** PR only; merge green work in Svyable-owned repos when allowed by
+  repository rules and exact-head checks. Do not bypass safeguards, submit to
+  Palomar, or click the human submission control. External submission remains
+  subject to explicit user approval and human action.
+- **Kill:** reject density-as-pointwise arguments, conditional-as-resolution
+  promotion, and registry-row-as-novelty inference. Preserve exact falsifiers and
+  negative results and redirect work instead of optimizing a dead mechanism.
+- **Output:** theorem, falsifier, or exact wall; reproducible commands and evidence;
+  pinned SHA; next flip (the exact remaining lemma or test that changes the result).
+
+Resolution is distinct from a useful supporting lemma. A free variant is an exact
+named target whose mathematical/registration status and existing formalizations
+have been checked, not simply a statement with a placeholder in the local fork.
