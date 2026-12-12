@@ -42,6 +42,7 @@ lemma occupied_code_eq_pairIncidence (T : β → Finset α)
   have hc : (T b).card = 0 ∨ (T b).card = 1 ∨ (T b).card = 2 := by omega
   rcases hc with hc | hc | hc <;> simp [pairCode, hc]
 
+omit [DecidableEq α] [Fintype α] in
 lemma trimmed_pair_identity (C : β → Finset α) :
     pairIncidence (fun b => trimColumn (C b)) + curvature C + trimCost C =
       pairIncidence C := by
@@ -60,6 +61,7 @@ lemma trimmed_pair_identity (C : β → Finset α) :
   · have hc : (C b).card = 0 ∨ (C b).card = 1 := by omega
     rcases hc with hc | hc <;> simp [hc]
 
+omit [Fintype α] in
 lemma trimmed_emptyCount (C : β → Finset α) :
     emptyCount (fun b => trimColumn (C b)) = emptyCount C := by
   classical
@@ -71,8 +73,11 @@ lemma realizeCompletion_edgeCount (T : β → Finset α) (v : α)
     (hkeep : ∀ b P, pairCode (T b) = some P → g b = some P) :
     edgeCount (realizeCompletion T v g) = Fintype.card β + occupied g := by
   classical
-  unfold edgeCount occupied
-  rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  have hoc : occupied g = ∑ b, if g b ≠ none then 1 else 0 := by
+    unfold occupied
+    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  rw [hoc]
+  unfold edgeCount
   have hc : ∀ b, (realizeCompletion T v g b).card =
       1 + if g b ≠ none then 1 else 0 := by
     intro b
@@ -88,9 +93,15 @@ lemma realizeCompletion_edgeDistance (T : β → Finset α) (v : α)
     edgeDistance T (realizeCompletion T v g) ≤
       3 * (Finset.univ.filter fun b => pairCode (T b) ≠ g b).card + emptyCount T := by
   classical
-  unfold edgeDistance emptyCount
-  simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  have hchanges :
+      (Finset.univ.filter fun b => pairCode (T b) ≠ g b).card =
+        ∑ b, if pairCode (T b) ≠ g b then 1 else 0 := by
+    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  have hzero : emptyCount T = ∑ b, if T b = ∅ then 1 else 0 := by
+    unfold emptyCount
+    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  rw [hchanges, hzero, Finset.mul_sum, ← Finset.sum_add_distrib]
+  unfold edgeDistance
   apply Finset.sum_le_sum
   intro b _
   simpa only [ne_comm] using realizeCompletion_distance T v g hT hkeep b

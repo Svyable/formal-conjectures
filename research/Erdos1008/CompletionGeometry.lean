@@ -94,6 +94,7 @@ lemma realizeCompletion_distance (T : β → Finset α) (v : α)
         have hdist := column_distance_le (T b) P.val
         have hp := columnPair_card P
         have hne : some P ≠ pairCode (T b) := Ne.symm hs
+        simp only [realizeCompletion, hg]
         change (T b ∆ P.val).card ≤ 3 * (if some P ≠ pairCode (T b) then 1 else 0) +
           (if T b = ∅ then 1 else 0)
         rw [if_pos hne, Nat.mul_one]
