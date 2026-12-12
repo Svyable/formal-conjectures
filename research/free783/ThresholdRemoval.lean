@@ -1,4 +1,5 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.Ring.Defs
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -11,6 +12,7 @@ import Mathlib.Tactic.Ring
 An unconditional finite mechanism motivated by Erdos problem 783.
 The edge energy below counts each unordered edge twice.
 The sharp coefficient relative to unordered edge energy is therefore 2.
+The finite argument works over any linearly ordered field; completeness is unused.
 This module makes no assertion about an asymptotic extremal value.
 -/
 
@@ -18,29 +20,34 @@ open scoped BigOperators
 
 namespace Erdos783.ThresholdRemoval
 
-noncomputable def mass (A : Finset ℕ) (w : ℕ → ℝ) : ℝ := ∑ a ∈ A, w a
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
-noncomputable def edgeWeight (N : ℕ) (w : ℕ → ℝ) (a b : ℕ) : ℝ :=
+noncomputable def mass (A : Finset ℕ) (w : ℕ → R) : R := ∑ a ∈ A, w a
+
+noncomputable def edgeWeight (N : ℕ) (w : ℕ → R) (a b : ℕ) : R :=
   if a ≠ b ∧ a * b ≤ N then w a * w b else 0
 
-noncomputable def orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → ℝ) : ℝ :=
+noncomputable def orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → R) : R :=
   ∑ a ∈ A, ∑ b ∈ A, edgeWeight N w a b
 
 def IsCover (N : ℕ) (A C : Finset ℕ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, a ≠ b → a * b ≤ N → a ∈ C ∨ b ∈ C
 
-lemma mass_nonneg (A : Finset ℕ) (w : ℕ → ℝ)
+lemma mass_nonneg (A : Finset ℕ) (w : ℕ → R)
     (hw : ∀ a ∈ A, 0 ≤ w a) : 0 ≤ mass A w :=
   Finset.sum_nonneg hw
 
-lemma edgeWeight_self (N : ℕ) (w : ℕ → ℝ) (a : ℕ) :
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+lemma edgeWeight_self (N : ℕ) (w : ℕ → R) (a : ℕ) :
     edgeWeight N w a a = 0 := by simp [edgeWeight]
 
-lemma edgeWeight_symm (N : ℕ) (w : ℕ → ℝ) (a b : ℕ) :
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+lemma edgeWeight_symm (N : ℕ) (w : ℕ → R) (a b : ℕ) :
     edgeWeight N w a b = edgeWeight N w b a := by
-  simp only [edgeWeight, ne_comm, Nat.mul_comm, mul_comm]
+  simp only [edgeWeight, ne_comm, mul_comm]
 
-lemma orderedEnergy_insert (N : ℕ) (w : ℕ → ℝ)
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+lemma orderedEnergy_insert (N : ℕ) (w : ℕ → R)
     (A : Finset ℕ) (a : ℕ) (ha : a ∉ A) :
     orderedEnergy N (insert a A) w =
       orderedEnergy N A w + 2 * ∑ b ∈ A, edgeWeight N w a b := by
@@ -54,7 +61,8 @@ lemma orderedEnergy_insert (N : ℕ) (w : ℕ → ℝ)
   rw [hs]
   ring
 
-lemma orderedEnergy_insert_universal (N : ℕ) (w : ℕ → ℝ)
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+lemma orderedEnergy_insert_universal (N : ℕ) (w : ℕ → R)
     (A : Finset ℕ) (a : ℕ) (ha : a ∉ A)
     (hall : ∀ b ∈ A, a * b ≤ N) :
     orderedEnergy N (insert a A) w =
@@ -72,7 +80,8 @@ lemma orderedEnergy_insert_universal (N : ℕ) (w : ℕ → ℝ)
   rw [hs]
   ring
 
-lemma orderedEnergy_insert_isolated (N : ℕ) (w : ℕ → ℝ)
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+lemma orderedEnergy_insert_isolated (N : ℕ) (w : ℕ → R)
     (A : Finset ℕ) (a : ℕ) (ha : a ∉ A)
     (hall : ∀ b ∈ A, N < a * b) :
     orderedEnergy N (insert a A) w = orderedEnergy N A w := by
@@ -85,7 +94,7 @@ lemma orderedEnergy_insert_isolated (N : ℕ) (w : ℕ → ℝ)
   ring
 
 /-- The scalar step choosing between deleting the universal vertex and its neighbors. -/
-lemma quadratic_choice (w W t e : ℝ) (hw : 0 ≤ w) (hW : 0 ≤ W)
+lemma quadratic_choice (w W t e : R) (hw : 0 ≤ w) (hW : 0 ≤ W)
     (ht : t ^ 2 ≤ e) :
     W ^ 2 ≤ e + 2 * w * W ∨ (w + t) ^ 2 ≤ e + 2 * w * W := by
   by_cases h : W ≤ w + t
@@ -122,17 +131,18 @@ lemma cover_insert_isolated (N : ℕ) (A C : Finset ℕ) (a : ℕ)
     (hc : IsCover N A C) (hiso : ∀ b ∈ A, N < a * b) :
     IsCover N (insert a A) C := by
   intro x hx y hy hxy hprod
-  rcases Finset.mem_insert.mp hx with rfl | hx
-  · rcases Finset.mem_insert.mp hy with rfl | hy
-    · exact (hxy rfl).elim
-    · exact (Nat.not_le.mpr (hiso y hy) hprod).elim
-  rcases Finset.mem_insert.mp hy with rfl | hy
-  · exact (Nat.not_le.mpr (hiso x hx) (by simpa [Nat.mul_comm] using hprod)).elim
-  · exact hc x hx y hy hxy hprod
+  rcases Finset.mem_insert.mp hx with hxa | hxA
+  · rcases Finset.mem_insert.mp hy with hya | hyA
+    · exact (hxy (hxa.trans hya.symm)).elim
+    · exact (Nat.not_le.mpr (hiso y hyA) (by simpa only [hxa] using hprod)).elim
+  · rcases Finset.mem_insert.mp hy with hya | hyA
+    · exact (Nat.not_le.mpr (hiso x hxA)
+        (by simpa only [hya, Nat.mul_comm] using hprod)).elim
+    · exact hc x hxA y hyA hxy hprod
 
 /-- Every finite natural product-threshold family has a cover of squared cost at most
 the ordered edge energy, for arbitrary nonnegative vertex weights. -/
-theorem exists_cover_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → ℝ)
+theorem exists_cover_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → R)
     (hw : ∀ a ∈ A, 0 ≤ w a) :
     ∃ C : Finset ℕ, C ⊆ A ∧ IsCover N A C ∧
       (mass C w) ^ 2 ≤ orderedEnergy N A w := by
@@ -156,13 +166,15 @@ theorem exists_cover_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ →
           orderedEnergy N (s.erase a) w + 2 * w a * mass (s.erase a) w := by
         simpa only [Finset.insert_erase ha] using
           orderedEnergy_insert_universal N w (s.erase a) a
-            (Finset.not_mem_erase _ _) hua
+            (by simp) hua
       rcases quadratic_choice (w a) (mass (s.erase a) w) (mass C w)
           (orderedEnergy N (s.erase a) w) (hw a ha)
           (mass_nonneg _ _ hwa) hbound with hdelete | hkeep
       · refine ⟨s.erase a, Finset.erase_subset _ _, erase_isCover N s a, ?_⟩
         simpa only [henergy] using hdelete
-      · have haC : a ∉ C := fun hac => (Finset.not_mem_erase a s) (hCs hac)
+      · have haC : a ∉ C := by
+          intro hac
+          exact (Finset.mem_erase.mp (hCs hac)).1 rfl
         refine ⟨insert a C, ?_, ?_, ?_⟩
         · exact Finset.insert_subset ha (hCs.trans (Finset.erase_subset _ _))
         · simpa only [Finset.insert_erase ha] using cover_insert N (s.erase a) C a hcover
@@ -177,7 +189,7 @@ theorem exists_cover_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ →
       obtain ⟨C, hCs, hcover, hbound⟩ := ih (s.erase b) (Finset.erase_ssubset hb) hwb
       have henergy : orderedEnergy N s w = orderedEnergy N (s.erase b) w := by
         simpa only [Finset.insert_erase hb] using
-          orderedEnergy_insert_isolated N w (s.erase b) b (Finset.not_mem_erase _ _) hib
+          orderedEnergy_insert_isolated N w (s.erase b) b (by simp) hib
       refine ⟨C, hCs.trans (Finset.erase_subset _ _), ?_, ?_⟩
       · simpa only [Finset.insert_erase hb] using
           cover_insert_isolated N (s.erase b) C b hcover hib
@@ -187,7 +199,7 @@ theorem exists_cover_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ →
     exact ⟨∅, Finset.Subset.refl _, by simp [IsCover], by simp [mass, orderedEnergy]⟩
 
 /-- A surviving subset has no pair with product at most the threshold. -/
-theorem exists_repair_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → ℝ)
+theorem exists_repair_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ → R)
     (hw : ∀ a ∈ A, 0 ≤ w a) :
     ∃ B : Finset ℕ, B ⊆ A ∧
       (∀ a ∈ B, ∀ b ∈ B, a ≠ b → N < a * b) ∧
@@ -214,12 +226,13 @@ theorem exists_repair_sq_le_orderedEnergy (N : ℕ) (A : Finset ℕ) (w : ℕ �
     simpa only [he] using hcost
 
 /-- The reciprocal-weight specialization uses no coprimality assumption. -/
-theorem exists_harmonic_repair (N : ℕ) (A : Finset ℕ) :
+theorem exists_harmonic_repair (R : Type*) [Field R] [LinearOrder R]
+    [IsStrictOrderedRing R] (N : ℕ) (A : Finset ℕ) :
     ∃ B : Finset ℕ, B ⊆ A ∧
       (∀ a ∈ B, ∀ b ∈ B, a ≠ b → N < a * b) ∧
-      (∑ a ∈ A \ B, (1 : ℝ) / a) ^ 2 ≤
-        orderedEnergy N A (fun a => 1 / (a : ℝ)) := by
-  exact exists_repair_sq_le_orderedEnergy N A (fun a => 1 / (a : ℝ))
+      (∑ a ∈ A \ B, (1 : R) / a) ^ 2 ≤
+        orderedEnergy N A (fun a => 1 / (a : R)) := by
+  exact exists_repair_sq_le_orderedEnergy N A (fun a => 1 / (a : R))
     (fun a _ => div_nonneg (by norm_num) (Nat.cast_nonneg _))
 
 end Erdos783.ThresholdRemoval
@@ -228,3 +241,4 @@ end Erdos783.ThresholdRemoval
 #print axioms Erdos783.ThresholdRemoval.exists_cover_sq_le_orderedEnergy
 #print axioms Erdos783.ThresholdRemoval.exists_repair_sq_le_orderedEnergy
 #print axioms Erdos783.ThresholdRemoval.exists_harmonic_repair
+

@@ -35,6 +35,7 @@ EXPECTED_DECLARATIONS = {
         "Erdos783.orderedEnergy_eq_two_overlapEnergy",
         "Erdos783.exists_harmonic_repair_sq_le_two_energy",
         "Erdos783.exists_harmonic_repair_sq_le_defect",
+        "Erdos783.rational_defect_repair",
     },
     FILES[3]: {
         "Erdos25.CollisionBudget.gcd_sub_one_eq_divisor_sum",
