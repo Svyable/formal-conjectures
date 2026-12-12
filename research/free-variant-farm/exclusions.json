@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "Erdos787.erdos_787.variants.integers": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/76",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos827.erdos_827.variants.n_four_le": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/1104",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos270.erdos_270.variants.linear": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/9236",
+      "note": "Open PR explicitly targets exact theorem; proof not independently replayed."
+    },
+    "Erdos368.erdos_368.variants.tendsto": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/1811",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos827.erdos_827.variants.n_five_le": {
+      "status": "contested",
+      "evidence": "https://lefttosolve.com/p/Erdos827.erdos_827.variants.n_five_le",
+      "note": "Prior audit reported active research; recheck board before any reassignment."
+    },
+    "Bugeaud09.problem_10_9.variants.measure_zero": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/9241",
+      "note": "Exact-name GitHub PR search returned an open upstream proof PR and four merged external PRs. Not independently replayed."
+    },
+    "Green100.green_100.variants.residuallyFinite_isSofic": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/8794",
+      "note": "Exact-name GitHub PR search returned a merged upstream proof-link PR and merged external PRs. Not independently replayed."
+    },
+    "SymbolLengthMilnorKTheory.symbol_length_problem.variants.zero_mem_of_lt": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/140932",
+      "note": "Exact-name GitHub PR search returned a merged exact-target PR and an open exact-target PR #164061. Not independently replayed."
+    },
+    "LamLitt.lam_litt.variants.eisenstein": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/64772",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud53.problem_10_53.variants.all_bases": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/3149",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud53.problem_10_53.variants.uncountable": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/3186",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud53.problem_10_53.variants.temur": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/3125",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud61.problem_10_61.variants.almost_every": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/18930",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud08.problem_10_8.variants.quadratic": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/125980",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud09.problem_10_9.variants.dimH_lt_one": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/124209",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/49275",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two_ge": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/175482",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Hilbert5.hilbert_smith_conjecture.variants.riemannian": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/261903",
+      "note": "Exact fully qualified PR title matched in GitHub search (open); content and Lean proof not independently replayed."
+    },
+    "Green100.green_100.variants.operator_norm": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/234870",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green100.green_100.variants.sofic_isHyperlinear": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/131572",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green100.green_100.variants.helfgott_juschenko": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/151398",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green17.green_17.variants.bklm": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/240971",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green17.green_17.variants.symmetric": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/4587",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green22.green_22.variants.green_sawhney_bound": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/12875",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green22.green_22.variants.lower_nine": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/321",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green25.green_25.variants.lower_ess89": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/180305",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green25.green_25.variants.upper_ess89": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/69412",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Green26.green_26.variants.yu25": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/3664",
+      "note": "Exact fully qualified PR title matched in GitHub search (merged); content and Lean proof not independently replayed."
+    },
+    "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero": {
+      "status": "contested",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/21988",
+      "note": "Merged reduction R1 describes two remaining hypotheses; no full exact-target proof confirmed. Broader search shows multiple descendants. Route to gap hunt, not free farm."
+    },
+    "Hilbert5.hilbert_smith_conjecture.variants.dimension_three": {
+      "status": "contested",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/24716",
+      "note": "Broader search found exact-target reduction tree with multiple descendants; no full exact-target proof confirmed. Upstream #4599 is a related p-adic formulation; #7043 has different hypotheses/conclusion."
+    }
+  }
+}
