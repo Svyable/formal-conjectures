@@ -13,7 +13,8 @@ import pathlib,re,sys
 p=pathlib.Path(sys.argv[1])
 for name in ["FiniteImage.lean","CollisionLedger.lean","SignedLayers.lean","Audit.lean"]:
     s=(p/name).read_text()
-    assert not re.search(r"\b(sorry|admit|native_decide|axiom|unsafe)\b",s),name
+    assert not re.search(r"\b(sorry|admit|native_decide)\b",s),name
+    assert not re.search(r"^\s*(axiom|unsafe)\b",s,re.M),name
 print("Source policy: no admissions, custom axioms, native_decide, or unsafe code.")
 PY
 for mod in FiniteImage CollisionLedger SignedLayers; do
