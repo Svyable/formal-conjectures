@@ -113,8 +113,9 @@ theorem f3_le (m : ℕ) : f3 m ≤ m := by
   · intro r hr
     exact good_le hr
 
-/-- The provided Hall-pair estimate settles every proper subset of a
-nine-element instance. The full nine-element neighborhood is the only gap. -/
+/-- Historical Hall-pair reduction: the supplied estimate alone settles
+every proper subset of a nine-element instance. The unconditional
+two-cut theorem below supersedes this reduction. -/
 theorem proper_hall_pair (s g : ℕ) (hs : s ≤ 8)
     (h : 6*s ≤ g*(g-1)+4) : s ≤ g := by
   by_contra hn
@@ -217,12 +218,6 @@ theorem eight_of_pair
   exact le_csSup ⟨9, fun r hr => good_le hr⟩ hg
 
 #print axioms eight_of_pair
-
-/- BLOCKED: the exact arithmetic lemma for all N,A,x:
-  9 ≤ (Finset.univ.biUnion (fun (a : A) => Neighbors N x a.val)).card
-under A ⊆ Icc 1 N, A.card=9, 1≤x; or construct a genuine instance
-with neighborhood card 8. The given Hall-pair estimate is a premise,
-not imported as a kernel-checked theorem. -/
 
 end Erdos650Three
 
@@ -354,3 +349,215 @@ certified finite verification for 4 ≤ n ≤ 5504797 are not supplied.
 No claim of exact all-n equality follows from the conditional theorem. -/
 
 end Erdos1005Exact
+
+/-!
+Three-block, two-cut strengthening of the Hall argument.
+Compare van Doorn, Li and Tang, arXiv:2603.28636, section 4
+(two-block split for interval length 2N). The proof here uses two cuts
+for length 3N, proves the boundary loss directly, and does not import
+their theorem or the supplied Hall-pair estimate. No priority claim.
+The middle block is
+the common side of both products. The two crossing pairs for each
+modulus are distinct and collectively occupy middle × outer.
+
+For a modulus equal to N the final open endpoint can exclude one
+crossing pair; we discard that second pair only. No other losses.
+-/
+namespace Erdos650Three
+
+noncomputable def lastMultiple (y : ℝ) (a : ℕ) : ℕ :=
+  ⌊y / (a : ℝ)⌋₊ * a
+
+theorem lastMultiple_bounds {y : ℝ} {a : ℕ} (hy : 0 ≤ y) (ha : 0 < a) :
+    (lastMultiple y a : ℝ) ≤ y ∧
+    y < (lastMultiple y a : ℝ) + a := by
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have hf := Nat.floor_le (div_nonneg hy (le_of_lt haR))
+  have hg := Nat.lt_floor_add_one (y / (a : ℝ))
+  have h1 := (le_div_iff₀ haR).mp hf
+  have h2 := (div_lt_iff₀ haR).mp hg
+  unfold lastMultiple
+  push_cast
+  constructor
+  · exact h1
+  · linarith only [h2, show (↑⌊y / (a : ℝ)⌋₊ + 1) * (a : ℝ) =
+        (↑⌊y / (a : ℝ)⌋₊ : ℝ) * a + a by ring]
+
+theorem lastMultiple_dvd (y : ℝ) (a : ℕ) : a ∣ lastMultiple y a :=
+  dvd_mul_left a _
+
+theorem nextMultiple_dvd (y : ℝ) (a : ℕ) : a ∣ lastMultiple y a + a :=
+  dvd_add (lastMultiple_dvd y a) (dvd_refl a)
+
+theorem cut_capacity_hall (s l r : ℕ) (hs : s ≤ 9)
+    (h : 2*s ≤ l*r+1) : s ≤ l+r := by
+  by_contra hn
+  have hl : l ≤ 8 := by omega
+  interval_cases l <;> omega
+
+theorem two_cut_bound {N : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 N) {x : ℝ} (hx : 1 ≤ x)
+    (S : Finset A) :
+    ∃ m o : ℕ, m+o = (S.biUnion fun a => Neighbors N x a.val).card ∧
+      2*S.card ≤ m*o+1 := by
+  classical
+  let G := S.biUnion fun a => Neighbors N x a.val
+  let middle (b : ℕ) : Prop := x + N < (b : ℝ) ∧ (b : ℝ) ≤ x + 2 * N
+  let M := G.filter middle
+  let O := G.filter fun b => ¬ middle b
+  let S' := S.filter fun a => a.val < N
+  let T := S.filter fun a => ¬ a.val < N
+  let l (a : A) := lastMultiple (x + N) a.val
+  let r (a : A) := lastMultiple (x + 2*N) a.val
+  let F (a : A) : ℕ × ℕ := (l a + a.val, l a)
+  let H (a : A) : ℕ × ℕ := (r a, r a + a.val)
+  have haBound (a : A) : 0 < a.val ∧ a.val ≤ N := by
+    have ha := Finset.mem_Icc.mp (hA a.property)
+    omega
+  have hN : 0 ≤ (N : ℝ) := by positivity
+  have hL (a : A) : (l a : ℝ) ≤ x+N ∧
+      x+N < (l a : ℝ)+a.val := lastMultiple_bounds (by linarith) (haBound a).1
+  have hR (a : A) : (r a : ℝ) ≤ x+2*N ∧
+      x+2*N < (r a : ℝ)+a.val := lastMultiple_bounds (by linarith) (haBound a).1
+  have hFinj : Function.Injective F := by
+    intro a b h
+    apply Subtype.ext
+    have h1 := congrArg Prod.fst h
+    have h2 := congrArg Prod.snd h
+    change l a+a.val = l b+b.val at h1
+    change l a = l b at h2
+    omega
+  have hHinj : Function.Injective H := by
+    intro a b h
+    apply Subtype.ext
+    have h1 := congrArg Prod.fst h
+    have h2 := congrArg Prod.snd h
+    change r a = r b at h1
+    change r a+a.val = r b+b.val at h2
+    omega
+  have hFmem (a : A) (ha : a ∈ S) : F a ∈ M ×ˢ O := by
+    have haR : (a.val : ℝ) ≤ N := by exact_mod_cast (haBound a).2
+    have hNp : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by
+      have := haBound a
+      omega)
+    obtain ⟨hl1,hl2⟩ := hL a
+    have hleft : x < (l a : ℝ) := by linarith
+    have hright : (l a : ℝ)+a.val ≤ x+2*N := by linarith
+    have hlmem : l a ∈ G := Finset.mem_biUnion.mpr ⟨a,ha,
+      mem_neighbors.mpr ⟨⟨hleft,by linarith⟩,lastMultiple_dvd _ _⟩⟩
+    have hrmem : l a+a.val ∈ G := Finset.mem_biUnion.mpr ⟨a,ha,
+      mem_neighbors.mpr ⟨⟨by push_cast; linarith,by push_cast; linarith⟩,
+        nextMultiple_dvd _ _⟩⟩
+    apply Finset.mem_product.mpr
+    refine ⟨Finset.mem_filter.mpr ⟨hrmem,?_⟩,Finset.mem_filter.mpr ⟨hlmem,?_⟩⟩
+    · change x + N < ((l a+a.val : ℕ) : ℝ) ∧ ((l a+a.val : ℕ) : ℝ) ≤ x+2*N
+      push_cast
+      exact ⟨hl2,hright⟩
+    · unfold middle
+      exact fun hh => (not_lt_of_ge hl1) hh.1
+  have hHmem (a : A) (ha : a ∈ S') : H a ∈ M ×ˢ O := by
+    obtain ⟨has,haN⟩ := Finset.mem_filter.mp ha
+    have haR : (a.val : ℝ) < N := by exact_mod_cast haN
+    have hNp : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by
+      have := haBound a
+      omega)
+    obtain ⟨hr1,hr2⟩ := hR a
+    have hmid : x+N < (r a : ℝ) := by linarith
+    have hright : (r a : ℝ)+a.val < x+3*N := by linarith
+    have hlmem : r a ∈ G := Finset.mem_biUnion.mpr ⟨a,has,
+      mem_neighbors.mpr ⟨⟨by linarith,by linarith⟩,lastMultiple_dvd _ _⟩⟩
+    have hrmem : r a+a.val ∈ G := Finset.mem_biUnion.mpr ⟨a,has,
+      mem_neighbors.mpr ⟨⟨by push_cast; linarith,by push_cast; linarith⟩,
+        nextMultiple_dvd _ _⟩⟩
+    apply Finset.mem_product.mpr
+    refine ⟨Finset.mem_filter.mpr ⟨hlmem,⟨hmid,hr1⟩⟩,
+      Finset.mem_filter.mpr ⟨hrmem,?_⟩⟩
+    change ¬ (x+N < ((r a+a.val : ℕ) : ℝ) ∧ ((r a+a.val : ℕ) : ℝ) ≤ x+2*N)
+    push_cast
+    exact fun hh => (not_le_of_gt hr2) hh.2
+  have hdisj : Disjoint (S.image F) (S'.image H) := by
+    apply Finset.disjoint_left.mpr
+    intro b hb hb'
+    obtain ⟨a,ha,he⟩ := Finset.mem_image.mp hb
+    obtain ⟨a',ha',he'⟩ := Finset.mem_image.mp hb'
+    have hEq := congrArg Prod.snd (he.trans he'.symm)
+    change l a = r a'+a'.val at hEq
+    have hc : (l a : ℝ) = (r a' : ℝ)+a'.val := by exact_mod_cast hEq
+    have hh := (hL a).1
+    have hh' := (hR a').2
+    linarith
+  have hu : (S.image F ∪ S'.image H) ⊆ M ×ˢ O := by
+    intro b hb
+    rcases Finset.mem_union.mp hb with hb | hb
+    · obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hb
+      exact hFmem a ha
+    · obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hb
+      exact hHmem a ha
+  have hcap := Finset.card_le_card hu
+  rw [Finset.card_union_of_disjoint hdisj,Finset.card_image_of_injective _ hFinj,
+    Finset.card_image_of_injective _ hHinj,Finset.card_product] at hcap
+  have hT : T.card ≤ 1 := by
+    have hm : T.card ≤ ({N} : Finset ℕ).card := by
+      apply Finset.card_le_card_of_injOn Subtype.val
+      · intro a ha
+        have hh := (Finset.mem_filter.mp (show a ∈ T from ha)).2
+        have he := (haBound a).2
+        change a.val ∈ ({N} : Finset ℕ)
+        simp only [Finset.mem_singleton]
+        omega
+      · intro a _ b _ h
+        exact Subtype.ext h
+    simpa using hm
+  have hpart : S'.card + T.card = S.card :=
+    Finset.card_filter_add_card_filter_not _
+  refine ⟨M.card,O.card,Finset.card_filter_add_card_filter_not middle,?_⟩
+  omega
+
+theorem hall_three_small {N : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 N) {x : ℝ} (hx : 1 ≤ x)
+    (S : Finset A) (hs : S.card ≤ 9) :
+    S.card ≤ (S.biUnion fun a => Neighbors N x a.val).card := by
+  obtain ⟨m,o,he,h⟩ := two_cut_bound hA hx S
+  rw [← he]
+  exact cut_capacity_hall _ _ _ hs h
+
+theorem f3_eq_self_of_le_nine (m : ℕ) (hm : m ≤ 9) : f3 m = m := by
+  classical
+  have hg : Good m m := by
+    intro N A hA hcard x hx
+    let t : A → Finset ℕ := fun a => Neighbors N x a.val
+    have hh : ∀ S : Finset A, S.card ≤ (S.biUnion t).card := by
+      intro S
+      have hS : S.card ≤ m := by
+        calc
+          S.card ≤ (Finset.univ : Finset A).card :=
+            Finset.card_le_card (Finset.subset_univ S)
+          _ = m := by simpa using hcard
+      exact hall_three_small hA hx S (le_trans hS hm)
+    obtain ⟨f,hf,hmem⟩ :=
+      (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hh
+    let e : Fin m ≃ A :=
+      (Fintype.equivFinOfCardEq (by simpa using hcard : Fintype.card A = m)).symm
+    refine ⟨fun i => (e i).val,fun i => f (e i),?_,hf.comp e.injective,
+      fun i => (e i).property,?_,?_⟩
+    · intro i j he
+      exact e.injective (Subtype.ext he)
+    · intro i
+      exact (mem_neighbors.mp (hmem (e i))).1
+    · intro i
+      exact (mem_neighbors.mp (hmem (e i))).2
+  apply le_antisymm (f3_le m)
+  unfold f3
+  exact le_csSup ⟨m,fun _ hr => good_le hr⟩ hg
+
+theorem f3_nine : f3 9 = 9 :=
+  f3_eq_self_of_le_nine 9 (by decide)
+
+#print axioms lastMultiple_bounds
+#print axioms cut_capacity_hall
+#print axioms two_cut_bound
+#print axioms hall_three_small
+#print axioms f3_eq_self_of_le_nine
+#print axioms f3_nine
+
+end Erdos650Three

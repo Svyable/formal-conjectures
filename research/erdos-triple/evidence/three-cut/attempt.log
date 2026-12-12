@@ -1,0 +1,33 @@
+'Erdos123Snug.snug_antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.f3_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.proper_hall_pair' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.hall_pair_nine' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.nine_of_hall_pair_and_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.eight_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.exact_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.mem_fareyFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.between_eq_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.mem_finiteCosts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.f_eq_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+/Users/svenbenson/formal-farm/work/erdos-triple-dec12/research/erdos-triple/Triple.lean:449:13: error: Application type mismatch: The argument
+  hl2
+has type
+  x + ↑N < ↑(l a) + ↑↑a
+but is expected to have type
+  x + ↑N < ↑(F a).1
+in the application
+  And.intro hl2
+/Users/svenbenson/formal-farm/work/erdos-triple-dec12/research/erdos-triple/Triple.lean:471:39: error: Application type mismatch: The argument
+  hh.right
+has type
+  ↑(H a).2 ≤ x + 2 * ↑N
+but is expected to have type
+  ↑(r a) + ↑↑a ≤ x + 2 * ↑N
+in the application
+  not_le_of_gt hr2 hh.right
+'Erdos650Three.lastMultiple_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.cut_capacity_hall' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.two_cut_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos650Three.hall_three_small' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos650Three.f3_eq_self_of_le_nine' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos650Three.f3_nine' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
