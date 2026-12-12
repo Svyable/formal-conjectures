@@ -1,0 +1,22 @@
+'Erdos123Snug.snug_antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.f3_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.proper_hall_pair' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.hall_pair_nine' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.nine_of_hall_pair_and_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.eight_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.exact_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+/Users/svenbenson/formal-farm/work/erdos-triple-dec12/research/erdos-triple/Triple.lean:296:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 1
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑q.den
+ b := if q.num ≤ 0 then 0 else q.num
+ c := ↑n
+'Erdos1005Exact.mem_fareyFinset' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos1005Exact.between_eq_finite' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos1005Exact.mem_finiteCosts' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos1005Exact.f_eq_min' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
