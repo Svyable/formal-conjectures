@@ -30,7 +30,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Exact rational replay and expected falsifiers
-        run: python3 research/free783/check.py
+        run: |
+          python3 research/free783/check.py
+          python3 -O research/free25/check.py
 
   lean:
     runs-on: ubuntu-latest
