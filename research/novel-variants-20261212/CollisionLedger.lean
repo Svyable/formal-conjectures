@@ -112,30 +112,125 @@ theorem shiftWitnesses_card (A : Finset ℤ) (d : ℤ) :
   rw [shiftWitnesses, Finset.card_image_of_injective _ hinj]
   exact Finset.card_product_filter_lt
 
-/-- Exact finite popular-shift bound, including the diagonal sum representations. -/
+/-- Positive-shift witnesses are actual ordered representations. -/
+theorem shiftWitnesses_subset (A : Finset ℤ) {d : ℤ} (hd : 0 < d) :
+    shiftWitnesses A d ⊆ orderedPairs A := by
+  intro p hp
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+  obtain ⟨hq, hlt⟩ := Finset.mem_filter.mp hq
+  have hx := Finset.mem_filter.mp (Finset.mem_product.mp hq).1
+  have hy := Finset.mem_filter.mp (Finset.mem_product.mp hq).2
+  exact mem_orderedPairs.mpr ⟨hx.1, hy.2, by omega⟩
+
+/-- A witness improves strictly while preserving its represented sum. -/
+theorem shiftWitnesses_improves (A : Finset ℤ) {d : ℤ} (hd : 0 < d) :
+    ∀ p ∈ shiftWitnesses A d, ∃ q ∈ orderedPairs A,
+      q.1 + q.2 = p.1 + p.2 ∧ p.1 < q.1 := by
+  intro p hp
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+  obtain ⟨hq, hlt⟩ := Finset.mem_filter.mp hq
+  have hx := Finset.mem_filter.mp (Finset.mem_product.mp hq).1
+  have hy := Finset.mem_filter.mp (Finset.mem_product.mp hq).2
+  obtain ⟨_, _, _, u, hu, v, hv, hxu, huv, hadd⟩ :=
+    shifted_collision hx.1 hy.1 hx.2 hy.2 hlt hd
+  exact ⟨(u, v), mem_orderedPairs.mpr ⟨hu, hv, huv⟩, hadd, hxu⟩
+
+/-- Exact finite popular-shift bound, including diagonal representations. -/
 theorem popular_shift_card (A : Finset ℤ) {d : ℤ} (hd : 0 < d) :
     ((A.filter fun x => x + d ∈ A).card).choose 2 + (A + A).card ≤
       (A.card + 1).choose 2 := by
-  have hsub : shiftWitnesses A d ⊆ orderedPairs A := by
+  have h := card_add_image_le_of_improves
+    (orderedPairs A) (shiftWitnesses A d) (fun p => p.1 + p.2) Prod.fst
+    (shiftWitnesses_subset A hd) (shiftWitnesses_improves A hd)
+  simpa only [shiftWitnesses_card, orderedPairs_image_add, orderedPairs_card] using h
+
+/-- Combining shifts uses a union of witnesses, so overlaps are charged once. -/
+theorem multi_shift_card (A : Finset ℤ) (D : Finset ℤ)
+    (hD : ∀ d ∈ D, 0 < d) :
+    (D.biUnion (shiftWitnesses A)).card + (A + A).card ≤
+      (A.card + 1).choose 2 := by
+  have hsub : D.biUnion (shiftWitnesses A) ⊆ orderedPairs A := by
     intro p hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨hq, hlt⟩ := Finset.mem_filter.mp hq
-    have hx := Finset.mem_filter.mp (Finset.mem_product.mp hq).1
-    have hy := Finset.mem_filter.mp (Finset.mem_product.mp hq).2
-    exact mem_orderedPairs.mpr ⟨hx.1, hy.2, by omega⟩
-  have himp : ∀ p ∈ shiftWitnesses A d, ∃ q ∈ orderedPairs A,
+    obtain ⟨d, hd, hpd⟩ := Finset.mem_biUnion.mp hp
+    exact shiftWitnesses_subset A (hD d hd) hpd
+  have himp : ∀ p ∈ D.biUnion (shiftWitnesses A), ∃ q ∈ orderedPairs A,
       q.1 + q.2 = p.1 + p.2 ∧ p.1 < q.1 := by
     intro p hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨hq, hlt⟩ := Finset.mem_filter.mp hq
-    have hx := Finset.mem_filter.mp (Finset.mem_product.mp hq).1
-    have hy := Finset.mem_filter.mp (Finset.mem_product.mp hq).2
-    obtain ⟨_, _, _, u, hu, v, hv, hxu, huv, hadd⟩ :=
-      shifted_collision hx.1 hy.1 hx.2 hy.2 hlt hd
-    exact ⟨(u, v), mem_orderedPairs.mpr ⟨hu, hv, huv⟩, hadd, hxu⟩
+    obtain ⟨d, hd, hpd⟩ := Finset.mem_biUnion.mp hp
+    exact shiftWitnesses_improves A (hD d hd) p hpd
   have h := card_add_image_le_of_improves
-    (orderedPairs A) (shiftWitnesses A d) (fun p => p.1 + p.2) Prod.fst hsub himp
-  simpa only [shiftWitnesses_card, orderedPairs_image_add, orderedPairs_card] using h
+    (orderedPairs A) (D.biUnion (shiftWitnesses A))
+    (fun p => p.1 + p.2) Prod.fst hsub himp
+  simpa only [orderedPairs_image_add, orderedPairs_card] using h
+
+/-- The exact overlap correction needed to combine two shift bounds. -/
+theorem two_shift_card (A : Finset ℤ) {d e : ℤ} (hd : 0 < d) (he : 0 < e) :
+    ((A.filter fun x => x + d ∈ A).card).choose 2 +
+        ((A.filter fun x => x + e ∈ A).card).choose 2 + (A + A).card ≤
+      (A.card + 1).choose 2 +
+        (shiftWitnesses A d ∩ shiftWitnesses A e).card := by
+  have hpos : ∀ t ∈ ({d, e} : Finset ℤ), 0 < t := by
+    intro t ht
+    rcases Finset.mem_insert.mp ht with rfl | ht
+    · exact hd
+    · have hte := Finset.mem_singleton.mp ht
+      simpa only [hte] using he
+  have hu : (shiftWitnesses A d ∪ shiftWitnesses A e).card + (A + A).card ≤
+      (A.card + 1).choose 2 := by
+    simpa only [Finset.biUnion_insert, Finset.singleton_biUnion] using
+      multi_shift_card A {d, e} hpos
+  have hc := Finset.card_union_add_card_inter (shiftWitnesses A d) (shiftWitnesses A e)
+  simp only [shiftWitnesses_card] at hc
+  omega
+
+/-- Every improving representation is detected by an actual positive difference. -/
+theorem mem_biUnion_shiftWitnesses_of_improves (A : Finset ℤ)
+    {p q : ℤ × ℤ} (hp : p ∈ orderedPairs A) (hq : q ∈ orderedPairs A)
+    (hsum : q.1 + q.2 = p.1 + p.2) (hbetter : p.1 < q.1) :
+    p ∈ ((A - A).filter fun d => 0 < d).biUnion (shiftWitnesses A) := by
+  have hpA := mem_orderedPairs.mp hp
+  have hqA := mem_orderedPairs.mp hq
+  have hleft : p.1 + (q.1 - p.1) = q.1 := by omega
+  have hright : q.2 + (q.1 - p.1) = p.2 := by omega
+  refine Finset.mem_biUnion.mpr ⟨q.1 - p.1, ?_, ?_⟩
+  · exact Finset.mem_filter.mpr
+      ⟨Finset.mem_sub.mpr ⟨q.1, hqA.1, p.1, hpA.1, rfl⟩, by omega⟩
+  · unfold shiftWitnesses
+    refine Finset.mem_image.mpr ⟨(p.1, q.2), ?_, ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
+      · exact Finset.mem_filter.mpr
+          ⟨hpA.1, by simpa only [hleft] using hqA.1⟩
+      · exact Finset.mem_filter.mpr
+          ⟨hqA.2.1, by simpa only [hright] using hpA.2.1⟩
+      · have hqle := hqA.2.2
+        change p.1 < q.2
+        omega
+    · exact Prod.ext rfl hright
+
+/-- All positive differences together account for the whole sumset deficit. -/
+theorem all_shift_card (A : Finset ℤ) :
+    (((A - A).filter fun d => 0 < d).biUnion (shiftWitnesses A)).card +
+      (A + A).card = (A.card + 1).choose 2 := by
+  let D := (A - A).filter fun d => 0 < d
+  have hsub : D.biUnion (shiftWitnesses A) ⊆ orderedPairs A := by
+    intro p hp
+    obtain ⟨d, hd, hpd⟩ := Finset.mem_biUnion.mp hp
+    exact shiftWitnesses_subset A (Finset.mem_filter.mp hd).2 hpd
+  have himp : ∀ p ∈ D.biUnion (shiftWitnesses A), ∃ q ∈ orderedPairs A,
+      q.1 + q.2 = p.1 + p.2 ∧ p.1 < q.1 := by
+    intro p hp
+    obtain ⟨d, hd, hpd⟩ := Finset.mem_biUnion.mp hp
+    exact shiftWitnesses_improves A (Finset.mem_filter.mp hd).2 p hpd
+  have h := card_add_image_eq_of_improves
+    (orderedPairs A) (D.biUnion (shiftWitnesses A))
+    (fun p => p.1 + p.2) Prod.fst hsub himp
+    (fun _ hp _ hq hs hr => mem_biUnion_shiftWitnesses_of_improves A hp hq hs hr)
+    (by
+      intro p _ q _ hs hr
+      apply Prod.ext hr
+      dsimp at hs hr ⊢
+      omega)
+  simpa only [orderedPairs_image_add, orderedPairs_card] using h
 
 /-- Number of redundant unordered sum representations, with diagonals allowed. -/
 def sumDefect (A : Finset ℤ) : ℕ :=
@@ -144,6 +239,13 @@ def sumDefect (A : Finset ℤ) : ℕ :=
 theorem popular_shift_defect (A : Finset ℤ) {d : ℤ} (hd : 0 < d) :
     ((A.filter fun x => x + d ∈ A).card).choose 2 ≤ sumDefect A := by
   have h := popular_shift_card A hd
+  unfold sumDefect
+  omega
+
+/-- Cardinality form of the complete positive-difference collision ledger. -/
+theorem all_shift_defect (A : Finset ℤ) :
+    (((A - A).filter fun d => 0 < d).biUnion (shiftWitnesses A)).card = sumDefect A := by
+  have h := all_shift_card A
   unfold sumDefect
   omega
 

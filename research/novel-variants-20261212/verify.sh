@@ -26,12 +26,13 @@ import pathlib,re,sys
 s=pathlib.Path(sys.argv[1]).read_text()
 groups=re.findall(r"depends on axioms:\s*\[(.*?)\]",s,re.S)
 pure=s.count("does not depend on any axioms")
-assert len(groups)+pure==19,(len(groups),pure,s)
+assert len(groups)+pure==27,(len(groups),pure,s)
 allowed={"propext","Classical.choice","Quot.sound"}
 for g in groups:
     found={x.strip() for x in g.split(",") if x.strip()}
     assert found<=allowed,found
-print("19 theorem declarations: standard axioms only.")
+print("27 theorem declarations: standard axioms only.")
 PY
 python3 "$proof_dir/check.py"
 python3 "$proof_dir/check_signed.py"
+python3 "$proof_dir/check_ledger.py"

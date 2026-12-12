@@ -58,4 +58,39 @@ theorem card_add_image_le_of_improves {α β γ : Type*}
     _ = S.card := by
       simpa only [Nat.add_comm] using Finset.card_sdiff_add_card_eq_card hTS
 
+
+/-- Completeness of the marks and separation by rank make the budget exact. -/
+theorem card_add_image_eq_of_improves {α β γ : Type*}
+    [DecidableEq β] [LinearOrder γ]
+    (S T : Finset α) (f : α → β) (rank : α → γ)
+    (hTS : T ⊆ S)
+    (himp : ∀ x ∈ T, ∃ y ∈ S, f y = f x ∧ rank x < rank y)
+    (hcomplete : ∀ x ∈ S, ∀ y ∈ S,
+      f y = f x → rank x < rank y → x ∈ T)
+    (hrankinj : ∀ x ∈ S, ∀ y ∈ S,
+      f x = f y → rank x = rank y → x = y) :
+    T.card + (S.image f).card = S.card := by
+  classical
+  have hinj : Set.InjOn f (↑(S \ T) : Set α) := by
+    intro x hx y hy hxy
+    have hxS := (Finset.mem_sdiff.mp hx).1
+    have hxT := (Finset.mem_sdiff.mp hx).2
+    have hyS := (Finset.mem_sdiff.mp hy).1
+    have hyT := (Finset.mem_sdiff.mp hy).2
+    apply hrankinj x hxS y hyS hxy
+    apply le_antisymm
+    · exact le_of_not_gt (fun hlt => hyT (hcomplete y hyS x hxS hxy hlt))
+    · exact le_of_not_gt (fun hlt => hxT (hcomplete x hxS y hyS hxy.symm hlt))
+  have hc : (S \ T).card ≤ (S.image f).card := by
+    calc
+      (S \ T).card = ((S \ T).image f).card :=
+        (Finset.card_image_of_injOn hinj).symm
+      _ ≤ (S.image f).card :=
+        Finset.card_le_card (Finset.image_subset_image Finset.sdiff_subset)
+  refine le_antisymm (card_add_image_le_of_improves S T f rank hTS himp) ?_
+  calc
+    S.card = T.card + (S \ T).card := by
+      simpa only [Nat.add_comm] using (Finset.card_sdiff_add_card_eq_card hTS).symm
+    _ ≤ T.card + (S.image f).card := Nat.add_le_add_left hc _
+
 end NovelVariants.CollisionLedger

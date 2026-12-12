@@ -47,6 +47,19 @@ example : ¬ ((({0, 1} : Finset ℤ).filter fun x => x + 0 ∈ ({0, 1} : Finset 
 example : (3 : ℕ).choose 2 + (2 : ℕ).choose 2 >
     sumDefect ({0, 1, 2, 3} : Finset ℤ) := by decide
 
+
+example (A : Finset ℤ) :
+    (((A - A).filter fun d => 0 < d).biUnion (shiftWitnesses A)).card +
+      (A + A).card = (A.card + 1).choose 2 := all_shift_card A
+
+-- Two shifts overlap in exactly the representation (0,3).
+example : (shiftWitnesses ({0, 1, 2, 3} : Finset ℤ) 1 ∩
+    shiftWitnesses ({0, 1, 2, 3} : Finset ℤ) 2).card = 1 := by decide
+-- Distinct centers cannot be dropped, even when both orientations occur.
+example : sumDefect ({0, 1, 4, 10, 90, 96, 99, 100} : Finset ℤ) = 3 := by decide
+-- Arbitrary dilation factors can instead give a Sidon union.
+example : sumDefect ({0, 1, 3, 7, 15, 31} : Finset ℤ) = 0 := by decide
+
 #print axioms NovelVariants.CollisionLedger.card_add_image_le_of_improves
 #print axioms NovelVariants.CollisionLedger.mem_orderedPairs
 #print axioms NovelVariants.CollisionLedger.orderedPairs_eq_union
@@ -66,3 +79,12 @@ example : (3 : ℕ).choose 2 + (2 : ℕ).choose 2 >
 #print axioms NovelVariants.SignedLayers.three_signed_layers_budget
 #print axioms NovelVariants.SignedLayers.threeSignedLayers_card_le
 #print axioms NovelVariants.SignedLayers.threeSignedLayers_budget
+
+#print axioms NovelVariants.CollisionLedger.card_add_image_eq_of_improves
+#print axioms NovelVariants.CollisionLedger.shiftWitnesses_subset
+#print axioms NovelVariants.CollisionLedger.shiftWitnesses_improves
+#print axioms NovelVariants.CollisionLedger.multi_shift_card
+#print axioms NovelVariants.CollisionLedger.two_shift_card
+#print axioms NovelVariants.CollisionLedger.mem_biUnion_shiftWitnesses_of_improves
+#print axioms NovelVariants.CollisionLedger.all_shift_card
+#print axioms NovelVariants.CollisionLedger.all_shift_defect
