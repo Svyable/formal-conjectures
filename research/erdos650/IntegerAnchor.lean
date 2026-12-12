@@ -213,6 +213,73 @@ theorem real_nine_of_pair_and_full
     GoodReal 9 9 :=
   finite_iff_real.mp (finite_nine_of_pair_and_full hpair hfull)
 
+/-- The largest uniform matching size in intervals of length 3N. -/
+noncomputable def f3 (m : ℕ) : ℕ := sSup {r : ℕ | GoodReal m r}
+
+/-- No injective matching can use more left vertices than are available. -/
+theorem good_real_le {m r : ℕ} (h : GoodReal m r) : r ≤ m := by
+  classical
+  have hcard : (Finset.Icc 1 m).card = m := by simp
+  obtain ⟨a,b,hia,hib,hm,hi,hdiv⟩ :=
+    h m (Finset.Icc 1 m) (Finset.Subset.rfl) hcard 1 (by norm_num)
+  let a' : Fin r → (Finset.Icc 1 m : Finset ℕ) :=
+    fun i => ⟨a i, hm i⟩
+  have ha' : Function.Injective a' := by
+    intro i j h
+    exact hia (congrArg Subtype.val h)
+  have hc := Fintype.card_le_of_injective a' ha'
+  simpa [a', hcard] using hc
+
+/-- A matching with zero left vertices always exists, so f₃ is well-posed. -/
+theorem good_real_zero (m : ℕ) : GoodReal m 0 := by
+  intro N A hA hcard x hx
+  refine ⟨Fin.elim0,Fin.elim0,?_,?_,?_,?_,?_⟩
+  · intro i; exact Fin.elim0 i
+  · intro i; exact Fin.elim0 i
+  · intro i; exact Fin.elim0 i
+  · intro i; exact Fin.elim0 i
+  · intro i; exact Fin.elim0 i
+
+/-- Absolute upper bound on the three-N matching invariant. -/
+theorem f3_le (m : ℕ) : f3 m ≤ m := by
+  unfold f3
+  apply csSup_le
+  · exact ⟨0, good_real_zero m⟩
+  · intro r hr
+    exact good_real_le hr
+
+/-- Exact value reduction with both arithmetic assumptions exposed.
+    This is conditional, not a resolution of f₃(9). -/
+theorem f3_nine_of_pair_and_full
+    (hpair : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      ∀ S : Finset A,
+      6 * S.card ≤
+        (S.biUnion (fun a => Neighbors N z a.val)).card *
+          ((S.biUnion (fun a => Neighbors N z a.val)).card - 1) + 4)
+    (hfull : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      9 ≤ ((Finset.univ : Finset A).biUnion
+        (fun a => Neighbors N z a.val)).card) :
+    f3 9 = 9 := by
+  apply le_antisymm (f3_le 9)
+  unfold f3
+  apply le_csSup
+  · exact ⟨9, fun r hr => good_real_le hr⟩
+  · exact real_nine_of_pair_and_full hpair hfull
+
+/- BLOCKED: certify `hpair` for every actual divisibility neighborhood,
+   then exclude nine vertices with only eight neighbors (`hfull`).
+   The numerical Hall-pair inequality alone does not exclude (9,8).
+   No unresolved assumption is discharged by this conditional theorem. -/
+
+#print axioms f3_nine_of_pair_and_full
+#print axioms f3_le
+#print axioms good_real_le
+#print axioms good_real_zero
+
 #print axioms real_nine_of_pair_and_full
 #print axioms finite_nine_of_pair_and_full
 #print axioms hall_proper_arithmetic
