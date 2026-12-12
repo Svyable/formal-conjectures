@@ -1,0 +1,37 @@
+name: Erdős 1008 repair proof
+on:
+  push:
+    branches:
+      - research/erdos1008-sharp-seven-edit-stability-20261212
+    paths:
+      - research/Erdos1008/**
+      - .github/workflows/erdos1008-repair.yml
+  pull_request:
+    paths:
+      - research/Erdos1008/**
+      - .github/workflows/erdos1008-repair.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos1008-repair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned elan bootstrap
+        run: |
+          set -o pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the proof dependency cache
+        run: |
+          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.Fintype.Card Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Fin Mathlib.Tactic.FinCases Mathlib.Tactic.NormNum
+      - name: Compile and audit exact source
+        run: bash research/Erdos1008/check.sh

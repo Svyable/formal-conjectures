@@ -1,4 +1,4 @@
-import Mathlib
+import Lean.Elab.Tactic.Omega
 
 /-! Arithmetic interface for the sharp seven-edit stability theorem.
     The combinatorial realization of these hypotheses is a separate target. -/

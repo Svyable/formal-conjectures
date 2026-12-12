@@ -1,0 +1,11 @@
+import research.Erdos1008.Repair
+
+#check Erdos1008Repair.exists_componentwise_repair
+#check Erdos1008Repair.exists_seven_edit_repair
+#print axioms Erdos1008Repair.exists_capacity_completion
+#print axioms Erdos1008Repair.capacity_completion_iff
+#print axioms Erdos1008Repair.pair_incidence_le_capacity
+#print axioms Erdos1008Repair.defect_decomposition
+#print axioms Erdos1008Repair.extremizer_card_eq_two
+#print axioms Erdos1008Repair.exists_componentwise_repair
+#print axioms Erdos1008Repair.exists_seven_edit_repair
