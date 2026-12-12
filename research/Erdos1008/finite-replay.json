@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "feasible_inputs": 2359,
+  "trimming_runs": 7077,
+  "boundary_inputs": 152,
+  "sharp_family_inputs": 36,
+  "sharp_trimming_runs": 108,
+  "extremizers": 720,
+  "minimum_edit_distance": 7,
+  "below_threshold_maximum": 4,
+  "below_threshold_target": 5,
+  "coefficient_falsifiers": {
+    "Z": {
+      "minimum": 1,
+      "targets": 4
+    },
+    "U": {
+      "minimum": 3,
+      "targets": 6
+    },
+    "T": {
+      "minimum": 7,
+      "targets": 720
+    }
+  },
+  "scope": "Finite computational checks; not a kernel proof."
+}

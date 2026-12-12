@@ -32,6 +32,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch the proof dependency cache
         run: |
-          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.Fintype.Card Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Fin Mathlib.Tactic.FinCases Mathlib.Tactic.NormNum
+          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.Fintype.Card Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Tactic.FinCases Mathlib.Tactic.NormNum
       - name: Compile and audit exact source
         run: bash research/Erdos1008/check.sh

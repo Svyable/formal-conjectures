@@ -95,8 +95,8 @@ theorem degree_trim_le_curvature (d : ℕ) : d - 2 ≤ (d - 1).choose 2 := by
           simp only [Nat.choose_succ_succ, Nat.choose_one_right]
           omega
 
-/-- Empty columns can be counted by an indicator sum over column labels. -/
 omit [Fintype α] in
+/-- Empty columns can be counted by an indicator sum over column labels. -/
 theorem empty_count_eq_sum (C : β → Finset α) :
     emptyCount C = ∑ b, if (C b).card = 0 then 1 else 0 := by
   calc
@@ -104,8 +104,8 @@ theorem empty_count_eq_sum (C : β → Finset α) :
       card_eq_sum_ones _
     _ = _ := by rw [sum_filter]; simp only [card_eq_zero]
 
-/-- The defect identity before unused pair capacity is added. -/
 omit [Fintype α] in
+/-- The defect identity before unused pair capacity is added. -/
 theorem column_defect_identity (C : β → Finset α) :
     Fintype.card β + pairIncidence C = edgeCount C + emptyCount C + curvature C := by
   have h := congrArg (fun f : β → ℕ => ∑ b, f b)
@@ -113,8 +113,8 @@ theorem column_defect_identity (C : β → Finset α) :
   simpa only [sum_add_distrib, sum_const, Nat.nsmul_eq_mul, mul_one,
     card_univ, ← empty_count_eq_sum C, edgeCount, pairIncidence, curvature] using h
 
-/-- The cost of trimming all columns is bounded by the aggregate curvature. -/
 omit [DecidableEq α] [Fintype α] in
+/-- The cost of trimming all columns is bounded by the aggregate curvature. -/
 theorem trim_deletions_le_curvature (C : β → Finset α) : trimCost C ≤ curvature C := by
   unfold trimCost curvature
   exact sum_le_sum fun b _ => degree_trim_le_curvature (C b).card

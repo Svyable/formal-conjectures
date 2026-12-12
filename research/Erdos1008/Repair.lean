@@ -100,11 +100,18 @@ lemma realizeCompletion_edgeDistance (T : β → Finset α) (v : α)
   have hzero : emptyCount T = ∑ b, if T b = ∅ then 1 else 0 := by
     unfold emptyCount
     rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-  rw [hchanges, hzero, Finset.mul_sum, ← Finset.sum_add_distrib]
+  rw [hchanges, hzero]
   unfold edgeDistance
-  apply Finset.sum_le_sum
-  intro b _
-  simpa only [ne_comm] using realizeCompletion_distance T v g hT hkeep b
+  calc
+    (∑ b, (T b ∆ realizeCompletion T v g b).card) ≤
+        ∑ b, (3 * (if pairCode (T b) ≠ g b then 1 else 0) +
+          (if T b = ∅ then 1 else 0)) := by
+      apply Finset.sum_le_sum
+      intro b _
+      simpa only [ne_comm] using realizeCompletion_distance T v g hT hkeep b
+    _ = _ := by
+      have hthree (n : ℕ) : 3 * n = n + n + n := by omega
+      simp_rw [hthree, Finset.sum_add_distrib]
 
 /-- An oriented pair-capacity family in the unbalanced range has an
 extremal repair with the componentwise edit bound Z + 3 U + 7 T. -/
@@ -131,7 +138,7 @@ theorem exists_componentwise_repair (C : β → Finset α) (v : α) (lam : ℕ)
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
     exact hb.trans (trimColumn_subset (C b))
   have hsum : (∑ _P : ColumnPair α, lam) = pairCapacity α lam := by
-    simp [pairCapacity, columnPair_type_card, Nat.mul_comm]
+    simp [pairCapacity, Nat.mul_comm]
   have hroom : (∑ _P : ColumnPair α, lam) ≤ Fintype.card β := by
     rw [hsum]
     exact hslots

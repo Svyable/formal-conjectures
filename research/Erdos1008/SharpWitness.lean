@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import research.Erdos1008.Defect
 import research.Erdos1008.ColumnGeometry
-import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -35,8 +35,8 @@ lemma vertexDegree_eq_sum (C : β → Finset α) (v : α) :
     vertexDegree C v = ∑ b, if v ∈ C b then 1 else 0 := by
   simp [vertexDegree, Finset.card_eq_sum_ones, Finset.sum_filter]
 
-/-- Exact conservation of edge count, deletions, and symmetric difference. -/
 omit [Fintype α] in
+/-- Exact conservation of edge count, deletions, and symmetric difference. -/
 theorem edge_deletion_conservation (C R : β → Finset α) :
     edgeDistance C R + edgeCount C = edgeCount R + 2 * edgeDeletionCount C R := by
   have hlocal (b : β) :
@@ -88,7 +88,9 @@ lemma sharp_witness_three_mem (b : Fin 6) (hb : b ≠ 0) :
 
 private lemma sum_fin_six (f : Fin 6 → ℕ) :
     (∑ b, f b) = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 := by
-  simp [Fin.sum_univ_succ, Nat.add_assoc]
+  have hu : (Finset.univ : Finset (Fin 6)) = {0, 1, 2, 3, 4, 5} := by decide
+  rw [hu]
+  norm_num [Nat.add_assoc]
 
 /-- In a feasible family of pairs on four left vertices, one row has degree at most three. -/
 theorem pair_family_three_degree_le (R : Fin 6 → Finset (Fin 4))
