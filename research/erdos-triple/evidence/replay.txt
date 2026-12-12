@@ -1,0 +1,6 @@
+leanprover/lean4:v4.35.0-rc2
+mathlib 065356127b1dc0016f66b7283ce0ce2c4055aa55
+base cf60de791cff8b8c2fb55d4d0c1f30359bb52047
+cd ~/formal-farm/mathlib435
+lake env lean -DwarningAsError=true ~/formal-farm/work/erdos-triple-dec12/research/erdos-triple/Triple.lean
+exit 0; 11 printed axiom checks, no sorryAx; pinned repository 4.33.1 build not run
