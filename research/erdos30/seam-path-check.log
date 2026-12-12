@@ -1,0 +1,8 @@
+'SeamPath.two_step_signature' depends on axioms: [propext, Quot.sound]
+'SeamPath.fixed_outer_left_sum' depends on axioms: [propext, Quot.sound]
+'SeamPath.fixed_outer_right_sum' depends on axioms: [propext, Quot.sound]
+'SeamPath.rectangle_four_sum' depends on axioms: [propext, Quot.sound]
+'SeamPath.rectangle_no_double_path' depends on axioms: [propext, Quot.sound]
+'SeamPath.same_left_disjoint' depends on axioms: [propext, Quot.sound]
+'SeamPath.same_right_disjoint' depends on axioms: [propext, Quot.sound]
+'SeamPath.rectangle_no_both_chains' depends on axioms: [propext, Quot.sound]

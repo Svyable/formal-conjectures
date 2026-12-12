@@ -1,0 +1,13 @@
+EndpointOwnership.lean:78:34: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?s ×ˢ ?t).card
+in the target expression
+  ((rightStrip A v s).product (leftStrip A s)).card = (rightStrip A v s).card * (leftStrip A s).card
+
+A : Finset ℕ
+v s : ℕ
+hA : UniqueSums A
+hv : ∀ a ∈ A, a < v
+hs : 2 * s ≤ v
+⊢ ((rightStrip A v s).product (leftStrip A s)).card = (rightStrip A v s).card * (leftStrip A s).card
+'Erdos30Cook.weighted_short_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos30Cook.endpoint_ownership' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

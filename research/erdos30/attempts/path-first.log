@@ -1,0 +1,9 @@
+research/erdos30/SeamPath.lean:28:19: error: Variable name `huv` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _huv
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'SeamPath.two_step_signature' depends on axioms: [propext, Quot.sound]
+'SeamPath.fixed_outer_left_sum' depends on axioms: [propext, Quot.sound]
+'SeamPath.fixed_outer_right_sum' depends on axioms: [propext, Quot.sound]
