@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "Erdos787.erdos_787.variants.integers": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/76",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos827.erdos_827.variants.n_four_le": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/1104",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos270.erdos_270.variants.linear": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/google-deepmind/formal-conjectures/pull/9236",
+      "note": "Open PR explicitly targets exact theorem; proof not independently replayed."
+    },
+    "Erdos368.erdos_368.variants.tendsto": {
+      "status": "existing_submission",
+      "evidence": "https://github.com/lefttosolve2/open-math-agents/pull/1811",
+      "note": "Merged PR metadata verified; author reports local check. Not independently replayed."
+    },
+    "Erdos827.erdos_827.variants.n_five_le": {
+      "status": "contested",
+      "evidence": "https://lefttosolve.com/p/Erdos827.erdos_827.variants.n_five_le",
+      "note": "Prior audit reported active research; recheck board before any reassignment."
+    }
+  }
+}
