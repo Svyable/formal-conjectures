@@ -31,11 +31,11 @@ jobs:
       - name: Fetch pinned proof dependencies
         run: |
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
-          lake exe cache get Mathlib/Algebra/Order/BigOperators/Expect.lean Mathlib/Data/Real/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/NormNum.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Int/Basic.lean
+          lake exe cache get Mathlib/Algebra/Order/BigOperators/Expect.lean Mathlib/Data/Real/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/NormNum.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Int/Basic.lean Mathlib/Algebra/BigOperators/Fin.lean Mathlib/Algebra/BigOperators/Field.lean Mathlib/Tactic/FieldSimp.lean
       - name: Build every changed proof module
         run: |
           status=0
-          for module in SidonMoment.SignedMoments SidonMoment.TotalVariation SidonMoment.ShiftDelete; do
+          for module in SidonMoment.SignedMoments SidonMoment.TotalVariation SidonMoment.GridMoments SidonMoment.GridBarrier SidonMoment.ShiftDelete; do
             if ! lake --wfail build "$module"; then status=1; fi
           done
           exit "$status"
@@ -45,3 +45,5 @@ jobs:
           lake --wfail build
           lake env lean Audit.lean | tee audit.log
           python3 verify_audit.py audit.log
+      - name: Run exact finite regressions
+        run: python3 scripts/finite_regression_checks.py --output regression-results.json

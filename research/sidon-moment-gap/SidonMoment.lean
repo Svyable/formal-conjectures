@@ -1,3 +1,5 @@
 import SidonMoment.SignedMoments
 import SidonMoment.TotalVariation
+import SidonMoment.GridMoments
+import SidonMoment.GridBarrier
 import SidonMoment.ShiftDelete

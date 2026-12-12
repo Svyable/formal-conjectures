@@ -182,4 +182,45 @@ theorem centered_triple_fourth_ge (x : ι → ℝ) :
 
 end Nonempty
 
+/-- Finite expectation commutes with a finite sum. -/
+theorem avg_sum (f : ι → κ → ℝ) :
+    avg (fun i ↦ ∑ j, f i j) = ∑ j, avg (fun i ↦ f i j) :=
+  Finset.expect_sum_comm _ _ _
+
+/-- Exact pushforward mass of a map from a uniform finite sample space. -/
+def fiberMass [DecidableEq κ] (f : ι → κ) (j : κ) : ℝ :=
+  avg (fun i ↦ if f i = j then 1 else 0)
+
+/-- Every pushforward mass is nonnegative. -/
+theorem fiberMass_nonneg [DecidableEq κ] (f : ι → κ) (j : κ) :
+    0 ≤ fiberMass f j := by
+  apply avg_nonneg
+  intro i
+  split_ifs
+  · exact zero_le_one
+  · exact le_rfl
+
+/-- Exact transport of a finite average to its pushforward masses. -/
+theorem sum_fiberMass_mul [DecidableEq κ] (f : ι → κ) (g : κ → ℝ) :
+    (∑ j, fiberMass f j * g j) = avg (fun i ↦ g (f i)) := by
+  simp_rw [fiberMass, ← avg_mul_const]
+  rw [← avg_sum]
+  apply avg_congr
+  intro i
+  simp [ite_mul]
+
+/-- A nonempty uniform sample space pushes forward to total mass one. -/
+theorem sum_fiberMass [Nonempty ι] [DecidableEq κ] (f : ι → κ) :
+    (∑ j, fiberMass f j) = 1 := by
+  simpa only [mul_one, avg_const] using sum_fiberMass_mul f (fun _ ↦ (1 : ℝ))
+
+/-- The signed-triple moment bound survives every exact finite pushforward. -/
+theorem fiberMass_centered_triple_fourth_ge [Nonempty ι] [DecidableEq κ]
+    (x : ι → ℝ) (f : ι × (ι × ι) → κ) (v : κ → ℝ)
+    (hf : ∀ p, v (f p) = triple x p) :
+    7 * (∑ j, fiberMass f j * (v j - ∑ k, fiberMass f k * v k) ^ 2) ^ 2 ≤
+      3 * ∑ j, fiberMass f j * (v j - ∑ k, fiberMass f k * v k) ^ 4 := by
+  simp only [sum_fiberMass_mul]
+  simpa only [hf] using centered_triple_fourth_ge x
+
 end SidonMoment
