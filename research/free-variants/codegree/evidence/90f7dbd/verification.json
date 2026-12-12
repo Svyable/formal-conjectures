@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "commit": "90f7dbdbce725ea986ef09a9d9debdc37a1e4756",
+  "proof_input_sha256": "7153b2457ae6cdfc30cb90cffeb3ec9253b0b79f19af443df0f72e170452bba9",
+  "inputs": {
+    ".github/workflows/codegree-644.yml": "d6d8a62f53c17f8cc4cdf6c8f7d3bbc7ab4f6f1d72eb404d6b5acead965bdde8",
+    "lake-manifest.json": "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9",
+    "lakefile.toml": "8404f2b08e22cd2806347407ac7e0c711c2ee7200f16b0efefad99cd6a36542d",
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "research/free-variants/644_codegree_certificate.py": "e2356b48a939a8a5cddd2a640ba4e303bcd2c5e0cb502611c699b95816c87db7",
+    "research/free-variants/codegree/Codegree/Audit.lean": "ce578d7ba1c207e0b78145b70342f5379c85fca8bf4c034b3f718c1691ed5c05",
+    "research/free-variants/codegree/Codegree/Basic.lean": "a33fdd4817d6c8e172b52f12f51658c5b7305be0cc35c0889e354cc0df35ddb6",
+    "research/free-variants/codegree/Codegree/Nine.lean": "30ecd4e387af53d40c19f3e1248dcce025d8b3587698a4a7ae7f2fb25545ceed",
+    "research/free-variants/codegree/Codegree/SignedEnergy.lean": "a95db262771c2b408181bfeaac97b09a41867e254886f43f1836c9f909956837",
+    "research/free-variants/codegree/Codegree/Threshold.lean": "cb6f4775453864a112fb3e4b14ecb719aa8311cb7b5f61e3c956b148ad37ec09",
+    "research/free-variants/codegree/Codegree/Upper.lean": "be4f7b2e2910dea4e0b48cfdfd454c9bd6be45443bb95835b1f50e7eda0b201b",
+    "research/free-variants/codegree/Codegree.lean": "20cb50a566f1d167da5fa1262b6083ab90d17314f97f791eb8ba94e1fa00ad70",
+    "research/free-variants/codegree/audit.py": "6c3bbb919fc0aedeaf0047e80b9f49f071298996901e11f89fc02f27597a5423",
+    "research/free-variants/codegree/verify.py": "f27e687b293c7ea119db7b551666e4b054a27661727c28b5e573097f12c664e2"
+  },
+  "utc": "2026-12-12T14:34:29.572785+00:00",
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "fresh_codegree_artifacts": true,
+  "commands": [
+    {
+      "label": "build",
+      "exit_code": 0,
+      "log": "build.txt",
+      "sha256": "f7d280f1d08ca489e2c5292f847b8cbe15b50b3f9a5a1637f5f2c61c2498d921"
+    },
+    {
+      "label": "axioms",
+      "exit_code": 0,
+      "log": "axioms.txt",
+      "sha256": "3866187c9f0b41f540c22cc159f1d79b4b26de77c43b042f87db38e3817bafca"
+    },
+    {
+      "label": "axiom-gate",
+      "exit_code": 0,
+      "log": "axiom-gate.txt",
+      "sha256": "be5c395d04dc23e3f9019f26294647f10ae0e01b20b161c9a3ba232048a4af29"
+    },
+    {
+      "label": "certificate",
+      "exit_code": 0,
+      "log": "certificate.txt",
+      "sha256": "60aa68547440933d4601487e586b03f61188c1b832c4eb5dd02b8e8d0906783c"
+    },
+    {
+      "label": "certificate-optimized",
+      "exit_code": 0,
+      "log": "certificate-optimized.txt",
+      "sha256": "60aa68547440933d4601487e586b03f61188c1b832c4eb5dd02b8e8d0906783c"
+    },
+    {
+      "label": "audit-reject-missing",
+      "exit_code": 1,
+      "log": "audit-reject-missing.txt",
+      "sha256": "3cb51195ced86e1fb7cb6738547ec6e5939f1ec36433a476cc7441a35cf4bbd6"
+    },
+    {
+      "label": "audit-reject-duplicate",
+      "exit_code": 1,
+      "log": "audit-reject-duplicate.txt",
+      "sha256": "56c369caa35a92e2d5a26733e506669137387b3b1cc8dde95e9b90b11dce9d2d"
+    },
+    {
+      "label": "audit-reject-sorryAx",
+      "exit_code": 1,
+      "log": "audit-reject-sorryAx.txt",
+      "sha256": "be394906fe3e88f6f57fd38601b23887882fdcd78a2526912e3782cc90713019"
+    }
+  ],
+  "note": "Local kernel verification; hosted CI status is a separate observation."
+}

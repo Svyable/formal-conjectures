@@ -35,6 +35,11 @@ The original Erdős #644 statement, full conference-matrix equivalence, and
 general finite-field construction are outside this formal closure. No
 mathematical priority claim or Palomar submission is made.
 
+The recorded report and logs for proof revision 90f7dbd are in
+[evidence/90f7dbd/verification.json](evidence/90f7dbd/verification.json).
+A subsequent evidence-only commit is replayed independently before reporting
+its status; the report includes the exact proof-input fingerprint.
+
 ## Geometry before terminology
 
 A star is the set of edge labels containing one vertex v. If a star has
