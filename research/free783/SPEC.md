@@ -1,8 +1,10 @@
 # Finite removal certificate for Erdős #783
 
-Audit date: 2026-12-12. This is a specification and an ordinary mathematical
-argument. Record the exact Lean declaration, build output, axioms and immutable
-commit separately. No novelty or registry status is certified here.
+Audit date: 2026-12-12. The finite repair theorem, actual divisibility moments,
+and their connection are proved in the companion Lean modules. The stronger
+split-graph statement, optimality limits, Bonferroni refinement and asymptotic
+classification below are labeled written extensions. No novelty or registry
+status is certified here.
 
 ## Exact finite target
 
@@ -25,6 +27,12 @@ Equivalently, the least deletion weight \(\tau\) satisfies \(\tau^2\le2E\).
 The graph has an edge between distinct \(a,b\) exactly when \(ab\le N\).
 Primality, coprimality, positive labels, reciprocal weights, a budget, and
 positive \(N\) are unnecessary for this graph theorem.
+
+The Lean statements hold over every ordered field, using only
+`[Field R] [LinearOrder R] [IsStrictOrderedRing R]`. The displayed real-valued
+notation is a mathematical specialization. `rational_defect_repair` also
+checks the concrete rational instance for the original finite integer data.
+No module in this proof package needs the real-number construction.
 
 ## Backwards proof skeleton
 
@@ -98,44 +106,83 @@ No prime-number theorem is needed. These are not small-budget near-minimizers:
 their overlap energy stays positive. This limit proof is not in the first
 Lean claim.
 
-## Number-theoretic bridge: formal composition pending
+## Certified finite number-theoretic bridge
 
-Require \(N\ge1\), pairwise-coprime \(A\subseteq\{2,\ldots,N\}\), and \(w(a)=1/a\).
+For the original sieving interpretation, take \(N\ge1\), pairwise-coprime
+\(A\subseteq\{2,\ldots,N\}\), and \(w(a)=1/a\). The compiled finite theorem
+actually needs only \(N>0\) and pairwise coprimality; the range restriction is
+not assumed. Its rational version uses the field convention \(1/0=0\).
+
 For uniform \(n\in\{1,\ldots,N\}\), define
-\(Y(n)=\#\{a\in A:a\mid n\}\),
-\(D=\mathbb E(Y-1)_+\), \(B=\mathbb E\binom Y2\),
-\(T=\mathbb E\binom Y3\), and \(\mu=\sum_{a\in A}1/a\).
-
-The following bridge is checked mathematically; its connected Lean proof
-remains a separate obligation. The companion script can replay finite cases.
-
+\(Y(n)=\#\{a\in A:a\mid n\}\), \(D=\mathbb E(Y-1)_+\), and
+\(\mu=\sum_{a\in A}1/a\). The arithmetic module proves from actual divisibility
+counts that
 \[
-B=\sum_{a<b}\frac{\lfloor N/(ab)\rfloor}{N},\qquad
-3T\le\mu B,\qquad D\le B,\qquad E\le2B.
+D\le E\le(2+\mu)D.
+\]
+There is no assumed moment estimate or conclusion-shaped hypothesis.
+The proof uses exact coprime pair counts, a per-pair multiplicity budget,
+finite weighted Cauchy, and the explicit two-sided floor comparison.
+
+The connection module proves the convention identity
+\[
+\texttt{ThresholdRemoval.orderedEnergy}=2E
+\]
+and joins the two results:
+\[
+\exists B\subseteq A,\quad
+\forall a\ne b\in B,\ N<ab,\qquad
+\left(\sum_{a\in A\setminus B}\frac1a\right)^2
+ \le2E\le2(2+\mu)D.
 \]
 
-Cauchy–Schwarz gives \(B\le(1+\mu/2)D\), hence
-\(D\le E\le(2+\mu)D\).
-The pointwise Bonferroni inequality
-\((y-1)_+\ge\binom y2-\binom y3\) improves the small-budget estimate to
-\((3-\mu)E\le6D\). Thus for \(\mu<3\),
+| Formal endpoint | Module |
+| --- | --- |
+| `ThresholdRemoval.exists_repair_sq_le_orderedEnergy` | [ThresholdRemoval.lean](ThresholdRemoval.lean) |
+| `overlapDefect_energy_bounds` | [OverlapMoments.lean](OverlapMoments.lean) |
+| `orderedEnergy_eq_two_overlapEnergy` | [RepairDefect.lean](RepairDefect.lean) |
+| `exists_harmonic_repair_sq_le_defect` | [RepairDefect.lean](RepairDefect.lean) |
+| `rational_defect_repair` | [RepairDefect.lean](RepairDefect.lean) |
 
+All names are under `Erdos783`. The first two modules have four and seven
+named axiom audits; the connection has four. The independent #25 donor has
+six. The certificate driver checks all 21 names, exact source bytes at the
+chosen commit, the actual compiler version, and the Mathlib commit. Permitted
+axioms are only `propext`, `Classical.choice` and `Quot.sound`.
+A configured workflow is not an observed CI result; consult the PR for the
+actual remote-run status.
+
+## Written refinements and the next wall
+
+The following stronger small-budget estimate is an audited mathematical
+extension; it is not included in the named Lean endpoints. Put
+\(B_2=\mathbb E\binom Y2\) and \(T=\mathbb E\binom Y3\). The pointwise
+Bonferroni inequality
+\((y-1)_+\ge\binom y2-\binom y3\), together with \(3T\le\mu B_2\) and
+\(E\le2B_2\), yields
 \[
-\tau^2\le2E\le\frac{12D}{3-\mu}.
+(3-\mu)E\le6D,\qquad
+\tau^2\le\frac{12D}{3-\mu}\quad(\mu<3).
 \]
 
-Let \(\sigma=\Pr(Y=0)\), \(F=\mu-\mathbb E Y\).
-Then \(F\ge0\) and \(\sigma=1-\mu+F+D\).
-If \(\mu\le C\le\log2\) and \(\Delta=\sigma-(1-C)\), then
-
+Also written, but not yet connected in Lean: for
+\(\sigma=\Pr(Y=0)\) and \(F=\mu-\mathbb EY\),
 \[
-\tau^2\le\frac{12\Delta}{3-C},\qquad D\le\tau.
+F\ge0,\qquad \sigma=1-\mu+F+D,\qquad D\le\tau.
 \]
+The last inequality charges excess hits to the removed moduli, using
+coprimality and separation of the survivors.
 
-The latter charges every excess hit to a removed modulus. For \(N\to\infty\),
-the separate estimate \(F\le|A|/N\le\pi(N)/N\to0\) gives:
+If \(\mu\le C\le\log2\) and \(\Delta=\sigma-(1-C)\), these estimates give
+\[
+\tau^2\le\frac{12\Delta}{3-C}.
+\]
+For \(N\to\infty\), the separate floor-loss estimate
+\(F\le |A|/N\le\pi(N)/N\to0\) then gives the small-budget classification:
 \(\sigma=1-C+o(1)\) if and only if \(\mu\to C\) and \(\tau\to0\).
-The finite graph theorem alone does not certify this classification.
+Formalizing that survivor identity, converse charge, and limit is the next
+precise task. The current finite certificate does not claim exact minimizers
+or large-budget prime-tail rigidity.
 
 ## Hypothesis and falsifier ledger
 
@@ -146,7 +193,7 @@ The finite graph theorem alone does not certify this classification.
 | Distinct endpoints; \(ab\le N\) | Singletons contribute no loops. \(A=\{2,3\}\) has no edge at \(N=5\), one at \(N=6\). |
 | Graph structure | Arbitrary graphs fail: three disjoint unit edges give \(\tau^2=9>6=2E\). |
 | Pairwise coprimality | Needed only for the arithmetic bridge. \(A=\{2,4\}\), \(N=4\) has \(E=0\) but \(D=1/4\). |
-| \(N\ge1\), \(2\le a\le N\) | Needed for the stated normalized arithmetic model and floor-loss estimate, not finite removal. |
+| \(N\ge1\), \(2\le a\le N\) | Positive \(N\) permits normalization. The range restriction is used for the original sieving interpretation and floor-loss limit, not the finite arithmetic theorem. |
 | Small budget | Needed to interpret \(1-C\) as the known optimum, not for finite removal. |
 
 ## Prior art and duplicate audit
@@ -175,10 +222,10 @@ remain unaudited. No source code was copied from the papers.
 
 ## Exact wall and replay
 
-The landing target is finite weighted removal. Until the arithmetic bridge
-and floor-loss limit are connected in Lean, the #783 classification remains
-outside its certified scope. Exact finite minimizers and large-budget
-stability are outside this target.
+The finite weighted removal theorem and its actual arithmetic connection are
+complete. The remaining classification requires the survivor identity,
+converse charge and floor-loss limit described above. Exact finite minimizers
+and large-budget stability are outside this target.
 
 Run: python3 research/free783/check.py
 
@@ -187,3 +234,7 @@ documented small instances, with explicit failures and nonzero exit status.
 It also verifies expected counterexamples to missing hypotheses.
 A passing replay is bounded computational evidence, not a kernel proof or
 novelty certificate. Preserve its actual output alongside the Lean evidence.
+
+Observed exact-rational replay: 59,202 checks passed, including 14,208 product-graph
+instances, 2,533 coprime arithmetic instances, 900 threshold/weight perturbation
+pairs, singleton boundaries, sharpness families and three expected falsifiers.

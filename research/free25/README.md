@@ -7,7 +7,7 @@ density problem, prove an infinite limiting statement, or establish priority.
 
 Let \(s\) be a finite **indexed** family of positive integers \(m_i\). Suppose
 each prime divides at most \(r\) indices; repeated moduli count separately.
-For every real vector \(u\),
+For every vector \(u\) over an ordered field \(R\),
 
 \[
 \sum_{i,j\in s}(\gcd(m_i,m_j)-1)u_i u_j
@@ -15,6 +15,10 @@ For every real vector \(u\),
 \]
 
 Declaration: `Erdos25.CollisionBudget.gcd_quadratic_le`.
+
+The Lean hypotheses are `[Field R] [LinearOrder R] [IsStrictOrderedRing R]`;
+no completeness or real-number construction is used. Four concrete rational
+boundary examples are also checked in Lean.
 
 The reciprocal specialization is
 \[
@@ -43,7 +47,7 @@ No variance estimate is assumed as an input.
 | --- | --- |
 | Positive moduli | Required when each modulus itself supplies a positive row parameter. |
 | Prime incidence counts indices | Repeated values are allowed and cannot be collapsed. |
-| Arbitrary real vector | Signs are permitted; no positivity of \(u_i\) is needed. |
+| Arbitrary ordered-field vector | Signs are permitted; no positivity of \(u_i\) is needed. |
 | Finite family | Every sum is finite; no convergence or density assertion is imported. |
 
 ## Falsifiers
@@ -68,7 +72,8 @@ density passage remain outside this module. In particular, a future
 The bounded-prime-incidence density corollary has a novelty weakness:
 composite reciprocal mass is summable by charging a composite \(m\) to its
 least prime divisor \(p\), using \(m\ge p^2\) and at most \(r\) charges per
-prime. The divergent portion reduces to primes and classical CRT arguments.
+prime. After the trivial modulus-1 case is handled, the divergent portion reduces
+to primes and classical CRT arguments.
 This is why this file is retained as a donor rather than a new density result.
 
 ## Reproduction

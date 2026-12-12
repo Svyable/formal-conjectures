@@ -127,7 +127,7 @@ theorem pair_multiplicity_budget [Field R] [LinearOrder R] [IsStrictOrderedRing 
         have hmc : Nat.Coprime (a * b) c :=
           (hcop a ha c hc (Ne.symm hca)).mul_left
             (hcop b hb c hc (Ne.symm hcb))
-        simpa only [Q, div_eq_mul_inv, one_mul, mul_comm] using
+        simpa only [Q, div_eq_mul_inv, one_mul, mul_one, mul_comm] using
           coprime_joint_count_le (R := R) N (a * b) c hmc
   calc
     _ = ∑ c ∈ A, ∑ n ∈ Finset.Ioc 0 N,
@@ -282,7 +282,8 @@ theorem two_pairIntersections_le_excess [Field R] [LinearOrder R] [IsStrictOrder
     exact mul_nonneg (by linarith) hD
   · have hpos : 0 < 2 * pairIntersections (R := R) N A :=
       mul_pos (by norm_num) (lt_of_le_of_ne hQ (Ne.symm hzero))
-    apply (mul_le_mul_right hpos).mp
+    refine le_of_mul_le_mul_right
+      (a := 2 * pairIntersections (R := R) N A) ?_ hpos
     calc
       _ = (2 * pairIntersections (R := R) N A)^2 := by ring
       _ ≤ _ := hcs
@@ -299,7 +300,7 @@ lemma floor_reciprocal_bounds [Field R] [LinearOrder R] [IsStrictOrderedRing R] 
   by_cases hm : m ≤ N
   · rw [if_pos hm]
     constructor
-    · simpa only [one_div, div_eq_mul_inv] using
+    · simpa only [one_div, div_eq_mul_inv, one_mul] using
         (Nat.cast_div_le (m := N) (n := m) :
           ((N / m : ℕ) : R) ≤ (N : R) / m)
     · by_cases hm0 : m = 0
@@ -316,7 +317,7 @@ lemma floor_reciprocal_bounds [Field R] [LinearOrder R] [IsStrictOrderedRing R] 
         have hcast : (N : R) ≤ 2 * ((N / m : ℕ) : R) * (m : R) := by
           exact_mod_cast hnat
         have hmR : (0 : R) < m := by exact_mod_cast hmp
-        simpa only [one_div, div_eq_mul_inv] using
+        simpa only [one_div, div_eq_mul_inv, one_mul] using
           ((div_le_iff₀ hmR).2 hcast)
   · have hlt : N < m := Nat.lt_of_not_ge hm
     simp [hm, Nat.div_eq_of_lt hlt]

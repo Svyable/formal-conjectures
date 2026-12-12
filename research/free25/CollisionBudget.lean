@@ -1,5 +1,5 @@
 import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.Ring.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -13,7 +13,8 @@ These are finite unconditional arithmetic and quadratic-form results. No
 claim about arbitrary delayed congruences or existence of logarithmic density
 is made here. Bounded prime incidence is a structural hypothesis on the actual
 moduli, not a hypothesized variance estimate. The number-theoretic input is
-Euler's classical divisor identity for the totient. This file is a finite
+Euler's classical divisor identity for the totient. The finite algebra works
+in every linearly ordered field. This file is a finite
 donor for future counting arguments, with no mathematical novelty claim.
 -/
 
@@ -87,10 +88,12 @@ theorem gcd_row_le (s : Finset ι) (m : ι → ℕ) (r a : ℕ)
       rw [Nat.totient_one, Nat.sum_totient] at heq
       omega
 
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+
 /-- A nonnegative symmetric matrix is bounded above, as a quadratic form,
 by its row-sum diagonal. This is the finite weighted graph Laplacian identity. -/
-theorem quadratic_le_row_budget (s : Finset ι) (K : ι → ι → ℝ)
-    (u : ι → ℝ)
+theorem quadratic_le_row_budget (s : Finset ι) (K : ι → ι → R)
+    (u : ι → R)
     (hK : ∀ i ∈ s, ∀ j ∈ s, 0 ≤ K i j)
     (hsym : ∀ i ∈ s, ∀ j ∈ s, K i j = K j i) :
     (∑ i ∈ s, ∑ j ∈ s, K i j * u i * u j) ≤
@@ -131,19 +134,19 @@ theorem quadratic_le_row_budget (s : Finset ι) (K : ι → ι → ℝ)
   linarith
 
 /-- Prime-incidence spectral bound for the gcd kernel, with actual integer
-moduli and arbitrary real test vector. The coefficient r is sharp for r
+moduli and arbitrary test vector over a linearly ordered field. The coefficient r is sharp for r
 repeated equal moduli. -/
 theorem gcd_quadratic_le (s : Finset ι) (m : ι → ℕ) (r : ℕ)
     (hm : ∀ i ∈ s, 0 < m i) (hinc : PrimeIncidenceAtMost s m r)
-    (u : ι → ℝ) :
+    (u : ι → R) :
     (∑ i ∈ s, ∑ j ∈ s, ((m i).gcd (m j) - 1 : ℕ) * u i * u j) ≤
-      r * (∑ i ∈ s, (u i)^2 * ((m i - 1 : ℕ) : ℝ)) := by
+      r * (∑ i ∈ s, (u i)^2 * ((m i - 1 : ℕ) : R)) := by
   calc
-    _ ≤ ∑ i ∈ s, (u i)^2 * ∑ j ∈ s, (((m i).gcd (m j) - 1 : ℕ) : ℝ) :=
-      quadratic_le_row_budget s (fun i j ↦ (((m i).gcd (m j) - 1 : ℕ) : ℝ)) u
+    _ ≤ ∑ i ∈ s, (u i)^2 * ∑ j ∈ s, (((m i).gcd (m j) - 1 : ℕ) : R) :=
+      quadratic_le_row_budget s (fun i j ↦ (((m i).gcd (m j) - 1 : ℕ) : R)) u
         (fun _ _ _ _ ↦ Nat.cast_nonneg _)
         (fun _ _ _ _ ↦ by rw [Nat.gcd_comm])
-    _ ≤ ∑ i ∈ s, (u i)^2 * ((r : ℝ) * (m i - 1 : ℕ)) := by
+    _ ≤ ∑ i ∈ s, (u i)^2 * ((r : R) * (m i - 1 : ℕ)) := by
       apply Finset.sum_le_sum
       intro i hi
       apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
@@ -159,9 +162,9 @@ it is the individual Bernoulli variance after an independent CRT count. -/
 theorem reciprocal_gcd_budget (s : Finset ι) (m : ι → ℕ) (r : ℕ)
     (hm : ∀ i ∈ s, 0 < m i) (hinc : PrimeIncidenceAtMost s m r) :
     (∑ i ∈ s, ∑ j ∈ s,
-      (((m i).gcd (m j) - 1 : ℕ) : ℝ) / ((m i : ℝ) * (m j : ℝ))) ≤
-      r * (∑ i ∈ s, ((m i - 1 : ℕ) : ℝ) / (m i : ℝ)^2) := by
-  convert gcd_quadratic_le s m r hm hinc (fun i ↦ 1 / (m i : ℝ)) using 1
+      (((m i).gcd (m j) - 1 : ℕ) : R) / ((m i : R) * (m j : R))) ≤
+      r * (∑ i ∈ s, ((m i - 1 : ℕ) : R) / (m i : R)^2) := by
+  convert gcd_quadratic_le s m r hm hinc (fun i ↦ 1 / (m i : R)) using 1
   · apply Finset.sum_congr rfl
     intro i _
     apply Finset.sum_congr rfl
@@ -182,4 +185,37 @@ end Erdos25.CollisionBudget
 #print axioms Erdos25.CollisionBudget.quadratic_le_row_budget
 #print axioms Erdos25.CollisionBudget.gcd_quadratic_le
 #print axioms Erdos25.CollisionBudget.reciprocal_gcd_budget
+
+
+/-! Exact rational boundary checks: sharpness and necessity of positive moduli. -/
+
+namespace Erdos25.CollisionBudget.Checks
+
+example (m : ℕ → ℕ) : PrimeIncidenceAtMost (Finset.range 2) m 2 := by
+  intro p _hp
+  calc
+    ((Finset.range 2).filter fun i ↦ p ∣ m i).card ≤ (Finset.range 2).card :=
+      Finset.card_le_card (Finset.filter_subset _ _)
+    _ = 2 := Finset.card_range _
+
+example :
+    (∑ _i ∈ Finset.range 2, ∑ _j ∈ Finset.range 2,
+      (((2 : ℕ).gcd 2 - 1 : ℕ) : ℚ) * (1 : ℚ) * 1) =
+    (2 : ℚ) * (∑ _i ∈ Finset.range 2, (1 : ℚ)^2 * ((2 - 1 : ℕ) : ℚ)) := by
+  norm_num
+
+example :
+    (∑ _i ∈ Finset.range 2, ∑ _j ∈ Finset.range 2,
+      (((2 : ℕ).gcd 2 - 1 : ℕ) : ℚ) * (1 : ℚ) * 1) >
+    (1 : ℚ) * (∑ _i ∈ Finset.range 2, (1 : ℚ)^2 * ((2 - 1 : ℕ) : ℚ)) := by
+  norm_num
+
+example :
+    let m : ℕ → ℕ := fun i ↦ if i = 0 then 0 else 2
+    (∑ i ∈ Finset.range 2, ∑ j ∈ Finset.range 2,
+      (((m i).gcd (m j) - 1 : ℕ) : ℚ) * (1 : ℚ) * 1) >
+    (2 : ℚ) * (∑ i ∈ Finset.range 2, (1 : ℚ)^2 * ((m i - 1 : ℕ) : ℚ)) := by
+  norm_num [Finset.sum_range_succ]
+
+end Erdos25.CollisionBudget.Checks
 

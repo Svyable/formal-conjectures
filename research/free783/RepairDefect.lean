@@ -14,6 +14,7 @@ namespace Erdos783
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
+omit [LinearOrder R] [IsStrictOrderedRing R] in
 lemma orderedEnergy_eq_two_overlapEnergy (N : ℕ) (A : Finset ℕ) :
     ThresholdRemoval.orderedEnergy N A (fun a => 1 / (a : R)) =
       2 * overlapEnergy N A := by
@@ -24,10 +25,10 @@ lemma orderedEnergy_eq_two_overlapEnergy (N : ℕ) (A : Finset ℕ) :
     by_cases hprod : a * b ≤ N
     · rcases lt_trichotomy a b with hab | rfl | hba
       · simp [ThresholdRemoval.edgeWeight, hprod, hab, ne_of_lt hab,
-          not_lt_of_ge hab.le, Nat.mul_comm, one_div, mul_inv_rev, mul_comm]
+          not_lt_of_ge hab.le, one_div, mul_inv_rev, mul_comm]
       · simp [ThresholdRemoval.edgeWeight]
       · simp [ThresholdRemoval.edgeWeight, hprod, hba, Ne.symm (ne_of_lt hba),
-          not_lt_of_ge hba.le, Nat.mul_comm, one_div, mul_inv_rev, mul_comm]
+          not_lt_of_ge hba.le, one_div, mul_inv_rev, mul_comm]
     · simp [ThresholdRemoval.edgeWeight, hprod, Nat.mul_comm]
   unfold ThresholdRemoval.orderedEnergy overlapEnergy
   simp_rw [hp, Finset.sum_add_distrib, Finset.sum_filter]
