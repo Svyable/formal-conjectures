@@ -10,6 +10,7 @@ import sys
 FILES = (
     "research/free783/ThresholdRemoval.lean",
     "research/free783/OverlapMoments.lean",
+    "research/free783/RepairDefect.lean",
     "research/free25/CollisionBudget.lean",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
@@ -29,8 +30,14 @@ def main():
         print(f"\nFILE {filename} SHA256 {hashlib.sha256(source.encode()).hexdigest()}", flush=True)
         if not names:
             failures.append(f"{filename}: no axiom audit declarations")
+        output = pathlib.Path(".lake/build/lib/lean") / pathlib.Path(filename).with_suffix(".olean")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        compiler = [os.environ["LEAN_BIN"]] if os.environ.get("LEAN_BIN") else ["lake", "env", "lean"]
+        child_env = dict(os.environ)
+        child_env["LEAN_PATH"] = str(pathlib.Path(".lake/build/lib/lean").resolve()) + os.pathsep + child_env.get("LEAN_PATH", "")
         process = subprocess.run(
-            ["lake", "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", filename],
+            compiler + ["-j1", "-DwarningAsError=true", "-DautoImplicit=false", "-o", str(output), filename],
+            env=child_env,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600
         )
         print(process.stdout, flush=True)
