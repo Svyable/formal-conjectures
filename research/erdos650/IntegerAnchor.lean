@@ -122,6 +122,102 @@ theorem finite_iff_real {m r : ℕ} : GoodFinite m r ↔ GoodReal m r := by
   · exact fun h => integer_to_real (finite_to_integer h)
   · exact fun h => integer_to_finite (real_to_integer h)
 
+/-- The exact finite neighborhood of a divisor in a 3N interval. -/
+def Neighbors (N z a : ℕ) : Finset ℕ :=
+  (Finset.Ioo z (z + 3 * N)).filter (fun b => a ∣ b)
+
+theorem mem_neighbors {N z a b : ℕ} :
+    b ∈ Neighbors N z a ↔ z < b ∧ b < z + 3 * N ∧ a ∣ b := by
+  simp [Neighbors, and_assoc]
+
+/-- The Hall pair bound cannot fail Hall's condition on a left set of
+    at most eight vertices. -/
+theorem hall_proper_arithmetic {s g : ℕ}
+    (hs : s ≤ 8) (hp : 6 * s ≤ g * (g - 1) + 4) : s ≤ g := by
+  by_cases hsg : s ≤ g
+  · exact hsg
+  · have hg : g ≤ 7 := by omega
+    have hmul : g * (g - 1) ≤ 6 * g := by
+      calc
+        g * (g - 1) ≤ g * 6 := Nat.mul_le_mul_left g (by omega)
+        _ = 6 * g := Nat.mul_comm g 6
+    omega
+
+/-- Certified implication from the exact Hall-pair premise and the
+    independent full-set nine-neighbor premise to a complete matching.
+    These two arithmetic premises are not proved by this theorem. -/
+theorem finite_nine_of_pair_and_full
+    (hpair : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      ∀ S : Finset A,
+      6 * S.card ≤
+        (S.biUnion (fun a => Neighbors N z a.val)).card *
+          ((S.biUnion (fun a => Neighbors N z a.val)).card - 1) + 4)
+    (hfull : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      9 ≤ ((Finset.univ : Finset A).biUnion
+        (fun a => Neighbors N z a.val)).card) :
+    GoodFinite 9 9 := by
+  classical
+  intro N A hA hcard z hz hzmax
+  let t : A → Finset ℕ := fun a => Neighbors N z a.val
+  have hfc : Fintype.card A = 9 := by simpa using hcard
+  have huniv : (Finset.univ : Finset A).card = 9 := by simpa using hfc
+  have hhall : ∀ S : Finset A, S.card ≤ (S.biUnion t).card := by
+    intro S
+    have hscard : S.card ≤ 9 := by
+      calc
+        S.card ≤ (Finset.univ : Finset A).card :=
+          Finset.card_le_card (Finset.subset_univ S)
+        _ = 9 := by simpa using hfc
+    by_cases hs8 : S.card ≤ 8
+    · apply hall_proper_arithmetic hs8
+      exact hpair N A hA hcard z hz hzmax S
+    · have heq : S = Finset.univ := by
+        apply Finset.eq_of_subset_of_card_le (Finset.subset_univ S)
+        rw [huniv]
+        omega
+      rw [heq]
+      rw [huniv]
+      exact hfull N A hA hcard z hz hzmax
+  obtain ⟨f,hfi,hfm⟩ :=
+    (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hhall
+  let e : Fin 9 ≃ A := (Fintype.equivFinOfCardEq hfc).symm
+  refine ⟨fun i => (e i).val,fun i => f (e i),?_,?_,?_,?_,?_⟩
+  · intro i j he
+    exact e.injective (Subtype.ext he)
+  · exact hfi.comp e.injective
+  · exact fun i => (e i).property
+  · intro i
+    exact ⟨(mem_neighbors.mp (hfm (e i))).1, (mem_neighbors.mp (hfm (e i))).2.1⟩
+  · intro i
+    exact (mem_neighbors.mp (hfm (e i))).2.2
+
+/-- Exact bridge to every real interval start, not merely the finite set
+    of factorial-period representatives. -/
+theorem real_nine_of_pair_and_full
+    (hpair : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      ∀ S : Finset A,
+      6 * S.card ≤
+        (S.biUnion (fun a => Neighbors N z a.val)).card *
+          ((S.biUnion (fun a => Neighbors N z a.val)).card - 1) + 4)
+    (hfull : ∀ N : ℕ, ∀ A : Finset ℕ,
+      A ⊆ Finset.Icc 1 N → A.card = 9 →
+      ∀ z : ℕ, 1 ≤ z → z ≤ N.factorial →
+      9 ≤ ((Finset.univ : Finset A).biUnion
+        (fun a => Neighbors N z a.val)).card) :
+    GoodReal 9 9 :=
+  finite_iff_real.mp (finite_nine_of_pair_and_full hpair hfull)
+
+#print axioms real_nine_of_pair_and_full
+#print axioms finite_nine_of_pair_and_full
+#print axioms hall_proper_arithmetic
+#print axioms mem_neighbors
+
 #print axioms permitted_divides_period
 #print axioms finite_to_integer
 #print axioms integer_to_finite
