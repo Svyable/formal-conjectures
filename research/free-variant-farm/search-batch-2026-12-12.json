@@ -1,0 +1,651 @@
+{
+  "source_snapshot": "cf60de7",
+  "scope": "heuristic six-collection scan, exact PR-title searches on first 22 leads, broader PR queries for two unresolved leads",
+  "exact_searches": [
+    {
+      "declaration": "LamLitt.lam_litt.variants.eisenstein",
+      "path": "FormalConjectures/LittProblems/1.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "closed",
+            "title": "LamLitt.lam_litt.variants.eisenstein",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/148012"
+          },
+          {
+            "state": "merged",
+            "title": "LamLitt.lam_litt.variants.eisenstein",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/64772"
+          },
+          {
+            "state": "merged",
+            "title": "LamLitt.lam_litt.variants.eisenstein",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/28965"
+          },
+          {
+            "state": "merged",
+            "title": "LamLitt.lam_litt.variants.eisenstein",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/15808"
+          },
+          {
+            "state": "merged",
+            "title": "LamLitt.lam_litt.variants.eisenstein",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/706"
+          }
+        ],
+        "returned": 7,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud53.problem_10_53.variants.all_bases",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_53.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "open",
+            "title": "[batch] 3 files: Bugeaud53.problem_10_53.variants.all_bases, Bugeaud53.problem_10_53.variants.temur, Bugeaud53.problem_10_53.variants.uncountable",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/244537"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud53.problem_10_53.variants.all_bases",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3149"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud53.problem_10_53.variants.uncountable",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_53.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "open",
+            "title": "[batch] 3 files: Bugeaud53.problem_10_53.variants.all_bases, Bugeaud53.problem_10_53.variants.temur, Bugeaud53.problem_10_53.variants.uncountable",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/244537"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud53.problem_10_53.variants.uncountable",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3186"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud53.problem_10_53.variants.temur",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_53.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "open",
+            "title": "[batch] 3 files: Bugeaud53.problem_10_53.variants.all_bases, Bugeaud53.problem_10_53.variants.temur, Bugeaud53.problem_10_53.variants.uncountable",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/244537"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud53.problem_10_53.variants.temur",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3125"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud61.problem_10_61.variants.almost_every",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_61.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Bugeaud61.problem_10_61.variants.almost_every",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/18930"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud61.problem_10_61.variants.almost_every",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/2437"
+          },
+          {
+            "state": "merged",
+            "title": "[batch] 1 files: Bugeaud61.problem_10_61.variants.almost_every",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/172181"
+          }
+        ],
+        "returned": 4,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud08.problem_10_8.variants.quadratic",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_8.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Bugeaud08.problem_10_8.variants.quadratic",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/125980"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud08.problem_10_8.variants.quadratic",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/65798"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud08.problem_10_8.variants.quadratic",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/14959"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud08.problem_10_8.variants.quadratic",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/1449"
+          }
+        ],
+        "returned": 5,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_8.lean",
+      "github": {
+        "status": "needs_screening",
+        "exact_title_matches": [],
+        "returned": 15,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Bugeaud09.problem_10_9.variants.dimH_lt_one",
+      "path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_9.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Bugeaud09.problem_10_9.variants.dimH_lt_one",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/124209"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud09.problem_10_9.variants.dimH_lt_one",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/89663"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud09.problem_10_9.variants.dimH_lt_one",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/62499"
+          },
+          {
+            "state": "merged",
+            "title": "Bugeaud09.problem_10_9.variants.dimH_lt_one",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/715"
+          }
+        ],
+        "returned": 5,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two",
+      "path": "FormalConjectures/Other/SymbolLengthMilnorKTheory.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "closed",
+            "title": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/221530"
+          },
+          {
+            "state": "merged",
+            "title": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/49275"
+          }
+        ],
+        "returned": 30,
+        "possibly_truncated": true
+      }
+    },
+    {
+      "declaration": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two_ge",
+      "path": "FormalConjectures/Other/SymbolLengthMilnorKTheory.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two_ge",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/175482"
+          },
+          {
+            "state": "merged",
+            "title": "SymbolLengthMilnorKTheory.symbol_length_problem.variants.degree_two_ge",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3021"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Hilbert5.hilbert_smith_conjecture.variants.riemannian",
+      "path": "FormalConjectures/HilbertProblems/5.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "open",
+            "title": "Hilbert5.hilbert_smith_conjecture.variants.riemannian",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/261903"
+          }
+        ],
+        "returned": 8,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three",
+      "path": "FormalConjectures/HilbertProblems/5.lean",
+      "github": {
+        "status": "needs_screening",
+        "exact_title_matches": [],
+        "returned": 7,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green100.green_100.variants.operator_norm",
+      "path": "FormalConjectures/GreensOpenProblems/100.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.operator_norm",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/234870"
+          },
+          {
+            "state": "closed",
+            "title": "[batch] 1 files: Green100.green_100.variants.operator_norm",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/231526"
+          }
+        ],
+        "returned": 30,
+        "possibly_truncated": true
+      }
+    },
+    {
+      "declaration": "Green100.green_100.variants.sofic_isHyperlinear",
+      "path": "FormalConjectures/GreensOpenProblems/100.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.sofic_isHyperlinear",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/131572"
+          },
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.sofic_isHyperlinear",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/29959"
+          },
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.sofic_isHyperlinear",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/713"
+          }
+        ],
+        "returned": 6,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green100.green_100.variants.helfgott_juschenko",
+      "path": "FormalConjectures/GreensOpenProblems/100.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.helfgott_juschenko",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/151398"
+          },
+          {
+            "state": "merged",
+            "title": "Green100.green_100.variants.helfgott_juschenko",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/4026"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green17.green_17.variants.bklm",
+      "path": "FormalConjectures/GreensOpenProblems/17.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green17.green_17.variants.bklm",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/240971"
+          }
+        ],
+        "returned": 20,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green17.green_17.variants.symmetric",
+      "path": "FormalConjectures/GreensOpenProblems/17.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green17.green_17.variants.symmetric",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/4587"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green22.green_22.variants.green_sawhney_bound",
+      "path": "FormalConjectures/GreensOpenProblems/22.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "open",
+            "title": "[batch] 3 files: Erdos101.erdos_101.R1.H1.R1.H1.R4.H2.R2.H1, Green22.green_22.variants.green_sawhney_bound, oeis-a047872",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/174269"
+          },
+          {
+            "state": "merged",
+            "title": "Green22.green_22.variants.green_sawhney_bound",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/12875"
+          }
+        ],
+        "returned": 2,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green22.green_22.variants.lower_nine",
+      "path": "FormalConjectures/GreensOpenProblems/22.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green22.green_22.variants.lower_nine",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/321"
+          },
+          {
+            "state": "merged",
+            "title": "Green22.green_22.variants.lower_nine",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/10860"
+          },
+          {
+            "state": "closed",
+            "title": "[batch] 1 files: Green22.green_22.variants.lower_nine",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/179030"
+          }
+        ],
+        "returned": 5,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green25.green_25.variants.lower_ess89",
+      "path": "FormalConjectures/GreensOpenProblems/25.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green25.green_25.variants.lower_ess89",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/180305"
+          },
+          {
+            "state": "merged",
+            "title": "Green25.green_25.variants.lower_ess89",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/2925"
+          }
+        ],
+        "returned": 4,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green25.green_25.variants.upper_ess89",
+      "path": "FormalConjectures/GreensOpenProblems/25.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green25.green_25.variants.upper_ess89",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/69412"
+          },
+          {
+            "state": "closed",
+            "title": "Green25.green_25.variants.upper_ess89",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3050"
+          },
+          {
+            "state": "merged",
+            "title": "Green25.green_25.variants.upper_ess89",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/2983"
+          },
+          {
+            "state": "merged",
+            "title": "Green25.green_25.variants.upper_ess89 (shorter proof)",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/12277"
+          }
+        ],
+        "returned": 4,
+        "possibly_truncated": false
+      }
+    },
+    {
+      "declaration": "Green26.green_26.variants.yu25",
+      "path": "FormalConjectures/GreensOpenProblems/26.lean",
+      "github": {
+        "status": "collision_candidate",
+        "exact_title_matches": [
+          {
+            "state": "merged",
+            "title": "Green26.green_26.variants.yu25",
+            "url": "https://github.com/lefttosolve2/open-math-agents/pull/3664"
+          }
+        ],
+        "returned": 4,
+        "possibly_truncated": false
+      }
+    }
+  ],
+  "broader_searches": [
+    {
+      "query": "\"Bugeaud08\" \"exceptional_set_dimH_zero\" repo:lefttosolve2/open-math-agents",
+      "exit": 0,
+      "matches": [
+        {
+          "state": "open",
+          "title": "[batch] 8 files: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R3 (+H1..H3), Erdos1057.erdos_1057.variants.agp_infinite.R3.H1, R3.H2.R1 (+H1..H2)",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/185183"
+        },
+        {
+          "state": "open",
+          "title": "[batch] 2 files: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H2, Erdos233.erdos_233.variants.upper_bound_unconditional.R2.H1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/189025"
+        },
+        {
+          "state": "open",
+          "title": "[batch] 4 files: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H1.R1.H2, mo-327324.R1, oeis-a069748.R1.H1.R1.H1, oeis-a351413.R1.H2.R1.H1.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/247845"
+        },
+        {
+          "state": "open",
+          "title": "[batch] 2 files: Andrica.andrica_conjecture.ferreira_large_n.R3.H2, Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/187533"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R2.H1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/251042"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H1.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/248818"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H2 (shorter proof)",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/245303"
+        },
+        {
+          "state": "merged",
+          "title": "reduction: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/21988"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/126295"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/35165"
+        },
+        {
+          "state": "merged",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/122364"
+        },
+        {
+          "state": "merged",
+          "title": "[batch] 2 files: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R2, Erdos1081.erdos_1081.variants.blomer_granville.R1.H1.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/175147"
+        },
+        {
+          "state": "merged",
+          "title": "[batch] 5 files: Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R2.H1, DisjointNPPairs.no_complete_disjoint_NP_pair.variants.exists_of_NP_eq_coNP.R2.H1.R1.H2, Erdos78.erdos_78.v...",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/186605"
+        },
+        {
+          "state": "merged",
+          "title": "Proof of Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/176231"
+        },
+        {
+          "state": "closed",
+          "title": "Bugeaud08.problem_10_8.variants.exceptional_set_dimH_zero.R1.H1.R1.H2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/134673"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "query": "\"Problem10_8\" repo:google-deepmind/formal-conjectures",
+      "exit": 0,
+      "matches": [
+        {
+          "state": "open",
+          "title": "feat(Books/BugeaudDistributionModuloOne/Problem10_8): add Lean 4 formal proof for `problem_10_8.variants.quadratic`",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/9534"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "query": "\"Hilbert5\" \"dimension_three\" repo:lefttosolve2/open-math-agents",
+      "exit": 0,
+      "matches": [
+        {
+          "state": "open",
+          "title": "[batch] A p-adic subgroup in a torsion-free compact monothetic group (Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1.H1.R1.H2)",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/263999"
+        },
+        {
+          "state": "merged",
+          "title": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/24716"
+        },
+        {
+          "state": "merged",
+          "title": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1.H1.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/121741"
+        },
+        {
+          "state": "merged",
+          "title": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1.H3.R2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/58077"
+        },
+        {
+          "state": "merged",
+          "title": "Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1.H3.R1",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/35542"
+        },
+        {
+          "state": "merged",
+          "title": "[batch] 3 files: Hilbert5.hilbert_smith_conjecture.variants.dimension_three.R1.H2.R1, mo-42187.R1.H2.R1, opg-saturation-in-the-hypercube.R1.H3.R2",
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/181189"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "query": "\"Hilbert Smith\" repo:google-deepmind/formal-conjectures",
+      "exit": 0,
+      "matches": [
+        {
+          "state": "open",
+          "title": "Hilbert\u2013Smith: add second-countable variants with a formal proof",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/7043"
+        },
+        {
+          "state": "merged",
+          "title": "fix(HilbertProblems/5): state the manifold hypothesis in the Hilbert\u2013Smith theorems",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/5463"
+        },
+        {
+          "state": "merged",
+          "title": "fix(HilbertProblems/5): Hilbert\u2013Smith statements were false for uncountable discrete groups",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/5366"
+        },
+        {
+          "state": "closed",
+          "title": "Formalize Pardon's three-dimensional Hilbert\u2013Smith theorem",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/4599"
+        },
+        {
+          "state": "merged",
+          "title": "feat(HilbertProblems): formalize Hilbert-Smith conjecture",
+          "url": "https://github.com/google-deepmind/formal-conjectures/pull/3486"
+        }
+      ],
+      "error": ""
+    }
+  ]
+}

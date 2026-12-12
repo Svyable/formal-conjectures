@@ -26,3 +26,21 @@ Rank survivors by proof leverage and estimated effort only after screening.
 Track certified full proofs, certified reductions, supporting lemmas, newly
 screened candidates and exclusions separately. Do not count this ledger or
 search results as mathematical certification.
+
+## Repeatable discovery
+
+```sh
+python3 scripts/free_variant_discover.py
+python3 scripts/free_variant_discover.py --search 22 > batch.json
+python3 -m unittest discover -s scripts -p 'test_free_variant*.py'
+```
+
+The discovery command is a conservative lexical inventory of six collections.
+It excludes ledger entries and skips ambiguous namespaces. It may miss
+declarations or misidentify placeholders; verify in Lean before proof work.
+The optional bounded search uses the authenticated GitHub CLI, three workers,
+and fully qualified names. Exact-title hits are collision leads, not proof
+certificates. Child names are not exact matches. No match, errors and
+truncation all leave eligibility unresolved. Broader searches, board,
+registry and source verification remain required. The script does not write
+the ledger automatically; review and record evidence first.
