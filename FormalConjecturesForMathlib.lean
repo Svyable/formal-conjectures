@@ -249,6 +249,7 @@ public import FormalConjecturesForMathlib.NumberTheory.UnitFractionGap
 public import FormalConjecturesForMathlib.NumberTheory.Untouchable
 public import FormalConjecturesForMathlib.NumberTheory.WallSunSunPrimes
 public import FormalConjecturesForMathlib.NumberTheory.WieferichPrime
+public import FormalConjecturesForMathlib.NumberTheory.Zaremba
 public import FormalConjecturesForMathlib.Order.Bounds.Basic
 public import FormalConjecturesForMathlib.Order.Filter.Cofinite
 public import FormalConjecturesForMathlib.Order.Filter.atTopBot.Finset
