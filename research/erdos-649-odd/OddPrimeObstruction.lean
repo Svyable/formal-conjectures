@@ -94,6 +94,13 @@ theorem odd_prime_amendment :
   exact no_three_twentyThree
     (h 3 23 (by decide) (by decide) ⟨1, by decide⟩ ⟨11, by decide⟩ (by decide))
 
+/-- Exact current Formal Conjectures statement, with distinct primes. -/
+theorem erdos_649 :
+    ¬ ∀ p q : ℕ, p.Prime → q.Prime → p ≠ q →
+      ∃ n : ℕ, n.maxPrimeFac = p ∧ (n + 1).maxPrimeFac = q := by
+  intro h
+  exact no_three_twentyThree (h 3 23 (by decide) (by decide) (by decide))
+
 /-- The obstruction is directional: reversing the pair is possible at 23. -/
 theorem reverse_pair_control :
     (23 : ℕ).maxPrimeFac = 23 ∧ (24 : ℕ).maxPrimeFac = 3 := by
@@ -104,5 +111,6 @@ theorem reverse_pair_control :
 #print axioms no_three_twentyThree_dvd
 #print axioms no_three_twentyThree
 #print axioms odd_prime_amendment
+#print axioms erdos_649
 #print axioms reverse_pair_control
 end Erdos649Odd
