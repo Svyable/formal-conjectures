@@ -13,7 +13,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-
 module
 
 public import Mathlib.Data.ENat.Lattice
@@ -47,8 +46,9 @@ def maxPartialQuotient (a d : ℕ) : ℕ := (partialQuotients a d).toFinset.sup 
 /-- The residues `a < d` that are coprime to `d`. -/
 def coprimeResidues (d : ℕ) : Finset ℕ := {a ∈ Finset.range d | d.Coprime a}
 
-/-- The least possible value, over positive coprime numerators `a < d`, of the maximum partial
-quotient in the continued fraction of `a / d`. -/
+/-- Minimize the largest digit over coprime residues. For denominators at least two
+these residues are positive. At one the only candidate is zero. At zero the set
+is empty and the default value is zero. -/
 def minmaxPartialQuotient (d : ℕ) : ℕ :=
   ((coprimeResidues d).image fun a ↦ maxPartialQuotient a d).min.untopD 0
 
