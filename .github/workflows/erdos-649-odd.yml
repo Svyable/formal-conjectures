@@ -1,0 +1,63 @@
+name: Erdos 649 exact odd-prime obstruction
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-649-odd/**'
+      - 'FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean'
+      - '.github/workflows/erdos-649-odd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and fetch only the Mathlib import closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean
+      - name: Compile exact API and proof, reject escapes, audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          git -C "$RUNNER_TEMP/mathlib" rev-parse HEAD
+          api=FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          proof=research/erdos-649-odd/OddPrimeObstruction.lean
+          git hash-object "$api" "$proof"
+          if grep -En '\b(sorry|admit|native_decide|axiom)\b' "$api" "$proof"; then exit 1; fi
+          build="$RUNNER_TEMP/checked"
+          mkdir -p "$build/FormalConjecturesForMathlib/Data/Nat"
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$build:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          cd "$GITHUB_WORKSPACE"
+          lean -DwarningAsError=true -o "$build/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.olean" "$api"
+          lean -DwarningAsError=true "$proof" | tee "$RUNNER_TEMP/649-axioms.txt"
+          lean -DwarningAsError=true "$proof" > "$RUNNER_TEMP/649-replay.txt"
+          diff -u "$RUNNER_TEMP/649-axioms.txt" "$RUNNER_TEMP/649-replay.txt"
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path(os.environ["RUNNER_TEMP"],"649-axioms.txt").read_text()
+          expected = {"smooth_pow_mod","no_predecessor_of_certificate","no_three_twentyThree_dvd","no_three_twentyThree","odd_prime_amendment","erdos_649","reverse_pair_control"}
+          allowed = {"propext","Classical.choice","Quot.sound"}
+          reports = re.findall(r"'Erdos649Odd\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log)
+          assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
+          for name, axioms in reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          print("ERDOS649_EXACT_KERNEL_EXIT=0; seven standard-axiom audits passed")
+          PY
