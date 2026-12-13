@@ -40,9 +40,31 @@ rows are the $B_j$ and whose columns are also bases.
   [arXiv:1810.07462](https://arxiv.org/abs/1810.07462)
 - [McG24] McGuinness, S., *Rota's basis conjecture for matroids with density close to one*.
   Adv. in Appl. Math. 152 (2024), 102593.
+- [BD14] Bollen, G. P. and Draisma, J., *An online version of Rota's basis conjecture*.
+  [arXiv:1312.5953](https://arxiv.org/abs/1312.5953)
+- [SB26] Benson, S. H., *Rota placements in dimension $p + 1$* and *Online Rota with no lookahead*.
+  [Lean formalization](https://github.com/Svyable/500/tree/66a3ac10ec5550137e9a09e5691edcc7ba56f157/novel/476-prime-successor)
 -/
 
 @[expose] public section
+
+namespace PrimeRota
+
+open Finset Matrix Function Equiv
+
+variable {I : Type} [Fintype I] [DecidableEq I] {K : Type*} [Field K]
+
+/-- In the online game [BD14], with $n$ moves left, $S$ records the rows already played,
+$B$ their bases and $σ$ their permutations. A move reveals a fresh row and its basis. Its placement
+must be chosen before any further move. At the end all rows must be present and every
+column must be a basis. -/
+def Wins : ℕ → Finset I → (I → Matrix I I K) → (I → Equiv.Perm I) → Prop
+  | 0, S, B, σ => S = univ ∧ ∀ j, (Matrix.of fun x i => B i (σ i j) x).det ≠ 0
+  | n+1, S, B, σ =>
+      ∀ i ∉ S, ∀ A : Matrix I I K, A.det ≠ 0 →
+      ∃ r : Perm I, Wins n (insert i S) (update B i A) (update σ i r)
+
+end PrimeRota
 
 namespace RotaBasisConjecture
 
@@ -108,6 +130,26 @@ theorem rota_basis_conjecture.variants.prime_sub_one {K V : Type*} [Field K] [Ch
     [AddCommGroup V] [Module K V] {p : ℕ} (hp : p.Prime) (hV : Module.finrank K V = p - 1)
     (B : Fin (p - 1) → Fin (p - 1) → V) (hB : ∀ i, LinearIndependent K (B i)) :
     ∃ σ : Fin (p - 1) → Equiv.Perm (Fin (p - 1)),
+      ∀ j, LinearIndependent K fun i ↦ B i (σ i j) := by
+  sorry
+
+/-- Online Rota in dimension $p+1$ over any field of odd prime characteristic $p$ [SB26].
+Play starts with no rows placed. The placeholder matrices and permutations
+are overwritten on arrival. -/
+@[category research solved, AMS 5 15]
+theorem rota_basis_conjecture.variants.online_prime_add_one {K : Type*} [Field K] {p : ℕ}
+    [CharP K p] [Fact p.Prime] (h : 2 < p) :
+    PrimeRota.Wins (p + 1) ∅
+      (fun _ => (1 : Matrix (Option (ZMod p)) (Option (ZMod p)) K)) (fun _ => 1) := by
+  sorry
+
+/-- In dimension $p+1$ over any field of prime characteristic $p$, each row of a
+square array of bases can be permuted so that every column is a basis [SB26]. -/
+@[category research solved, AMS 5 15]
+theorem rota_basis_conjecture.variants.prime_add_one {K V : Type*} [Field K] {p : ℕ}
+    [CharP K p] [AddCommGroup V] [Module K V] (hp : p.Prime) (hV : Module.finrank K V = p + 1)
+    (B : Fin (p + 1) → Fin (p + 1) → V) (hB : ∀ i, LinearIndependent K (B i)) :
+    ∃ σ : Fin (p + 1) → Equiv.Perm (Fin (p + 1)),
       ∀ j, LinearIndependent K fun i ↦ B i (σ i j) := by
   sorry
 
