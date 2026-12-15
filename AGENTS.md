@@ -41,6 +41,71 @@ definition in the `FormalConjecturesForMathlib/` file that defines it.
 Problem files normally import only `FormalConjecturesUtil`.
 `FormalConjecturesForMathlib/` files import only the required Mathlib modules.
 
+## Gap hunt and burner operating standard
+
+All gap-hunt targets and burners follow this pipeline:
+**scan → spec → define → geometrize → attack → uniformize → concentrate → certify → reduce → land**.
+This is a research workflow, not an exception to repository scope or [PROOFS.md](PROOFS.md).
+Keep exploratory work and long proofs outside the statement files; use the existing proof
+contribution rules for any upstream change.
+
+1. **Scan.** Inventory relevant published results, Mathlib declarations, local definitions,
+   and existing formal proofs. Confirm candidate types with `#check`. Separate known
+   mathematics, missing formal infrastructure, and genuinely open mathematical gaps.
+2. **Spec (Lamport, spec-first).** Work backwards from the exact full target theorem or an
+   exact reduction. Pin the Lean statement, assumptions, quantifiers, boundary cases, and
+   backwards proof skeleton. Enumerate the missing lemmas and dependencies as the gap list.
+   Do not start proof work until the specification is exact. Revalidate the skeleton when
+   definitions or assumptions change; never silently weaken the target.
+3. **Define (Alpöge, definition-first).** Look for the right existing abstraction before
+   introducing one. If a missing definition or interface exposes the mathematical
+   structure, build it first. Verify that it faithfully models the intended object.
+   Follow the existing conventions and keep shared infrastructure kernel-checked.
+4. **Geometrize.** Seek structural representations, invariants, symmetries, or local-to-global
+   formulations that expose the decisive obstruction. Verify that any translation preserves
+   the exact target; do not force a geometric analogy when it adds no leverage.
+5. **Attack (ulam.ai, truth-first).** Run a propose–verify–repair loop. Test candidate
+   lemmas against Lean and counterexamples, repair failures, and retain reproducible
+   traces of attempts and results. Do not infer mathematical truth from plausible prose
+   or a successful build containing placeholders.
+6. **Uniformize.** When a theorem requires a uniform bound, identity, or obstruction,
+   identify its exceptional dependencies and target their elimination. Pin the quantifiers
+   and admissible cases; seek an object or invariant that controls them together.
+7. **Concentrate.** Rank the frontier best-first by leverage on the full target, not ease
+   of proof. Identify the one lemma most likely to flip the outcome, explain why its
+   discharge matters, and focus the next attack on it. Re-rank when evidence changes.
+8. **Certify.** Lean is the certification arbiter. Build the changed scope with
+   `--wfail`, inspect the target with `#print axioms`, and check the complete dependency
+   chain under the intended assumptions. Reject `sorryAx`, unapproved axioms, or
+   unreported trust assumptions as evidence of a full solution. Record exact declarations,
+   pinned revisions/toolchain, commands, outcomes, and any remaining assumptions as review
+   artifacts. Report unrun or failed checks explicitly. Follow [PROOFS.md](PROOFS.md).
+9. **Reduce.** A full solution or a certified reduction is a first-class deliverable.
+   To reduce target A to B, certify that B implies A (including any necessary translations
+   or side conditions). If B is established, discharge it and certify A. If B is open,
+   ship the certified conditional implication, explicitly label A unsolved, and queue B
+   with its own pinned spec and gap list. Repeat the pipeline for B.
+10. **Land.** Preserve certified results and reusable infrastructure at pinned revisions,
+    with exact scope and replay evidence. Keep unresolved obligations in the research queue;
+    follow the submission gate below for external publication.
+
+For each target, retain a reproducible record of the source and exact specification, backwards
+skeleton and gap list, definitions and existing results, ranked frontier and selected lemma,
+verification traces, and final disposition. Distinguish a certified full solution, a certified
+reduction with an unresolved premise, a certified supporting lemma, and an uncertified attempt.
+Supporting lemmas are useful intermediate work, not solved conjectures. Do not count a fragment,
+an unchecked claim, or a conditional result as a full solution.
+
+## Free-variant farm preflight
+
+Before ranking or attacking an allegedly free solved variant, apply the
+[exact-declaration exclusion ledger](research/free-variant-farm/README.md).
+Search both exact declarations and broader problem identifiers in upstream
+and external proof repositories, Palomar, research boards and problem forums.
+Record scope and evidence. A missing ledger entry, inaccessible source or
+unverified literature reference is not clearance. Recheck before landing;
+keep contested targets out of the free-variant queue.
+
 ## State the source faithfully
 
 Read the cited source. Make the Lean statement, its docstring, and the source agree. Check the
@@ -125,7 +190,7 @@ It supplements, never overrides, upstream statement and proof requirements.
 Keep the upstream mirror clean. Research notes, speculative arguments, and
 failed attempts belong in research artifacts, not upstream Lean files.
 
-**Scan → spec → define → attack → concentrate → certify → reduce.**
+**Scan → spec → define → geometrize → attack → uniformize → concentrate → certify → reduce → land.**
 
 1. **Scan.** Read the original problem, its exact Lean statement, known
    results, literature, Mathlib, and neighboring definitions. Record sources,
@@ -146,19 +211,29 @@ failed attempts belong in research artifacts, not upstream Lean files.
    and compatibility with existing definitions. Recompute the skeleton
    after a definition changes. Do not introduce a definition that merely
    renames the desired conclusion or assumes the missing result.
-4. **Attack (propose–verify–repair).** Explore proof routes, reductions,
+4. **Geometrize.** Seek a structure-preserving representation that exposes invariants,
+   symmetries, incidence, valuation, or local-to-global constraints. Pin and check the
+   translation and its side conditions. Skip unproductive representations rather than
+   treating geometrization as a mandatory mathematical technique.
+5. **Attack (propose–verify–repair).** Explore proof routes, reductions,
    counterexamples, and computational experiments against the pinned spec.
    Give each burner an exact target and isolated branch or worktree.
    Preserve failed attempts and useful intermediate results with their
    dependencies, commands, revisions, and observed errors. Treat numerical
    evidence as evidence, not as a proof of an unrestricted theorem.
-5. **Concentrate.** Rank the frontier best-first by leverage: which single
+6. **Uniformize.** For targets requiring a uniform bound, identity, or obstruction,
+   identify exactly what varies and what must be independent of that variation. Seek
+   a common invariant or structural object that controls every admissible case. A
+   stronger case-specific result is not a substitute for the required quantifiers.
+   Test exceptional cases; if uniformity fails, isolate the exact counterexample or
+   independently attackable obstruction and certify its scope when possible.
+7. **Concentrate.** Rank the frontier best-first by leverage: which single
    missing lemma would unlock the largest portion of the full dependency
    skeleton or eliminate the most consequential obstruction? Prefer a
    decisive lemma to many easy peripheral lemmas. Break ties by tractability,
    dependency cost, and the value of falsification. Re-rank when evidence
    changes; stop or redirect burners pursuing dominated routes.
-6. **Certify (truth-first).** Lean's kernel is the arbiter of formal proof.
+8. **Certify (truth-first).** Lean's kernel is the arbiter of formal proof.
    Build the changed scope with the pinned toolchain and warning policy,
    inspect the exact theorem and transitive axioms (e.g. `#print axioms`),
    and reject new axioms, `sorryAx`, hidden assumptions, or changed goals as
@@ -170,7 +245,7 @@ failed attempts belong in research artifacts, not upstream Lean files.
    computation from kernel certification. If the required build or
    verification cannot run, label the artifact unverified; do not claim
    certification, a solved problem, or a completed formal proof.
-7. **Reduce.** Ship a full certified solution when available. Otherwise
+9. **Reduce.** Ship a full certified solution when available. Otherwise
    ship a certified reduction A to B as a first-class deliverable: state
    and prove B implies A (or the appropriate equivalence), list every
    residual assumption, identify whether B is known or open, and queue
@@ -179,6 +254,11 @@ failed attempts belong in research artifacts, not upstream Lean files.
    certified. Repeat the pipeline on B. If neither a full solution nor
    a certified reduction is available, record progress and blockers
    without presenting them as shipped results.
+10. **Land.** Commit certified solutions, falsifications, reductions and reusable
+    infrastructure to the appropriate research repository with pinned declarations,
+    verification records and scope labels. Preserve unsuccessful attempts separately.
+    Queue unresolved obligations with an owner and exact next target. Landing a research
+    artifact is not authorization for external submission or a solved-status change.
 
 Each target ledger records the source and pinned revision, specification,
 dependency skeleton, definitions, ranked gaps, burner ownership, proof and
@@ -191,3 +271,144 @@ not a replacement for it.
 Before upstream submission, follow the existing repository contribution
 and proof rules, including Palomar registration where required. Publish
 only claims supported by the actual checked artifact and its scope.
+
+## Fleet throughput and evidence discipline
+
+Separate reasoning concurrency from compilation concurrency. Allow independent,
+claimed mathematical exploration to proceed in isolated worktrees. Queue build-heavy
+jobs through a shared resource-aware admission policy. Set compilation concurrency
+from observed CPU, memory, swap, I/O, build duration and failure behavior, not a
+fixed burner count. Prefer the smallest required build scope and reuse compatible
+pinned build artifacts without compromising isolation or independent replay.
+Reduce concurrency under resource pressure; increase it only when measured
+throughput supports the change. Prioritize ready certification and landing work,
+and protect high-leverage frontier attacks from routine queue churn. Checkpoint
+parked targets and suspend compute for externally blocked work until its
+dependency changes. Do not conflate waiting for a build with mathematical failure.
+
+Report evidence at its exact scope:
+
+| Evidence | Permitted claim |
+| --- | --- |
+| Search located no proof | No proof located within the documented search scope |
+| Exact theorem passed required Lean certification | Specified theorem formally certified under the audited assumptions |
+| Numerical search found no counterexample | No counterexample within the documented tested bounds |
+| Certified reduction | Original target follows from the exact remaining theorem and stated side conditions |
+| Certified counterexample | Specified conjecture falsified, with all hypotheses checked |
+
+Never infer nonexistence from a failed search, or an unrestricted theorem from
+finite testing. Distinguish candidate obstructions, verified counterexamples,
+and certified negations. An unavailable tool or unrun check is a blocker,
+not a negative mathematical result.
+
+Measure the fleet by full certified solutions, certified falsifications,
+certified reductions that simplify the target, eliminated proof obligations,
+closed uniformity gaps, reusable certified infrastructure, and certified
+progress per measured machine-hour. Record these categories separately;
+deduplicate shared results and do not count activity, PRs, or lemma volume
+as mathematical outcomes. Report machine-hour measurements only when actual
+resource accounting is available. Do not assign arbitrary equivalence weights
+to distinct mathematical outcomes.
+
+## Svyable submission gate: full unconditional treatments
+
+This is the publication standard for Svyable research campaigns and all burners,
+not a change to upstream contribution scope. Research progress and submission
+readiness are separate. Do not submit a conditional result, reduction, fragment,
+scaffold, or weakened substitute for the intended problem to Palomar or represent
+it as a completed result in public correspondence.
+
+- Default to the full source-faithful main statement. A separately named variant
+  may be a submission target only when explicitly authorized as such; prove its
+  entire exact statement unconditionally and disclose the remaining parent scope.
+- Discharge every mathematical premise beyond the intrinsic hypotheses of the
+  pinned statement in the same auditable Lean dependency closure. Do not replace
+  an unresolved premise by a custom axiom, typeclass, oracle, vacuous definition,
+  or a theorem proved in a disconnected toolchain. A published theorem used as
+  an input must itself have a connected, certified Lean proof.
+- Require a proof-only build, exact statement and definition comparison, a
+  transitive axiom audit (standard foundational axioms only: `propext`,
+  `Classical.choice`, `Quot.sound`), zero reachable admissions, and independent
+  kernel replay at the same immutable submission revision. Run registry-specific
+  mechanical preflight when available. Do not infer success from green checks
+  for unrelated lemmas or an earlier revision.
+- Audit original source fidelity, non-vacuity, mathematical scope, prior art,
+  attribution, licensing, and submission authorization. Distinguish classical
+  formalization from new mathematics; do not assert priority without evidence.
+- Maintain an exact gap ledger for blocked targets. Pursue the missing lemma
+  with greatest leverage on the full unconditional theorem. Keep certified
+  reductions and conditional variants in the research queue; compose and replay
+  the complete proof once their premises are discharged.
+- Require explicit user approval for the external submission itself. Never
+  describe a candidate as registered without a registry record.
+
+## Pyramid → bridge → clone: hypothesis transport
+
+Apply this rule to every gap hunt and burner that transfers a proof between
+domains. The clone inherits the proof plan, never the proof status.
+
+- **Pyramid:** pin the apex theorem, the dependency pyramid, and exact source
+  assumptions, declarations, and verification evidence.
+- **Bridge:** give an explicit source-to-target map and a hypothesis ledger.
+  For each source premise record its target counterpart, direction of
+  transport, evidence, and status (certified, computational, proposed, or
+  open). Do not transfer a theorem merely because its proof architecture
+  resembles the target.
+- **Clone:** reuse the proof skeleton only. Re-certify each transported lemma
+  and its target dependency closure under the target definitions and rank.
+  Open premises become named target lemmas, not implicit assumptions.
+  Concentrate on the missing bridge lemma with highest leverage.
+
+The all-child Bellman rule is an exact inductive bridge when a checked
+transition certificate gives the parent conclusion from all child conclusions
+and every child has strictly lower rank. A path to one good child, a numerical
+score, or a decrease in expected rank cannot replace those hypotheses.
+
+The Samotij/Sidon-to-Collatz container idea remains a proposed bridge. Its
+next target is an exact fingerprint lemma on the actual live-parent domain
+with justified rank-safe exclusions, a reconstruction or bounded-fiber
+property, and a quantitative container bound. Do not assume all live parents
+are independent, transfer Sidon counts, or promote a finite replay to a
+uniform result. A certified fingerprint interface alone does not certify the
+container bound or the Collatz conjecture.
+
+## Novel or free-variant resolution: Mira_speed × Svyable_bridge
+
+Use this operating contract for resolution-focused burners. It supplements the
+submission and certification gates above, never substitutes for them.
+
+- **Scan:** recover the exact current upstream FC open statement or named variant,
+  literature statement and hypotheses, pinned revision, Palomar registry coverage,
+  other public formalizations, and active local work. A stale fork or an empty
+  registry search is not evidence of novelty. Record unavailable checks as such.
+- **Rank:** compare value/effort, novel mechanism, bridge leverage, and distance to
+  complete Lean closure. Prefer a full resolution or falsifier to peripheral
+  lemma volume; avoid duplicating claimed work. Pin the next decisive theorem.
+- **Build:** definition-first and backwards induction where appropriate. Use
+  pyramid → bridge → clone → reflect: transport exact hypotheses and the proof
+  plan, never proof status; reflect counterexamples or failures back into the
+  source/target hypothesis ledger and re-rank.
+- **Lean:** first-principles proofs, exact source statements, exit 0, zero reachable
+  admissions, standard axioms only, exact-head CI and required independent replay.
+  Never use a changed target or a new axiom to manufacture closure.
+- **Test:** include positive controls, falsifiers, boundary cases, a perturbation
+  pair changing one relevant premise, and a heuristic null baseline when relevant.
+  Record exact cases and scope; explain non-applicable tests. Tests guide proof,
+  not replace it.
+- **Label:** preserve the PURE/CLAIM distinction from the work item; independently
+  label evidence written, computational, conditional, or kernel-certified. If the
+  PURE/CLAIM classification is not defined by the task, leave it unresolved rather
+  than guess. No conditional claim is a resolution.
+- **Ship:** PR only; merge green work in Svyable-owned repos when allowed by
+  repository rules and exact-head checks. Do not bypass safeguards, submit to
+  Palomar, or click the human submission control. External submission remains
+  subject to explicit user approval and human action.
+- **Kill:** reject density-as-pointwise arguments, conditional-as-resolution
+  promotion, and registry-row-as-novelty inference. Preserve exact falsifiers and
+  negative results and redirect work instead of optimizing a dead mechanism.
+- **Output:** theorem, falsifier, or exact wall; reproducible commands and evidence;
+  pinned SHA; next flip (the exact remaining lemma or test that changes the result).
+
+Resolution is distinct from a useful supporting lemma. A free variant is an exact
+named target whose mathematical/registration status and existing formalizations
+have been checked, not simply a statement with a placeholder in the local fork.
