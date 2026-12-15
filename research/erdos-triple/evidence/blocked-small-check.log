@@ -1,0 +1,24 @@
+'Erdos123Snug.snug_antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.f3_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.proper_hall_pair' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.hall_pair_nine' depends on axioms: [propext, Quot.sound]
+'Erdos650Three.nine_of_hall_pair_and_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Three.eight_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.exact_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.mem_fareyFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.between_eq_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.mem_finiteCosts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1005Exact.f_eq_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+/tmp/erdos-farey-small.lean:356:77: error: unexpected token 'set_option'; expected 'lemma'
+/tmp/erdos-farey-small.lean:359:49: error: Tactic `decide` failed to reduce
+  @decide (finiteCosts 4 = {2, 3}) ((finiteCosts 4).decidableEq {2, 3})
+to `true` or `false`.
+
+Reduction got stuck at
+  ⋯ ▸
+    (Quot.lift
+        (Quot.indep fun a =>
+          (fun a => Quot.recOnSubsingleton {2, 3}.val fun a_1 => (fun x x_1 => decidable_of_iff' (x ≈ x_1) ⋯) a a_1) a)
+        ⋯ (finiteCosts 4).val).snd
+
+Hint: Reduction got stuck on `▸` (Eq.rec), which suggests that one of the `Decidable` instances is defined using tactics such as `rw` or `simp`. To avoid tactics, make use of functions such as `«inferInstanceAs»` or `decidable_of_decidable_of_iff` to alter a proposition.
