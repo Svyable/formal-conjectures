@@ -1,0 +1,50 @@
+name: Codegree 644 proof audit
+on:
+  push:
+    branches: ['research/644-codegree-conference-20261212']
+    paths:
+      - 'research/free-variants/codegree/**'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/codegree-644.yml'
+  pull_request:
+    paths:
+      - 'research/free-variants/codegree/**'
+      - 'lakefile.toml'
+      - '.github/workflows/codegree-644.yml'
+permissions:
+  contents: read
+concurrency:
+  group: codegree-644-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned Mathlib cache
+        uses: actions/cache@v4
+        with:
+          path: .lake/packages
+          key: codegree-4331-${{ hashFiles('lake-manifest.json') }}-v1
+      - name: Fetch required Mathlib modules
+        run: |
+          lake exe cache get Mathlib.Data.Finset.Card Mathlib.Data.Fintype.Fin Mathlib.Data.Fintype.Prod Mathlib.Data.Real.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Tactic.Ring
+      - name: Exact-revision proof, axiom and falsifier replay
+        run: python3 research/free-variants/codegree/verify.py /tmp/codegree-evidence --fresh
+      - name: Preserve proof evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codegree-644-${{ github.event.pull_request.head.sha || github.sha }}
+          path: /tmp/codegree-evidence/
+          if-no-files-found: warn

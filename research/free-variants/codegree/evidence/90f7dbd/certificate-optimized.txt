@@ -1,0 +1,8 @@
+Fano (7, 7, 1, 5)
+F9 (18, 9, 2, 8)
+prime field (26, 13, 3, 12)
+prime field (34, 17, 4, 16)
+prime field (58, 29, 7, 28)
+prime field (74, 37, 9, 36)
+prime field (82, 41, 10, 40)
+PASS: five rejected incidence mutants; two bridge-hypothesis falsifiers

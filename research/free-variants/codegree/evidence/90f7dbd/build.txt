@@ -1,0 +1,7 @@
+✔ [964/970] Built Codegree.Basic (3.3s)
+✔ [965/970] Built Codegree.SignedEnergy (3.3s)
+✔ [966/970] Built Codegree.Upper (1.3s)
+✔ [967/970] Built Codegree.Nine (2.2s)
+✔ [968/970] Built Codegree.Threshold (1.2s)
+✔ [969/970] Built Codegree (1.3s)
+Build completed successfully (970 jobs).

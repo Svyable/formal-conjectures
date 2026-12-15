@@ -70,3 +70,8 @@ srcDir = "scripts"
 root = "extract_names"
 exeName = "extract_names"
 supportInterpreter = true
+
+# Isolated research proofs; open problem statements are not dependencies.
+[[lean_lib]]
+name = "Codegree"
+srcDir = "research/free-variants/codegree"
