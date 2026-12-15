@@ -1,0 +1,57 @@
+name: Free variants certificate
+
+on:
+  push:
+    branches: [research/free-783-sharp-repair]
+    paths:
+      - research/free783/**
+      - research/free25/**
+      - .github/workflows/free-variants.yml
+  pull_request:
+    paths:
+      - research/free783/**
+      - research/free25/**
+      - .github/workflows/free-variants.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-variants-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact rational replay and expected falsifiers
+        run: |
+          python3 research/free783/check.py
+          python3 -O research/free25/check.py
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned elan
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned targeted Mathlib cache
+        run: |
+          lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Algebra.Order.Ring.Defs Mathlib.Data.Finset.Card Mathlib.Data.Finset.Max Mathlib.Data.Finset.Prod Mathlib.Data.Nat.Cast.Order.Field Mathlib.Data.Nat.Factorization.Basic Mathlib.Data.Nat.Totient Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
+      - name: Compile and audit exact declarations
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 research/free783/certify.py
