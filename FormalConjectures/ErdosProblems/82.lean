@@ -65,4 +65,45 @@ theorem erdos_82.variants.F_upper_bound :
     (fun n => (F n : ℝ)) =O[atTop] (fun n => Real.sqrt n * (Real.log n) ^ (3 / 4 : ℝ)) := by
   sorry
 
+/-- The set defining the worst-case regular-induced-subgraph size is bounded by
+the number of vertices, including for the empty graph. -/
+@[category test, AMS 5]
+theorem regular_induced_sizes_bdd (n : ℕ) :
+    BddAbove {k : ℕ | ∀ (G : SimpleGraph (Fin n)), ∃ S : Subgraph G,
+      IsRegularInduced S ∧ k ≤ S.verts.ncard} := by
+  refine ⟨n, ?_⟩
+  intro k hk
+  change ∀ (G : SimpleGraph (Fin n)), ∃ S : Subgraph G,
+    IsRegularInduced S ∧ k ≤ S.verts.ncard at hk
+  obtain ⟨S, _, hS⟩ := hk ⊥
+  exact hS.trans (by simpa using Set.ncard_le_card S.verts)
+
+/-- Any uniform size guarantee on all graphs with `n` vertices lower-bounds `F n`. -/
+@[category test, AMS 5]
+theorem le_F_of_uniform_regular_induced {n k : ℕ}
+    (h : ∀ (G : SimpleGraph (Fin n)), ∃ S : Subgraph G,
+      IsRegularInduced S ∧ k ≤ S.verts.ncard) : k ≤ F n := by
+  unfold F
+  exact le_csSup (regular_induced_sizes_bdd n) h
+
+/-- Reduction of the original asymptotic question to explicit uniform finite graph
+witnesses. The size bound must hold for every graph, with a threshold independent
+of the graph. No such asymptotic bound is asserted here. -/
+@[category test, AMS 5]
+theorem tendsto_F_div_log_of_uniform_witnesses
+    (h : ∀ C : ℝ, ∀ᶠ n : ℕ in atTop, ∃ k : ℕ,
+      C * Real.log (n : ℝ) ≤ (k : ℝ) ∧
+      ∀ (G : SimpleGraph (Fin n)), ∃ S : Subgraph G,
+        IsRegularInduced S ∧ k ≤ S.verts.ncard) :
+    Tendsto (fun n => F n / Real.log n) atTop atTop := by
+  apply tendsto_atTop.2
+  intro C
+  filter_upwards [h C, eventually_ge_atTop (2 : ℕ)] with n hn hn2
+  obtain ⟨k, hk, hG⟩ := hn
+  have hlog : 0 < Real.log (n : ℝ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < n by omega))
+  have hle : (k : ℝ) ≤ (F n : ℝ) := by
+    exact_mod_cast (le_F_of_uniform_regular_induced hG)
+  exact (le_div_iff₀ hlog).2 (hk.trans hle)
+
 end Erdos82
