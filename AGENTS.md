@@ -96,6 +96,16 @@ reduction with an unresolved premise, a certified supporting lemma, and an uncer
 Supporting lemmas are useful intermediate work, not solved conjectures. Do not count a fragment,
 an unchecked claim, or a conditional result as a full solution.
 
+## Free-variant farm preflight
+
+Before ranking or attacking an allegedly free solved variant, apply the
+[exact-declaration exclusion ledger](research/free-variant-farm/README.md).
+Search both exact declarations and broader problem identifiers in upstream
+and external proof repositories, Palomar, research boards and problem forums.
+Record scope and evidence. A missing ledger entry, inaccessible source or
+unverified literature reference is not clearance. Recheck before landing;
+keep contested targets out of the free-variant queue.
+
 ## State the source faithfully
 
 Read the cited source. Make the Lean statement, its docstring, and the source agree. Check the
