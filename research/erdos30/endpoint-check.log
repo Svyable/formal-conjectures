@@ -1,0 +1,2 @@
+'Erdos30Cook.weighted_short_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos30Cook.endpoint_ownership' depends on axioms: [propext, Classical.choice, Quot.sound]
