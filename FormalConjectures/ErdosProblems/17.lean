@@ -130,4 +130,46 @@ theorem isClusterPrime_97_isLeast_non_cluster : IsLeast {p : ℕ | p.Prime ∧ �
         | exact absurd hbp (by decide)
         | exact hbnc ((cluster_iff _ (by norm_num)).mpr (by set_option maxRecDepth 8000 in decide))
 
+/-- A difference at distance `d` from the upper boundary forces a prime
+witness at most `d`. This is the elementary boundary restriction used
+in the sieve argument of Elsholtz [El03]. -/
+@[category textbook, AMS 11]
+theorem IsClusterPrime.boundary_witness {p d : ℕ} (hp : IsClusterPrime p)
+    (hd : 3 ≤ d) (hdp : d ≤ p) (heven : Even (p - d)) :
+    ∃ q : ℕ, q.Prime ∧ q ≤ d ∧ (p - d + q).Prime := by
+  have hbound : ((p - d : ℕ) : ℤ) ≤ (p : ℤ) - 3 := by omega
+  obtain ⟨q₁, q₂, h₁, h₂, h₁p, _, heq⟩ := hp.2 heven hbound
+  have hsum : p - d + q₂ = q₁ := by omega
+  exact ⟨q₂, h₂, by omega, by rw [hsum]; exact h₁⟩
+
+/-- A finite obstruction to a single boundary difference rules out a cluster prime. -/
+@[category textbook, AMS 11]
+theorem not_isClusterPrime_of_boundary {p d : ℕ} (hd : 3 ≤ d) (hdp : d ≤ p)
+    (heven : Even (p - d))
+    (h : ∀ q : ℕ, q.Prime → q ≤ d → ¬ (p - d + q).Prime) :
+    ¬ IsClusterPrime p := by
+  intro hp
+  obtain ⟨q, hq, hqd, hsum⟩ := hp.boundary_witness hd hdp heven
+  exact h q hq hqd hsum
+
+/-- The obstruction at `97` persists throughout the arithmetic progression
+`210 * k + 97`: the even difference `p - 9` has no prime witnesses. -/
+@[category textbook, AMS 11]
+theorem not_isClusterPrime_210_mul_add_97 (k : ℕ) :
+    ¬ IsClusterPrime (210 * k + 97) := by
+  apply not_isClusterPrime_of_boundary (d := 9) (by omega) (by omega)
+    (show Even (210 * k + 97 - 9) from ⟨105 * k + 44, by omega⟩)
+  intro q hq hqd
+  have hcases : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 := by
+    interval_cases q <;> norm_num at hq ⊢
+  have composite (a b : ℕ) (ha : 1 < a) (hab : a < b) (hdiv : a ∣ b) :
+      ¬ b.Prime := by
+    intro hb
+    rcases (Nat.dvd_prime hb).mp hdiv with h | h <;> omega
+  rcases hcases with rfl | rfl | rfl | rfl
+  · exact composite 2 _ (by omega) (by omega) ⟨105 * k + 45, by omega⟩
+  · exact composite 7 _ (by omega) (by omega) ⟨30 * k + 13, by omega⟩
+  · exact composite 3 _ (by omega) (by omega) ⟨70 * k + 31, by omega⟩
+  · exact composite 5 _ (by omega) (by omega) ⟨42 * k + 19, by omega⟩
+
 end Erdos17
