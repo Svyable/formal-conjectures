@@ -1,0 +1,59 @@
+# Copyright 2026 The Formal Conjectures Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Temporary compiler for the Erdős 930 Batch 3 reduction file.
+# `research/` files are not part of any `lake` target, so the standard
+# `lake build` in build-and-docs.yml never elaborates them. This workflow
+# compiles `research/erdos930/GlobalLengthCompression.lean` directly with
+# `lake env lean` (exit 0, no `sorry`, standard axioms only) and prints its
+# axiom audit. Delete it once the file is certified and landed.
+name: Check Erdős 930 Batch 3 reduction file
+
+on:
+  pull_request:
+    paths:
+      - 'research/erdos930/GlobalLengthCompression.lean'
+      - '.github/workflows/erdos930-batch3-check.yml'
+  push:
+    branches:
+      - research/erdos930-batch3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-batch3:
+    runs-on: ubuntu-latest
+    name: Compile GlobalLengthCompression.lean
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install elan
+        run: |
+          set -o pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Get olean cache
+        run: |
+          lake exe cache get
+
+      - name: Compile GlobalLengthCompression.lean
+        run: |
+          lake env lean research/erdos930/GlobalLengthCompression.lean
