@@ -1,0 +1,46 @@
+{
+  "status": "CANDIDATE_KERNEL_PENDING",
+  "scope": "Finite positive-shift collision ledger and signed-copy obstruction",
+  "source_commit": "83db1628303b179e2c0a541e588e49af42e913c5",
+  "lean": "leanprover/lean4:v4.33.1",
+  "lean_executable_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "kernel_exit_zero": false,
+  "axiom_audit_observed": false,
+  "declaration_count_expected": 27,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "finite_replays": {
+    "check_ledger.py": {
+      "exit": 0,
+      "all_shift_sets": 512,
+      "two_shift_cases": 14336
+    },
+    "check_signed.py": {
+      "exit": 0,
+      "three_copy_configurations": 2048,
+      "unequal_seed_configurations": 2048
+    },
+    "check.py": {
+      "exit": 0,
+      "popular_shift_checks": 45056,
+      "equality_cases": 6239,
+      "equal_seed_patterns": 62,
+      "unequal_seed_patterns": 32768,
+      "one_repeated_sum_sets": 1539,
+      "windows": 4653,
+      "cyclic_anchors": 29
+    }
+  },
+  "ci": "No matching push or pull_request workflow run observed; workflow presence is not a passed check.",
+  "execution_blocker": "Runtime reconnections and prolonged core-file I/O stalls; even a one-line Lean program failed to return in the attempted window. No mathematical compiler result is inferred.",
+  "alternative_runner": "Hugging Face CPU job rejected with HTTP 402; no job started.",
+  "mathematical_wall": "Need a quantitative lower bound on the witness union for a relevant class of arbitrary dense interval sets, controlling concentration and overlap without assuming repeated signed copies.",
+  "novelty": "Priority unestablished. Repeated-translate collision mechanism anticipated in Sully2490/erdos-840 REPORT.md at 4051f01202ecbd5db3cdfda571a6ec681f910ac6. Historical #864 identity is duplicate/donor.",
+  "palomar": "Not submitted; not click-ready.",
+  "source_policy_scan": "PASS: 27 public theorem declarations, 27 unique audit targets, no source admissions or custom axiom declarations in the four proof files.",
+  "kernel_attempt_outcome": "Interrupted after prolonged stalls without a compiler result; cancellation is not a mathematical failure or success."
+}
