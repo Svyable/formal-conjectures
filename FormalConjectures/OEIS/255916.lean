@@ -286,4 +286,137 @@ theorem witness_57_index_32 :
     Nat.generalizedPolygonalNumber 5 (-3671) + Nat.polygonalNumber 3 9229 +
       Nat.polygonalNumber 57 32 = 62835344 := by decide
 
+/-- A finite obstruction to universality when the third polygonal order exceeds this bound.
+The table is used only for orders $m \in \{5,7\}$ and $3 \le j \le 10$. -/
+def gapBound : ℕ → ℕ → ℕ
+  | 5, 3 => 65
+  | 5, 4 => 34
+  | 5, 5 => 33
+  | 5, 6 => 10
+  | 5, 7 => 11
+  | 5, 8 => 18
+  | 5, 9 => 18
+  | 5, 10 => 19
+  | 7, 3 => 51
+  | 7, 4 => 42
+  | 7, 5 => 11
+  | 7, 6 => 12
+  | 7, 7 => 10
+  | 7, 8 => 11
+  | 7, 9 => 12
+  | 7, 10 => 16
+  | _, _ => 0
+
+private theorem polygonal_index_le_one (k x n : ℕ) (hk : 3 ≤ k) (hn : n < k)
+    (h : Nat.polygonalNumber k x ≤ n) : x ≤ 1 := by
+  by_contra hx
+  have hx₂ : 2 ≤ x := by omega
+  have hx₁ : 1 ≤ x - 1 := by omega
+  have hmul : (k - 2) * 2 * 1 ≤ (k - 2) * x * (x - 1) :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left (k - 2) hx₂) hx₁
+  unfold Nat.polygonalNumber at h
+  omega
+
+private theorem polygonal_eq_index (k x : ℕ) (hx : x ≤ 1) :
+    Nat.polygonalNumber k x = x := by
+  have h : x = 0 ∨ x = 1 := by omega
+  rcases h with rfl | rfl <;> simp
+
+private theorem polygonal_index_le_ten (j x : ℕ) (hj : 3 ≤ j)
+    (h : Nat.polygonalNumber j x ≤ 65) : x ≤ 10 := by
+  by_contra hx
+  have hx₁ : 11 ≤ x := by omega
+  have hx₂ : 10 ≤ x - 1 := by omega
+  have hj₁ : 1 ≤ j - 2 := by omega
+  have hmul : 110 ≤ (j - 2) * x * (x - 1) :=
+    Nat.mul_le_mul (Nat.mul_le_mul hj₁ hx₁) hx₂
+  unfold Nat.polygonalNumber at h
+  omega
+
+private theorem generalized_index_bounds (m : ℕ) (z : ℤ) (hm : m = 5 ∨ m = 7)
+    (h : Nat.generalizedPolygonalNumber m z ≤ 65) : -6 ≤ z ∧ z ≤ 6 := by
+  rcases hm with rfl | rfl
+  · norm_num [Nat.generalizedPolygonalNumber] at h
+    have hb : 3 * z ^ 2 - z ≤ 131 := by omega
+    constructor
+    · by_contra hz
+      have hz' : z ≤ -7 := by omega
+      nlinarith [sq_nonneg (z + 7)]
+    · by_contra hz
+      have hz' : 7 ≤ z := by omega
+      nlinarith [sq_nonneg (z - 7)]
+  · norm_num [Nat.generalizedPolygonalNumber] at h
+    have hb : 5 * z ^ 2 - 3 * z ≤ 131 := by omega
+    constructor
+    · by_contra hz
+      have hz' : z ≤ -7 := by omega
+      nlinarith [sq_nonneg (z + 7)]
+    · by_contra hz
+      have hz' : 7 ≤ z := by omega
+      nlinarith [sq_nonneg (z - 7)]
+
+private def shiftIndex (z : ℤ) (hz : -6 ≤ z ∧ z ≤ 6) : Fin 13 :=
+  ⟨(z + 6).toNat, by omega⟩
+
+private theorem shiftIndex_val (z : ℤ) (hz : -6 ≤ z ∧ z ≤ 6) :
+    ((shiftIndex z hz).val : ℤ) - 6 = z := by
+  change ((z + 6).toNat : ℤ) - 6 = z
+  omega
+
+private theorem gapBound_le (m j : ℕ) (hm : m = 5 ∨ m = 7)
+    (hj : 3 ≤ j) (hj' : j ≤ 10) : gapBound m j ≤ 65 := by
+  rcases hm with rfl | rfl <;> interval_cases j <;> decide
+
+private theorem large_j_certificate (m : ℕ) (hm : m = 5 ∨ m = 7) :
+    ∀ z : Fin 13, ∀ x y : Fin 2,
+      Nat.generalizedPolygonalNumber m ((z.val : ℤ) - 6) + x.val + y.val ≠ 10 := by
+  rcases hm with rfl | rfl <;> decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+private theorem gap_certificate (m j : ℕ) (hm : m = 5 ∨ m = 7)
+    (hj : 3 ≤ j) (hj' : j ≤ 10) :
+    ∀ z : Fin 13, ∀ x : Fin 11, ∀ y : Fin 2,
+      Nat.generalizedPolygonalNumber m ((z.val : ℤ) - 6) +
+        Nat.polygonalNumber j x.val + y.val ≠ gapBound m j := by
+  rcases hm with rfl | rfl <;> interval_cases j <;> decide
+
+private theorem universal_j_le_ten (m j k : ℕ) (hm : m = 5 ∨ m = 7)
+    (hj : 3 ≤ j) (hjk : j ≤ k) (hu : ∀ n, IsSumOfGmPjPk m n j k) :
+    j ≤ 10 := by
+  by_contra hlarge
+  obtain ⟨z, x, y, h⟩ := hu 10
+  have hz := generalized_index_bounds m z hm (by omega)
+  have hx := polygonal_index_le_one j x 10 hj (by omega) (by omega)
+  have hy := polygonal_index_le_one k y 10 (by omega) (by omega) (by omega)
+  have hc := large_j_certificate m hm (shiftIndex z hz)
+    ⟨x, by omega⟩ ⟨y, by omega⟩
+  change Nat.generalizedPolygonalNumber m (((shiftIndex z hz).val : ℤ) - 6) +
+    x + y ≠ 10 at hc
+  rw [shiftIndex_val z hz] at hc
+  exact hc (by simpa only [polygonal_eq_index j x hx, polygonal_eq_index k y hy] using h)
+
+/-- A universal pair for either of Sun's classifications has $3 \le j \le 10$ and
+$k \le \operatorname{gapBound}(m,j) \le 65$. This reduces the search over polygonal
+orders to a finite set, without bounding the represented integer. -/
+@[category API, AMS 11]
+theorem universal_index_bounds (m j k : ℕ) (hm : m = 5 ∨ m = 7)
+    (hj : 3 ≤ j) (hjk : j ≤ k) (hu : ∀ n, IsSumOfGmPjPk m n j k) :
+    j ≤ 10 ∧ k ≤ gapBound m j ∧ k ≤ 65 := by
+  have hj' := universal_j_le_ten m j k hm hj hjk hu
+  have hb := gapBound_le m j hm hj hj'
+  have hk : k ≤ gapBound m j := by
+    by_contra hlarge
+    obtain ⟨z, x, y, h⟩ := hu (gapBound m j)
+    have hz := generalized_index_bounds m z hm (by omega)
+    have hx := polygonal_index_le_ten j x hj (by omega)
+    have hy := polygonal_index_le_one k y (gapBound m j) (by omega) (by omega) (by omega)
+    have hc := gap_certificate m j hm hj hj' (shiftIndex z hz)
+      ⟨x, by omega⟩ ⟨y, by omega⟩
+    change Nat.generalizedPolygonalNumber m (((shiftIndex z hz).val : ℤ) - 6) +
+      Nat.polygonalNumber j x + y ≠ gapBound m j at hc
+    rw [shiftIndex_val z hz] at hc
+    exact hc (by simpa only [polygonal_eq_index k y hy] using h)
+  exact ⟨hj', hk, by omega⟩
+
 end OeisA255916
