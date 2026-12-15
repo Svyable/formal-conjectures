@@ -1,0 +1,23 @@
+import research.Erdos1008.Repair
+import research.Erdos1008.SharpWitness
+
+#check Erdos1008Repair.exists_componentwise_repair
+#check Erdos1008Repair.exists_seven_edit_repair
+#check Erdos1008Repair.sharp_witness_exact
+#print axioms Erdos1008Repair.exists_capacity_completion
+#print axioms Erdos1008Repair.capacity_completion_iff
+#print axioms Erdos1008Repair.pair_incidence_le_capacity
+#print axioms Erdos1008Repair.defect_decomposition
+#print axioms Erdos1008Repair.extremizer_card_eq_two
+#print axioms Erdos1008Repair.exists_componentwise_repair
+#print axioms Erdos1008Repair.exists_seven_edit_repair
+#print axioms Erdos1008Repair.edge_deletion_conservation
+#print axioms Erdos1008Repair.sharp_witness_feasible
+#print axioms Erdos1008Repair.sharp_witness_edges
+#print axioms Erdos1008Repair.sharp_witness_deficit
+#print axioms Erdos1008Repair.pair_family_three_degree_le
+#print axioms Erdos1008Repair.sharp_witness_deletions
+#print axioms Erdos1008Repair.sharp_witness_lower_bound
+#print axioms Erdos1008Repair.sharp_witness_attained
+#print axioms Erdos1008Repair.sharp_witness_exact
+#print axioms Erdos1008Repair.sharp_witness_no_six
