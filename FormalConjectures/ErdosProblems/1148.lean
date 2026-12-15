@@ -90,9 +90,87 @@ def erdos_1148_weaker_prop (n : ℕ) : Prop :=
 
 /--
 [Va99] reports this is 'obvious' if we replace $\leq n$ with $\leq n+2\sqrt{n}$.
+
+Proof: let $u = \lfloor\sqrt{n}\rfloor$ and $r = n - u^2 \in [0, 2u]$.
+If $r = 0$, take $(u, 0, 0)$. If $r = 2k+1$ is odd, take $(u, k+1, k)$,
+since $(k+1)^2 - k^2 = r$ and $k+1 \leq u$. If $r = 2k > 0$ is even,
+take $(u+1, u-k, u-k+1)$: then $(u-k+1)^2 - (u-k)^2 = 2(u-k)+1 = (u+1)^2 - n$,
+so $(u+1)^2 + (u-k)^2 - (u-k+1)^2 = n$, and $(u+1)^2 = n + (2(u-k)+1)
+\leq n + 2\sqrt{n}$ since $2(u-k)+1 \leq 2u - 1 \leq 2\sqrt{n}$.
 -/
 @[category research solved, AMS 11]
 theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
-  sorry
+  intro n
+  -- Any natural square bounded by `n` satisfies the real bound.
+  have hbound : ∀ a : ℕ, a ^ 2 ≤ n → ((a : ℝ) ^ 2) ≤ (n : ℝ) + 2 * Real.sqrt n := by
+    intro a ha
+    have h1 : (a : ℝ) ^ 2 ≤ (n : ℝ) := by exact_mod_cast ha
+    have h2 : (0 : ℝ) ≤ 2 * Real.sqrt n :=
+      mul_nonneg zero_le_two (Real.sqrt_nonneg _)
+    exact le_trans h1 (le_add_of_nonneg_right h2)
+  set u := Nat.sqrt n
+  have hu2 : u ^ 2 ≤ n := Nat.sqrt_le' n
+  have hlt : n < (u + 1) ^ 2 := Nat.lt_succ_sqrt n
+  have hureal : (u : ℝ) ≤ Real.sqrt n := by
+    rw [Real.le_sqrt (Nat.cast_nonneg u) (Nat.cast_nonneg n)]
+    exact_mod_cast hu2
+  -- The remainder `r = n - u ^ 2` lies in `[0, 2 * u]`.
+  have hr_le : n - u ^ 2 ≤ 2 * u := by
+    have h1 : (u + 1) ^ 2 = u ^ 2 + 2 * u + 1 := by ring
+    omega
+  rcases Nat.even_or_odd (n - u ^ 2) with h | h
+  · -- `r` even
+    obtain ⟨k, hk⟩ := h
+    by_cases hk0 : k = 0
+    · -- `r = 0`: take `(u, 0, 0)`
+      have hn : n = u ^ 2 := by omega
+      refine ⟨u, 0, 0, ?_, ?_, ?_, ?_⟩
+      · simpa using hn
+      · simpa using hbound u hu2
+      · have h0 : (0 : ℕ) ^ 2 ≤ n := by simp
+        simpa using hbound 0 h0
+      · have h0 : (0 : ℕ) ^ 2 ≤ n := by simp
+        simpa using hbound 0 h0
+    · -- `r = 2k > 0` even: take `(u + 1, u - k, u - k + 1)`
+      have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
+      have hk_le : k ≤ u := by omega
+      set m := u - k with hm
+      have hmk : m + k = u := by omega
+      have hm_le : m + 1 ≤ u := by omega
+      have hsq1 : (u + 1) ^ 2 = u ^ 2 + 2 * u + 1 := by ring
+      have hsq2 : (m + 1) ^ 2 = m ^ 2 + 2 * m + 1 := by ring
+      have hnr : n = u ^ 2 + 2 * k := by omega
+      refine ⟨u + 1, m, m + 1, ?_, ?_, ?_, ?_⟩
+      · omega
+      · -- real bound for `(u + 1) ^ 2`
+        have hnat : (u + 1) ^ 2 = n + (2 * m + 1) := by omega
+        have hcast : ((u + 1 : ℕ) : ℝ) ^ 2
+            = (n : ℝ) + ((2 * m + 1 : ℕ) : ℝ) := by exact_mod_cast hnat
+        have hd : ((2 * m + 1 : ℕ) : ℝ) ≤ 2 * Real.sqrt n := by
+          have h1 : (2 * m + 1 : ℕ) ≤ 2 * u := by omega
+          have h2 : ((2 * m + 1 : ℕ) : ℝ) ≤ ((2 * u : ℕ) : ℝ) := by exact_mod_cast h1
+          have h3 : ((2 * u : ℕ) : ℝ) = 2 * (u : ℝ) := by push_cast; ring
+          rw [h3] at h2
+          exact le_trans h2 (mul_le_mul_of_nonneg_left hureal zero_le_two)
+        have hx : ((u + 1 : ℕ) : ℝ) ^ 2 ≤ (n : ℝ) + 2 * Real.sqrt n := by
+          rw [hcast]
+          exact add_le_add_left hd _
+        simpa using hx
+      · simpa using hbound m
+          (le_trans (Nat.pow_le_pow_left (by omega : m ≤ u) 2) hu2)
+      · simpa using hbound (m + 1)
+          (le_trans (Nat.pow_le_pow_left hm_le 2) hu2)
+  · -- `r` odd: `r = 2k + 1`, take `(u, k + 1, k)`
+    obtain ⟨k, hk⟩ := h
+    have hk_le : k + 1 ≤ u := by omega
+    have hsq : (k + 1) ^ 2 = k ^ 2 + (2 * k + 1) := by ring
+    have hnr : n = u ^ 2 + (2 * k + 1) := by omega
+    refine ⟨u, k + 1, k, ?_, ?_, ?_, ?_⟩
+    · omega
+    · simpa using hbound u hu2
+    · simpa using hbound (k + 1)
+        (le_trans (Nat.pow_le_pow_left hk_le 2) hu2)
+    · simpa using hbound k
+        (le_trans (Nat.pow_le_pow_left (by omega : k ≤ u) 2) hu2)
 
 end Erdos1148
