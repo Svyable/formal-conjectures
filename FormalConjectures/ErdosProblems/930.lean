@@ -92,4 +92,26 @@ theorem erdos_930.variants.consecutive_integers :
       ¬ IsPower (∏ m ∈ Icc (n + 1) (n + k), m) := by
   sorry
 
+/--
+Any length threshold for the three-interval case must be at least nine.
+Indeed, the three intervals $[12,24]$, $[54,61]$, and $[115,122]$ are
+pairwise disjoint, and the product of their elements is a square.
+This does not establish that nine is sufficient.
+-/
+@[category research solved, AMS 11]
+theorem erdos_930.variants.three_interval_threshold_lower (k : ℕ)
+    (h : ∀ I₁ I₂ : Fin 3 → ℕ,
+      (∀ i, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →
+      (∀ i j, i < j → I₂ i < I₁ j) →
+      ¬ IsPower (∏ i : Fin 3, ∏ m ∈ Icc (I₁ i) (I₂ i), m)) :
+    9 ≤ k := by
+  by_contra! hk
+  let a : Fin 3 → ℕ := ![12, 54, 115]
+  let b : Fin 3 → ℕ := ![24, 61, 122]
+  have hlen : ∀ i : Fin 3, 0 < a i ∧ a i + 8 ≤ b i + 1 := by decide
+  have hsep : ∀ i j : Fin 3, i < j → b i < a j := by decide
+  have hpow : IsPower (∏ i : Fin 3, ∏ m ∈ Icc (a i) (b i), m) :=
+    ⟨267678654668071815168000, 2, by decide, by decide⟩
+  apply h a b (fun i ↦ ⟨(hlen i).1, by have := (hlen i).2; omega⟩) hsep hpow
+
 end Erdos930
