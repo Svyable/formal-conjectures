@@ -136,11 +136,11 @@ theorem erdos_1097.variants.lower_bound : ∃ c > (0 : ℝ), ∀ᶠ n in Filter.
         exact_mod_cast Set.ncard_le_ncard hD_sub h_finite
 
 
-/-- The set of differences `x - y` over the edges `(x, y)` of a finite integer graph. -/
+/-- The set of differences $x - y$ over the edges $(x, y)$ of a finite integer graph. -/
 def GraphDifferences (G : Finset (ℤ × ℤ)) : Finset ℤ :=
   G.image fun e => e.1 - e.2
 
-/-- The set of sums `x + y` over the edges `(x, y)` of a finite integer graph. -/
+/-- The set of sums $x + y$ over the edges $(x, y)$ of a finite integer graph. -/
 def GraphSums (G : Finset (ℤ × ℤ)) : Finset ℤ :=
   G.image fun e => e.1 + e.2
 
@@ -174,10 +174,10 @@ theorem erdos_1097.variants.graph_to_ap (G : Finset (ℤ × ℤ)) :
       2 * (GraphDifferences G).card ≤ (CommonDifferencesThreeTermAP A).ncard := by
   classical
   set D := GraphDifferences G with hD
-  set t : ℤ := D.sum (fun d => |d|) + 1 with ht_def
+  set t : ℤ := (∑ d ∈ D, |d|) + 1 with ht_def
   have ht : ∀ d ∈ D, |d| < t := by
     intro d hd
-    have hle : |d| ≤ D.sum (fun d => |d|) :=
+    have hle : |d| ≤ ∑ z ∈ D, |z| :=
       Finset.single_le_sum (fun i _ => abs_nonneg i) hd
     omega
   set A : Finset ℤ := (G.image Prod.snd).image (fun y => 2 * y) ∪
@@ -260,12 +260,9 @@ theorem erdos_1097.variants.graph_to_ap (G : Finset (ℤ × ℤ)) :
         exact hmem p (by simpa using hp)
 
 /--
-Finite progressions-to-graph reduction. For nonempty `A`, taking progression endpoints as
-edges and including the diagonal gives a graph whose three projections each have size at
-most `|A|`, and whose graph differences are exactly `0` together with `-2d` for each signed
-progression difference `d`. In particular the graph has at least one more difference than
-the number of signed progression differences; the extra difference is the zero difference
-coming from the diagonal.
+For a nonempty finite integer set $A$, take progression endpoints as edges and include
+the diagonal. Each of the three projections has size at most $|A|$. The graph differences
+include $-2d$ for each signed progression difference $d$, and also $0$ from the diagonal.
 -/
 @[category textbook, AMS 11]
 theorem erdos_1097.variants.ap_to_graph (A : Finset ℤ) (hA : A.Nonempty) :
@@ -280,57 +277,43 @@ theorem erdos_1097.variants.ap_to_graph (A : Finset ℤ) (hA : A.Nonempty) :
     intro p
     simp [hG, Finset.mem_filter, Finset.mem_product, and_assoc]
   refine ⟨G, ?_, ?_, ?_, ?_⟩
-  · apply le_trans (Finset.card_le_card ?_) (le_refl A.card)
+  · apply Finset.card_le_card
+    rintro z hz
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
+    exact ((hGmem p).mp hp).1
+  · apply Finset.card_le_card
+    rintro z hz
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
+    exact ((hGmem p).mp hp).2.1
+  · refine le_trans (Finset.card_le_card (t := A.image fun b => 2 * b) ?_)
+      Finset.card_image_le
     intro z hz
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
-    exact (hGmem p |>.mp hp).1
-  · apply le_trans (Finset.card_le_card ?_) (le_refl A.card)
-    intro z hz
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
-    exact (hGmem p |>.mp hp).2.1
-  · calc (GraphSums G).card ≤ (A.image (fun b => 2 * b)).card := by
-          apply Finset.card_le_card
-          intro z hz
-          obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
-          obtain ⟨-, -, b, hb, hb2⟩ := (hGmem p).mp hp
-          exact Finset.mem_image.mpr ⟨b, hb, by omega⟩
-      _ ≤ A.card := Finset.card_image_le
-  · have hset : ((GraphDifferences G : Finset ℤ) : Set ℤ) =
-        insert 0 ((fun d => -2 * d) '' CommonDifferencesThreeTermAP A) := by
-      ext z
-      constructor
-      · intro hz
-        obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hz)
-        obtain ⟨hp1, hp2, b, hb, hb2⟩ := (hGmem p).mp hp
-        by_cases hdiag : p.1 = p.2
-        · left; omega
-        · right
-          refine ⟨b - p.1, ⟨?_, p.1, hp1, b, hb, p.2, hp2, rfl, by omega⟩, by show -2 * (b - p.1) = p.1 - p.2; omega⟩
-          intro hzero
-          apply hdiag
-          omega
-      · intro hz
-        rw [Set.mem_insert_iff] at hz
-        rcases hz with rfl | ⟨d, hd, rfl⟩
-        · obtain ⟨a, ha⟩ := hA
-          apply Finset.mem_coe.mpr
-          apply Finset.mem_image.mpr
-          exact ⟨(a, a), (hGmem (a, a)).mpr ⟨ha, ha, a, ha, by ring⟩, by simp⟩
-        · obtain ⟨hd0, a, ha, b, hb, c, hc, hab, hbc⟩ := hd
-          apply Finset.mem_coe.mpr
-          apply Finset.mem_image.mpr
-          exact ⟨(a, c), (hGmem (a, c)).mpr ⟨ha, hc, b, hb, by omega⟩, by show a - c = -2 * d; omega⟩
+    obtain ⟨-, -, b, hb, hb2⟩ := (hGmem p).mp hp
+    exact Finset.mem_image.mpr ⟨b, hb, by omega⟩
+  · have hsub : insert 0 ((fun d => -2 * d) '' CommonDifferencesThreeTermAP A) ⊆
+        (GraphDifferences G : Set ℤ) := by
+      intro z hz
+      rw [Set.mem_insert_iff] at hz
+      apply Finset.mem_coe.mpr
+      apply Finset.mem_image.mpr
+      rcases hz with rfl | ⟨d, hd, rfl⟩
+      · obtain ⟨a, ha⟩ := hA
+        exact ⟨(a, a), (hGmem (a, a)).mpr ⟨ha, ha, a, ha, by ring⟩, by simp⟩
+      · obtain ⟨-, a, ha, b, hb, c, hc, hab, hbc⟩ := hd
+        exact ⟨(a, c), (hGmem (a, c)).mpr ⟨ha, hc, b, hb, by omega⟩,
+          by show a - c = -2 * d; omega⟩
     have hnotmem : (0 : ℤ) ∉ (fun d => -2 * d) '' CommonDifferencesThreeTermAP A := by
       rintro ⟨d, hd, hzero⟩
-      have hzero' : -2 * d = 0 := hzero
-      exact hd.1 (by omega)
+      exact hd.1 (by change -2 * d = 0 at hzero; omega)
     calc (CommonDifferencesThreeTermAP A).ncard + 1
         = (insert 0 ((fun d => -2 * d) '' CommonDifferencesThreeTermAP A)).ncard := by
           rw [Set.ncard_insert_of_notMem hnotmem
             ((finite_commonDifferencesThreeTermAP A).image _),
             Set.ncard_image_of_injective _ (fun x y h => by omega)]
-      _ = ((GraphDifferences G : Finset ℤ) : Set ℤ).ncard := by rw [hset]
-      _ ≤ (GraphDifferences G).card := le_of_eq (Set.ncard_coe_finset _)
+      _ ≤ (GraphDifferences G : Set ℤ).ncard :=
+        Set.ncard_le_ncard hsub (GraphDifferences G).finite_toSet
+      _ = (GraphDifferences G).card := Set.ncard_coe_finset _
 
 
 end Erdos1097
