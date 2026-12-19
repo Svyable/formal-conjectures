@@ -118,9 +118,9 @@ theorem alpha_le_one_not_isGoodPair (t α : ℝ) (ht : 0 < t) (hα0 : 0 < α) (h
   sorry
 
 /-- **Binary expansion.** Every natural number $k$ is a sum of distinct powers of two: there is
-a finite set $E$ of exponents with $k = \sum_{i \in E} 2^i$. Strong induction applies to $k / 2$: shift each exponent by one, then insert exponent zero
-if $k$ is odd. A textbook-level building
-block for `one_two_isGoodPair` below; it says nothing about `IsGoodPair` itself. -/
+a finite set $E$ of exponents with $k = \sum_{i \in E} 2^i$. Apply strong induction to $k / 2$,
+shift each exponent by one, and insert exponent zero when $k$ is odd. This is a building block
+for `one_two_isGoodPair` below. -/
 @[category textbook, AMS 11,
   formal_proof using formal_conjectures at
   "https://github.com/cepadugato/formal-conjectures/blob/19e39e33be27d46713a423263d38312fe40c9e78/FormalConjectures/ErdosProblems/349.lean#L319"]
@@ -214,8 +214,9 @@ theorem integer_isGoodPair_iff (t α : ℤ) (ht : 1 ≤ t) (hα : 1 ≤ α) :
 set_option linter.style.formal_proof_palomar false in
 /-- **The pair $(3/2, 2)$ is NOT good.** The negative companion of `dyadic_two_isGoodPair`:
 while every dyadic coefficient $1/2^k$ gives a good pair at $\alpha = 2$, the dyadic rational
-$t = 3/2$ lies outside that family and does not give a good pair. The sequence $\lfloor (3/2)\cdot 2^n\rfloor = 1, 3, 6, 12, 24, \ldots$ is not
-additively complete because every term but the first $\lfloor 3/2\rfloor = 1$ is a multiple of
+$t = 3/2$ lies outside that family and does not give a good pair. The sequence
+$\lfloor (3/2)\cdot 2^n\rfloor = 1, 3, 6, 12, 24, \ldots$ is not additively complete because
+every term but the first $\lfloor 3/2\rfloor = 1$ is a multiple of
 $3$ (namely $\lfloor (3/2)\cdot 2^{n+1}\rfloor = 3\cdot 2^n$), so every subset sum is
 $\equiv 0$ or $1 \pmod 3$; the infinitely many integers $\equiv 2 \pmod 3$ are never reached.
 A partial result on Erdős Problem 349 in the same divisibility family as
