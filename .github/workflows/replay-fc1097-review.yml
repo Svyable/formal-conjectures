@@ -1,0 +1,46 @@
+name: Replay FC 1097 review
+on:
+  push:
+    branches: [ci/erdos1097-fc10610-replay]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 90fcede94f9c4918a5db271cc3ec3f24f293ec05
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -o pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Replay the two edited declarations
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "90fcede94f9c4918a5db271cc3ec3f24f293ec05"
+          lake exe cache get
+          lake --wfail build +FormalConjectures.ErdosProblems.1097
+          cat > Audit1097.lean <<'EOF'
+          import FormalConjectures.ErdosProblems.«1097»
+          #print axioms Erdos1097.erdos_1097.variants.graph_to_ap
+          #print axioms Erdos1097.erdos_1097.variants.ap_to_graph
+          EOF
+          lake env lean Audit1097.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          log = open("audit.log", encoding="utf-8").read()
+          for name in ("graph_to_ap", "ap_to_graph"):
+              match = re.search(r"'Erdos1097\.erdos_1097\.variants\." + name +
+                                r"' depends on axioms: \[([^\]]*)\]", log)
+              if match is None:
+                  assert f"'Erdos1097.erdos_1097.variants.{name}' does not depend on any axioms" in log
+              else:
+                  assert {s.strip() for s in match[1].split(",")} <= {
+                      "propext", "Classical.choice", "Quot.sound"
+                  }, match[0]
+          PY
