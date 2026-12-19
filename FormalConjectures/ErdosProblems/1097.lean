@@ -173,91 +173,52 @@ theorem erdos_1097.variants.graph_to_ap (G : Finset (ℤ × ℤ)) :
       A.card ≤ (G.image Prod.fst).card + (G.image Prod.snd).card + (GraphSums G).card ∧
       2 * (GraphDifferences G).card ≤ (CommonDifferencesThreeTermAP A).ncard := by
   classical
-  set D := GraphDifferences G with hD
-  set t : ℤ := (∑ d ∈ D, |d|) + 1 with ht_def
-  have ht : ∀ d ∈ D, |d| < t := by
-    intro d hd
-    have hle : |d| ≤ ∑ z ∈ D, |z| :=
-      Finset.single_le_sum (fun i _ => abs_nonneg i) hd
+  set D := GraphDifferences G
+  set t : ℤ := (∑ d ∈ D, |d|) + 1
+  have hpos (d : ℤ) (hd : d ∈ D) : 0 < d + t := by
+    have hle : |d| ≤ ∑ z ∈ D, |z| := Finset.single_le_sum (fun i _ => abs_nonneg i) hd
+    have hlt : |d| < t := by omega
+    have h := (abs_lt.mp hlt).1
     omega
-  set A : Finset ℤ := (G.image Prod.snd).image (fun y => 2 * y) ∪
-    (GraphSums G).image (fun s => s + t) ∪
-    (G.image Prod.fst).image (fun x => 2 * x + 2 * t) with hA
+  let Y := (G.image Prod.snd).image (fun y => 2 * y)
+  let S := (GraphSums G).image (fun s => s + t)
+  let X := (G.image Prod.fst).image (fun x => 2 * x + 2 * t)
+  let A := Y ∪ S ∪ X
   refine ⟨A, ?_, ?_⟩
-  · calc A.card ≤ ((G.image Prod.snd).image (fun y => 2 * y) ∪
-          (GraphSums G).image (fun s => s + t)).card +
-          ((G.image Prod.fst).image (fun x => 2 * x + 2 * t)).card :=
-        Finset.card_union_le _ _
-      _ ≤ ((G.image Prod.snd).image (fun y => 2 * y)).card +
-          ((GraphSums G).image (fun s => s + t)).card +
-          ((G.image Prod.fst).image (fun x => 2 * x + 2 * t)).card := by
-        have h := Finset.card_union_le ((G.image Prod.snd).image (fun y => 2 * y))
-          ((GraphSums G).image (fun s => s + t))
-        omega
-      _ ≤ (G.image Prod.fst).card + (G.image Prod.snd).card + (GraphSums G).card := by
-        have h1 := Finset.card_image_le (s := G.image Prod.snd) (f := fun y => 2 * y)
-        have h2 := Finset.card_image_le (s := GraphSums G) (f := fun s => s + t)
-        have h3 := Finset.card_image_le (s := G.image Prod.fst)
-          (f := fun x => 2 * x + 2 * t)
-        omega
-  · -- The signed values `±(d + t)`, for `d` a graph difference, are progression differences.
-    set F : ℤ × Bool → ℤ := fun p => if p.2 then p.1 + t else -(p.1 + t) with hF
-    have hmem : ∀ p ∈ D ×ˢ (Finset.univ : Finset Bool),
-        F p ∈ CommonDifferencesThreeTermAP A := by
-      rintro ⟨d, b⟩ hp
-      rw [Finset.mem_product] at hp
-      obtain ⟨hd, -⟩ := hp
-      obtain ⟨e, heG, hed⟩ := Finset.mem_image.mp hd
-      -- `hed : e.1 - e.2 = d`
-      have hpos : 0 < d + t := by
-        have h := ht d hd
-        rw [abs_lt] at h
-        omega
-      have h1 : 2 * e.2 ∈ A := by
-        apply Finset.mem_union_left
-        apply Finset.mem_union_left
-        exact Finset.mem_image.mpr ⟨e.2, Finset.mem_image.mpr ⟨e, heG, rfl⟩, rfl⟩
-      have h2 : e.1 + e.2 + t ∈ A := by
-        apply Finset.mem_union_left
-        apply Finset.mem_union_right
-        exact Finset.mem_image.mpr ⟨e.1 + e.2,
-          Finset.mem_image.mpr ⟨e, heG, rfl⟩, rfl⟩
-      have h3 : 2 * e.1 + 2 * t ∈ A := by
-        apply Finset.mem_union_right
-        exact Finset.mem_image.mpr ⟨e.1, Finset.mem_image.mpr ⟨e, heG, rfl⟩, rfl⟩
-      cases b with
-      | true =>
-        refine ⟨by simp [hF]; omega, 2 * e.2, h1, e.1 + e.2 + t, h2,
-          2 * e.1 + 2 * t, h3, by simp [hF]; omega, by simp [hF]; omega⟩
-      | false =>
-        refine ⟨by simp [hF]; omega, 2 * e.1 + 2 * t, h3, e.1 + e.2 + t, h2,
-          2 * e.2, h1, by simp [hF]; omega, by simp [hF]; omega⟩
-    have hinj : Set.InjOn F ↑(D ×ˢ (Finset.univ : Finset Bool)) := by
-      rintro ⟨d₁, b₁⟩ hp ⟨d₂, b₂⟩ hq hEq
-      have hd₁ : d₁ ∈ D := (Finset.mem_product.mp (Finset.mem_coe.mp hp)).1
-      have hd₂ : d₂ ∈ D := (Finset.mem_product.mp (Finset.mem_coe.mp hq)).1
-      have hpos₁ : 0 < d₁ + t := by
-        have h := ht d₁ hd₁; rw [abs_lt] at h; omega
-      have hpos₂ : 0 < d₂ + t := by
-        have h := ht d₂ hd₂; rw [abs_lt] at h; omega
-      cases b₁ <;> cases b₂ <;> simp [hF] at hEq ⊢
-      · omega
-      · omega
-      · omega
-      · omega
-    have hcard : ((D ×ˢ (Finset.univ : Finset Bool)).image F).card = 2 * D.card := by
-      rw [Finset.card_image_of_injOn hinj, Finset.card_product, Finset.card_univ]
-      simp [mul_comm]
-    calc 2 * (GraphDifferences G).card
-        = ((D ×ˢ (Finset.univ : Finset Bool)).image F).card := hcard.symm
-      _ = (((D ×ˢ (Finset.univ : Finset Bool)).image F : Finset ℤ) : Set ℤ).ncard :=
-        (Set.ncard_coe_finset _).symm
-      _ ≤ (CommonDifferencesThreeTermAP A).ncard := by
-        apply Set.ncard_le_ncard _ (finite_commonDifferencesThreeTermAP A)
-        intro z hz
-        rw [Finset.coe_image, Set.mem_image] at hz
-        obtain ⟨p, hp, rfl⟩ := hz
-        exact hmem p (by simpa using hp)
+  · have h₁ := Finset.card_union_le Y S
+    have h₂ := Finset.card_union_le (Y ∪ S) X
+    have hy : Y.card ≤ (G.image Prod.snd).card := Finset.card_image_le
+    have hs : S.card ≤ (GraphSums G).card := Finset.card_image_le
+    have hx : X.card ≤ (G.image Prod.fst).card := Finset.card_image_le
+    change (Y ∪ S ∪ X).card ≤ _
+    omega
+  let P := D ×ˢ (Finset.univ : Finset Bool)
+  let F : ℤ × Bool → ℤ := fun p => if p.2 then p.1 + t else -(p.1 + t)
+  have hinj : Set.InjOn F ↑P := by
+    rintro ⟨d, b⟩ hp ⟨e, c⟩ hq heq
+    have hd := hpos d (Finset.mem_product.mp (Finset.mem_coe.mp hp)).1
+    have he := hpos e (Finset.mem_product.mp (Finset.mem_coe.mp hq)).1
+    cases b <;> cases c <;> simp [F] at heq ⊢ <;> omega
+  have hsub : (↑(P.image F) : Set ℤ) ⊆ CommonDifferencesThreeTermAP A := by
+    intro z hz
+    obtain ⟨⟨d, b⟩, hp, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hz)
+    have hd : d ∈ D := (Finset.mem_product.mp hp).1
+    obtain ⟨e, he, hed⟩ := Finset.mem_image.mp hd
+    have h := hpos d hd
+    have hy : 2 * e.2 ∈ A := Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr
+      (Or.inl (Finset.mem_image.mpr ⟨e.2, Finset.mem_image.mpr ⟨e, he, rfl⟩, rfl⟩))))
+    have hs : e.1 + e.2 + t ∈ A := Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr
+      (Or.inr (Finset.mem_image.mpr ⟨_, Finset.mem_image.mpr ⟨e, he, rfl⟩, rfl⟩))))
+    have hx : 2 * e.1 + 2 * t ∈ A := Finset.mem_union.mpr
+      (Or.inr (Finset.mem_image.mpr ⟨e.1, Finset.mem_image.mpr ⟨e, he, rfl⟩, rfl⟩))
+    cases b
+    · exact ⟨by dsimp [F]; omega, _, hx, _, hs, _, hy, by dsimp [F]; omega, by dsimp [F]; omega⟩
+    · exact ⟨by dsimp [F]; omega, _, hy, _, hs, _, hx, by dsimp [F]; omega, by dsimp [F]; omega⟩
+  have hc : (P.image F).card = 2 * D.card := by
+    rw [Finset.card_image_of_injOn hinj, Finset.card_product, Finset.card_univ]
+    simp [mul_comm]
+  simpa only [Set.ncard_coe_finset, hc] using
+    Set.ncard_le_ncard hsub (finite_commonDifferencesThreeTermAP A)
 
 /--
 For a nonempty finite integer set $A$, take progression endpoints as edges and include
