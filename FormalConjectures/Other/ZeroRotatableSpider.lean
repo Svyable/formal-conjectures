@@ -75,6 +75,14 @@ def IsZeroRotatable {V : Type*} [Fintype V] [DecidableEq V] (T : SimpleGraph V)
             show ((f u : ℤ) - f v).natAbs = ((f v : ℤ) - f u).natAbs
             rw [← Int.natAbs_neg, neg_sub]⟩) = Finset.Icc 1 m
 
+/-- In the spider with legs of lengths $2,1,1$, vertex $2$ is at depth two
+and the next vertex starts a fresh leg. -/
+@[category test, AMS 5]
+lemma spider_leg_boundary :
+    (spider [2, 1, 1]).Adj 1 2 ∧ (spider [2, 1, 1]).Adj 0 3 ∧
+      ¬ (spider [2, 1, 1]).Adj 2 3 := by
+  decide
+
 /-- Patterson's Conjecture 5.4.4. Every spider with at least three legs is
 zero-rotatable, except possibly those with one leg of length three and all
 other legs of length one. Removing the unit legs makes the exception
