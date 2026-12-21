@@ -61,6 +61,22 @@ theorem threshold_of_lt {n r : ℕ} (h : n < r) : IsLeast (thresholds r n) 0 := 
     simpa using G.chromaticNumber_le_card
   exact (h.not_ge (by exact_mod_cast hG.trans hcard)).elim
 
+/-- For `n ≥ 3`, the threshold is zero when the required chromatic number is `n`:
+an `n`-chromatic graph on `n` vertices is complete. -/
+@[category textbook, AMS 5]
+theorem erdos_1011.variants.diagonal {n : ℕ} (hn : 3 ≤ n) :
+    IsLeast (thresholds n n) 0 := by
+  refine ⟨?_, fun _ _ ↦ Nat.zero_le _⟩
+  intro G _ hχ hfree
+  have hup : G.chromaticNumber ≤ (n : ℕ∞) := by
+    simpa using G.chromaticNumber_le_card
+  have heq : G = ⊤ := eq_top_of_chromaticNumber_eq_card (by
+    simpa using le_antisymm hup hχ)
+  subst G
+  obtain ⟨s, _, hs⟩ := Finset.exists_subset_card_eq
+    (s := (Finset.univ : Finset (Fin n))) (by simpa using hn)
+  exact hfree s ⟨IsClique.top, hs⟩
+
 /-- Turán's theorem gives $f_2(n)=\lfloor n^2/4\rfloor+1$ for $n\geq 2$. -/
 @[category textbook, AMS 5]
 theorem erdos_1011.variants.two {n : ℕ} (hn : 2 ≤ n) :
