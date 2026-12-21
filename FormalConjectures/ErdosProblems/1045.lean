@@ -46,6 +46,42 @@ noncomputable def Δ {n : ℕ} (z : Fin n → ℂ) : ℝ :=
 noncomputable def M (n : ℕ) : ℝ :=
   sSup {d | ∃ z : Fin n → ℂ, (∀ i j, ‖z i - z j‖ ≤ 2) ∧ Δ z = d}
 
+/-- The supremum is attained. Translating one point to the origin lets us
+restrict the search to a compact set without changing any distance. -/
+@[category API, AMS 30 52]
+theorem M_isGreatest (n : ℕ) :
+    IsGreatest {d | ∃ z : Fin n → ℂ, (∀ i j, ‖z i - z j‖ ≤ 2) ∧ Δ z = d} (M n) := by
+  let S := {z : Fin n → ℂ | ∀ i j, ‖z i - z j‖ ≤ 2}
+  have hS : IsClosed S := by
+    simp only [S, Set.ofPred_forall]
+    exact isClosed_iInter fun i => isClosed_iInter fun j =>
+      isClosed_le ((continuous_apply i).sub (continuous_apply j)).norm continuous_const
+  have hc : Continuous (Δ (n := n)) := by
+    unfold Δ
+    fun_prop
+  have hne : (Metric.closedBall (0 : Fin n → ℂ) 2 ∩ S).Nonempty :=
+    ⟨0, by simp [S]⟩
+  obtain ⟨z, hz, hmax⟩ :=
+    ((isCompact_closedBall _ _).inter_right hS).exists_isMaxOn hne hc.continuousOn
+  have hg : IsGreatest {d | ∃ w : Fin n → ℂ, w ∈ S ∧ Δ w = d} (Δ z) := by
+    refine ⟨⟨z, hz.2, rfl⟩, ?_⟩
+    rintro d ⟨w, hw, rfl⟩
+    let c := if h : 0 < n then w ⟨0, h⟩ else 0
+    let v := fun i => w i - c
+    have hv : v ∈ Metric.closedBall (0 : Fin n → ℂ) 2 := by
+      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_two]
+      intro i
+      have hi : 0 < n := Nat.zero_lt_of_lt i.isLt
+      simpa only [v, c, dite_eq_left hi] using hw i ⟨0, hi⟩
+    have hvS : v ∈ S := fun i j => by
+      simpa only [v, sub_sub_sub_cancel_right] using hw i j
+    have he : Δ v = Δ w := by simp only [Δ, v, sub_sub_sub_cancel_right]
+    rw [← he]
+    exact hmax ⟨hv, hvS⟩
+  have hm : M n = Δ z := hg.csSup_eq
+  rw [hm]
+  exact hg
+
 def erdos_1045.answer : ℕ → ℝ := by sorry
 
 /--
