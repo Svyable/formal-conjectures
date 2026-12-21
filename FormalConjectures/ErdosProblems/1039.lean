@@ -68,4 +68,50 @@ theorem erdos_1039.variants.klr : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n �
     ∀ z : Fin n → ℂ, (∀ i, ‖z i‖ ≤ 1) → c / (n * Real.sqrt (Real.log n)) ≤ ρ z := by
   sorry
 
+/-- No monic polynomial lemniscate contains a disc of radius greater than one,
+even without restrictions on the roots. Apply maximum modulus to the
+reciprocal polynomial about the proposed centre. -/
+@[category textbook, AMS 30]
+theorem disc_le_one {n : ℕ} (z : Fin n → ℂ) {c : ℂ} {r : ℝ}
+    (hc : Metric.ball c r ⊆ {w : ℂ | ‖∏ i, (w - z i)‖ < 1}) : r ≤ 1 := by
+  by_contra! hr
+  let g : ℂ → ℂ := fun w => ∏ i, (1 + (c - z i) * w)
+  have hd : Differentiable ℂ g := by unfold g; fun_prop
+  have h0 : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := Metric.mem_ball_self one_pos
+  obtain ⟨w, hw, hmax⟩ := Complex.exists_mem_frontier_isMaxOn_norm
+    Metric.isBounded_ball ⟨0, h0⟩ hd.diffContOnCl
+  have hw1 : ‖w‖ = 1 := by
+    simpa using Metric.mem_sphere.mp (Metric.frontier_ball_subset_sphere hw)
+  have hn : w ≠ 0 := by intro h; simp [h] at hw1
+  have hm : 1 ≤ ‖g w‖ := by simpa [g] using hmax (subset_closure h0)
+  have hmem : c + w⁻¹ ∈ Metric.ball c r := by
+    simpa [Metric.mem_ball, dist_eq_norm, hw1] using hr
+  apply hm.not_gt
+  calc
+    ‖g w‖ = ‖∏ i, ((c + w⁻¹ - z i) * w)‖ := by
+      have he (i : Fin n) : 1 + (c - z i) * w = (c + w⁻¹ - z i) * w := by
+        rw [sub_mul (c + w⁻¹), add_mul, inv_mul_cancel₀ hn]
+        ring
+      simp only [g, he]
+    _ = ‖∏ i, (c + w⁻¹ - z i)‖ := by simp [Finset.prod_mul_distrib, hw1]
+    _ < 1 := hc hmem
+
+/-- The inradius is at most one. -/
+@[category textbook, AMS 30]
+theorem radius_le_one {n : ℕ} (z : Fin n → ℂ) : ρ z ≤ 1 :=
+  csSup_le ⟨0, 0, by simp⟩ fun _ ⟨_, h⟩ => disc_le_one z h
+
+/-- The upper bound is sharp in every positive degree, attained at a repeated root. -/
+@[category textbook, AMS 30]
+theorem radius_const (n : ℕ) (hn : 1 ≤ n) (a : ℂ) : ρ (fun _ : Fin n => a) = 1 := by
+  refine le_antisymm (radius_le_one _) ?_
+  have h : ∀ w ∈ Metric.ball a 1, ‖∏ _ : Fin n, (w - a)‖ < 1 := by
+    intro w hw
+    simpa using pow_lt_one₀ (norm_nonneg (w - a))
+      (show ‖w - a‖ < 1 by simpa [Metric.mem_ball, dist_eq_norm] using hw)
+      (show n ≠ 0 by omega)
+  unfold ρ
+  refine le_csSup ?_ ⟨a, fun w hw => h w hw⟩
+  exact ⟨1, fun _ ⟨_, hs⟩ => disc_le_one (fun _ : Fin n => a) hs⟩
+
 end Erdos1039
