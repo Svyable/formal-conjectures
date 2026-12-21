@@ -129,8 +129,9 @@ theorem erdos_755 :
   sorry
 
 /--
-Clemen, Dumitrescu, and Liu [CDL25b] proved the stronger version where
-equilateral triangles of all positive side lengths are counted.
+Clemen, Dumitrescu, and Liu [CDL25b, Theorem 3 and Corollary 4, v5] give an exact
+formula for sufficiently large $n$, counting equilateral triangles of all positive
+side lengths. In particular, the following asymptotic holds.
 -/
 @[category research solved, AMS 52]
 theorem erdos_755.variants.any_size_cdl :
