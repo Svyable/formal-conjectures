@@ -1,7 +1,7 @@
 name: Check three Erdős branches
 on:
-  push:
-    branches: [verify/three-erdos-statements]
+  pull_request:
+    branches: [feat/erdos-327-three-scale-bound]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - name: Get Mathlib
         run: lake exe cache get
       - name: Check 327 at 1538b376a9c2fa17af310fed0e4594579b3f3798
-        if: success() || failure()
+        if: ${{ !cancelled() }}
         run: |
           set -eo pipefail
           git fetch --depth=1 origin 1538b376a9c2fa17af310fed0e4594579b3f3798
