@@ -136,4 +136,41 @@ theorem erdos_635.variants.logarithmic_lower_bound :
         (N : ℝ) / 2 + c * Real.log N ≤ A.card := by
   sorry
 
+/--
+Erdős's construction for $t=2$ is admissible. Take the union of all odd numbers
+together with numbers of the shape $2^k$ with $k$ odd, truncated at any bound.
+-/
+@[category API, AMS 5 11]
+theorem admissible_odd_powers {A : Finset ℕ}
+    (hA : ∀ a ∈ A, a % 2 = 1 ∨ ∃ i : ℕ, a = 2 ^ (2 * i + 1)) :
+    IsAdmissible 2 A := by
+  intro a ha b hb hgap hd
+  have hd' : b - a ∣ a := by
+    have := Nat.dvd_sub hd (dvd_refl (b - a))
+    rwa [show b - (b - a) = a by omega] at this
+  have even_diff {i : ℕ} (h : b - a ∣ 2 ^ i) : 2 ∣ b - a := by
+    obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
+    cases j with
+    | zero => simp at hj; omega
+    | succ j => rw [hj, pow_succ]; exact dvd_mul_left _ _
+  have he : 2 ∣ b - a := by
+    rcases hA a ha with h | ⟨i, hi⟩
+    · rcases hA b hb with h' | ⟨j, hj⟩
+      · omega
+      · exact even_diff (hd.trans (dvd_of_eq hj) : b - a ∣ 2 ^ (2 * j + 1))
+    · exact even_diff (hd'.trans (dvd_of_eq hi) : b - a ∣ 2 ^ (2 * i + 1))
+  have both_even : 2 ∣ a ∧ 2 ∣ b := ⟨he.trans hd', he.trans hd⟩
+  obtain ⟨i, rfl⟩ := (hA a ha).resolve_left (by omega)
+  obtain ⟨j, rfl⟩ := (hA b hb).resolve_left (by omega)
+  have hij : i < j := by
+    by_contra! h
+    have := pow_le_pow_right₀ (show 1 ≤ (2 : ℕ) by decide)
+      (show 2 * j + 1 ≤ 2 * i + 1 by omega)
+    omega
+  have hsep := pow_le_pow_right₀ (show 1 ≤ (2 : ℕ) by decide)
+    (show 2 * i + 1 + 2 ≤ 2 * j + 1 by omega)
+  rw [pow_add _ (2 * i + 1) 2, show (2 : ℕ) ^ 2 = 4 by decide] at hsep
+  have := Nat.le_of_dvd (by positivity) hd'
+  omega
+
 end Erdos635
