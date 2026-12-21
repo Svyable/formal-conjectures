@@ -83,13 +83,14 @@ theorem TAnySize_eq_iff {d n m : ℕ} (hd : 0 < d) :
         anySizeEquilateralTriangleCount d P = m) ∧
       ∀ P : Finset (EuclideanSpace ℝ (Fin d)), P.card = n →
         anySizeEquilateralTriangleCount d P ≤ m := by
+  classical
   let S := {k : ℕ | ∃ P : Finset (EuclideanSpace ℝ (Fin d)),
     P.card = n ∧ anySizeEquilateralTriangleCount d P = k}
   change sSup S = m ↔ _
   constructor
   · rintro rfl
     have hne : S.Nonempty := by
-      letI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+      let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
       obtain ⟨P, hP⟩ := Infinite.exists_subset_card_eq (EuclideanSpace ℝ (Fin d)) n
       exact ⟨_, P, hP, rfl⟩
     have hb : BddAbove S := by
