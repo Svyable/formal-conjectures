@@ -60,6 +60,67 @@ theorem maxCard_le (t N : ℕ) : maxCard t N ≤ N := by
   have h := Finset.card_le_card (Finset.mem_powerset.mp (Finset.mem_filter.mp hA).1)
   simpa using h
 
+/-- Below $4t$, the forbidden pairs are $(d,2d)$ and $(2d,3d)$ for $d \ge t$.
+Deleting the doubles suffices, and the disjoint pairs $(d,2d)$ force as many deletions. -/
+@[category test, AMS 5 11]
+theorem maxCard_of_lt_four_mul {t N : ℕ} (hN : N < 4 * t) :
+    maxCard t N = N - (N / 2 + 1 - t) := by
+  classical
+  let D := Icc t (N / 2)
+  have hD : D ⊆ Icc 1 N := fun i hi => by
+    have := mem_Icc.mp hi
+    exact mem_Icc.mpr (by omega)
+  have hc : (Icc 1 N \ D).card = N - (N / 2 + 1 - t) := by
+    rw [card_sdiff_of_subset hD]
+    simp [D, Nat.card_Icc]
+  refine le_antisymm (Finset.sup_le fun A hA => ?_) ?_
+  · obtain ⟨hs, ha⟩ := mem_filter.mp hA
+    have hs := mem_powerset.mp hs
+    have hle : D.card ≤ (Icc 1 N \ A).card := by
+      refine card_le_card_of_injOn (fun d => if d ∈ A then 2 * d else d) ?_ ?_
+      · intro d hd
+        have := mem_Icc.mp hd
+        dsimp only
+        split_ifs with hm
+        · refine mem_sdiff.mpr ⟨mem_Icc.mpr (by omega), fun h => ha d hm (2 * d) h
+            (by omega) ?_⟩
+          exact ⟨2, by omega⟩
+        · exact mem_sdiff.mpr ⟨hD hd, by assumption⟩
+      · intro a ha b hb he
+        have h₁ := mem_Icc.mp ha
+        have h₂ := mem_Icc.mp hb
+        dsimp only at he
+        split_ifs at he <;> omega
+    rw [card_sdiff_of_subset hs] at hle
+    rw [← hc, card_sdiff_of_subset hD]
+    have := card_le_card hs
+    omega
+  · let B := D.image (fun d => 2 * d)
+    have hB : B ⊆ Icc 1 N := by
+      intro i hi
+      obtain ⟨d, hd, rfl⟩ := mem_image.mp hi
+      have := mem_Icc.mp hd
+      exact mem_Icc.mpr (by omega)
+    rw [← hc, card_sdiff_of_subset hD, ← card_image_of_injective D
+      (show Function.Injective (fun d : ℕ => 2 * d) from fun a b h => by simpa using h),
+      ← card_sdiff_of_subset hB]
+    refine card_le_maxCard sdiff_subset ?_
+    intro a ha b hb hdiv hd
+    obtain ⟨ha, ha'⟩ := mem_sdiff.mp ha
+    obtain ⟨hb, hb'⟩ := mem_sdiff.mp hb
+    have h₁ := mem_Icc.mp ha
+    have h₂ := mem_Icc.mp hb
+    obtain ⟨k, hk⟩ := hd
+    have hk4 : k < 4 := by
+      by_contra! h
+      have := Nat.mul_le_mul hdiv h
+      omega
+    interval_cases k
+    · omega
+    · omega
+    · exact hb' (mem_image.mpr ⟨b - a, mem_Icc.mpr (by omega), by omega⟩)
+    · exact ha' (mem_image.mpr ⟨b - a, mem_Icc.mpr (by omega), by omega⟩)
+
 def erdos_635.parts.i.answer : ℕ+ → ℕ → ℕ := by sorry
 
 /--
