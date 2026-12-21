@@ -136,4 +136,60 @@ theorem erdos_635.variants.logarithmic_lower_bound :
         (N : ℝ) / 2 + c * Real.log N ≤ A.card := by
   sorry
 
+/-- Among sets containing every odd number, admissibility for $t=2$ is equivalent
+to choosing only powers of two as even elements, with no two consecutive powers. -/
+@[category research solved, AMS 5 11]
+theorem erdos_635.variants.all_odds_iff {N : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Icc 1 N) (ho : ∀ a ∈ Icc 1 N, Odd a → a ∈ A) :
+    IsAdmissible 2 A ↔ (∀ b ∈ A, Even b → ∃ k : ℕ, b = 2 ^ k) ∧
+      ∀ b ∈ A, Even b → 2 * b ∉ A := by
+  constructor
+  · intro h
+    constructor
+    · intro b hb he
+      obtain ⟨hl, hu⟩ := mem_Icc.mp (hA hb)
+      obtain ⟨k, m, hm, heq⟩ := Nat.exists_eq_two_pow_mul_odd (show b ≠ 0 by omega)
+      by_cases h1 : m = 1
+      · exact ⟨k, by simpa [h1] using heq⟩
+      -- The odd part m divides b, so the odd predecessor b - m is forbidden.
+      have hd : m ∣ b := ⟨2 ^ k, heq.trans (Nat.mul_comm _ _)⟩
+      have hle := Nat.le_of_dvd hl hd
+      rw [Nat.odd_iff] at hm
+      rw [Nat.even_iff] at he
+      have ha := ho (b - m) (mem_Icc.mpr ⟨by omega, by omega⟩) (Nat.odd_iff.mpr (by omega))
+      apply (h _ ha _ hb (by omega) ?_).elim
+      rwa [show b - (b - m) = m by omega]
+    · intro b hb he h2
+      have := (mem_Icc.mp (hA hb)).1
+      rw [Nat.even_iff] at he
+      exact h _ hb _ h2 (by omega) (by rw [show 2 * b - b = b by omega]; exact dvd_mul_left _ _)
+  · rintro ⟨hp, hs⟩ a ha b hb hgap hd
+    have hd' : b - a ∣ a := by
+      have := Nat.dvd_sub hd (dvd_refl (b - a))
+      rwa [show b - (b - a) = a by omega] at this
+    have aux {x : ℕ} (hx : x ∈ A) (he : Even x) (hdx : b - a ∣ x) : 2 ∣ b - a := by
+      obtain ⟨i, hi⟩ := hp x hx he
+      rw [hi] at hdx
+      obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdx
+      cases j with
+      | zero => simp at hj; omega
+      | succ j => rw [hj, pow_succ]; exact dvd_mul_left _ _
+    have he : 2 ∣ b - a := by
+      by_cases ea : Even a
+      · exact aux ha ea hd'
+      by_cases eb : Even b
+      · exact aux hb eb hd
+      rw [Nat.even_iff] at ea eb
+      omega
+    have ea := even_iff_two_dvd.mpr (he.trans hd')
+    have hne := hs a ha ea
+    have hle := Nat.le_of_dvd (mem_Icc.mp (hA ha)).1 hd'
+    obtain ⟨i, rfl⟩ := hp a ha ea
+    obtain ⟨j, rfl⟩ := hp b hb (even_iff_two_dvd.mpr (he.trans hd))
+    have hm := pow_right_strictMono₀ (by decide : 1 < (2 : ℕ))
+    have hij : i < j := hm.lt_iff_lt.mp (by omega)
+    have := hm.monotone (show i + 1 ≤ j from hij)
+    rw [pow_succ] at this
+    exact hne (by rwa [show 2 * 2 ^ i = 2 ^ j by omega])
+
 end Erdos635
