@@ -74,4 +74,53 @@ theorem richards_lower_bound :
       ∃ᶠ k in atTop, c * Real.log (sumTwoSq k) ≤ (sumTwoSq (k + 1) : ℝ) - sumTwoSq k := by
   sorry
 
+/-- Two consecutive unit gaps occur arbitrarily late. Take an even number
+$m = 2(t+1)(t+2)$, so that $2m+1=(2t+3)^2$ and
+$m^2+2=(m-1)^2+(2t+3)^2$. -/
+@[category textbook, AMS 11]
+theorem sumTwoSq_consecutive_triples :
+    ∃ᶠ k in atTop, sumTwoSq (k + 1) = sumTwoSq k + 1 ∧
+      sumTwoSq (k + 2) = sumTwoSq k + 2 := by
+  classical
+  refine frequently_atTop.mpr fun K => ?_
+  let m := 2 * (K + 1) * (K + 2)
+  have h₀ : IsSumTwoSq (m ^ 2) := ⟨m, 0, by simp⟩
+  have h₁ : IsSumTwoSq (m ^ 2 + 1) := ⟨m, 1, by simp⟩
+  have h₂ : IsSumTwoSq (m ^ 2 + 2) := by
+    refine ⟨2 * K ^ 2 + 6 * K + 3, 2 * K + 3, ?_⟩
+    unfold m
+    ring
+  let k := Nat.count IsSumTwoSq (m ^ 2)
+  have hk : sumTwoSq k = m ^ 2 := Nat.nth_count h₀
+  have hs : StrictMono (fun j : ℕ => Nat.count IsSumTwoSq (j ^ 2)) := by
+    intro i j hij
+    exact Nat.count_strict_mono (show IsSumTwoSq (i ^ 2) from ⟨i, 0, by simp⟩)
+      (by nlinarith : i ^ 2 < j ^ 2)
+  refine ⟨k, (show K ≤ m by unfold m; nlinarith).trans (hs.id_le m), ?_, ?_⟩
+  · rw [hk, show k + 1 = Nat.count IsSumTwoSq (m ^ 2 + 1) from
+      (Nat.count_succ_eq_succ_count_iff.mpr h₀).symm]
+    exact Nat.nth_count h₁
+  · have he : Nat.count IsSumTwoSq (m ^ 2 + 2) = k + 2 := by
+      rw [show m ^ 2 + 2 = m ^ 2 + 1 + 1 by omega,
+        Nat.count_succ_eq_succ_count_iff.mpr h₁, Nat.count_succ_eq_succ_count_iff.mpr h₀]
+    rw [hk, ← he]
+    exact Nat.nth_count h₂
+
+/-- The triples are longest possible, since no sum of two squares is $3$ modulo $4$. -/
+@[category textbook, AMS 11]
+theorem no_four_consecutive (n : ℕ) :
+    ¬ (IsSumTwoSq n ∧ IsSumTwoSq (n + 1) ∧ IsSumTwoSq (n + 2) ∧ IsSumTwoSq (n + 3)) := by
+  have sq (a : ℕ) : a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
+    rw [Nat.pow_mod]
+    have : a % 4 = 0 ∨ a % 4 = 1 ∨ a % 4 = 2 ∨ a % 4 = 3 := by omega
+    rcases this with h | h | h | h <;> rw [h] <;> decide
+  have avoid (x : ℕ) (hx : IsSumTwoSq x) : x % 4 ≠ 3 := by
+    obtain ⟨a, b, rfl⟩ := hx
+    exact (by have ha := sq a; have hb := sq b; omega)
+  rintro ⟨h₀, h₁, h₂, h₃⟩
+  have := avoid _ h₀
+  have h := avoid _ h₁
+  have h' := avoid _ h₂
+  exact (by have h'' := avoid _ h₃; omega)
+
 end Erdos222
