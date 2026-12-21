@@ -74,6 +74,36 @@ noncomputable def TAnySize (d n : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ P : Finset (EuclideanSpace ℝ (Fin d)),
     P.card = n ∧ anySizeEquilateralTriangleCount d P = m}
 
+/-- In positive dimension the maximum is attained, so it is characterized by an
+attaining configuration and a uniform upper bound. -/
+@[category API, AMS 52]
+theorem TAnySize_eq_iff {d n m : ℕ} (hd : 0 < d) :
+    TAnySize d n = m ↔
+      (∃ P : Finset (EuclideanSpace ℝ (Fin d)), P.card = n ∧
+        anySizeEquilateralTriangleCount d P = m) ∧
+      ∀ P : Finset (EuclideanSpace ℝ (Fin d)), P.card = n →
+        anySizeEquilateralTriangleCount d P ≤ m := by
+  let S := {k : ℕ | ∃ P : Finset (EuclideanSpace ℝ (Fin d)),
+    P.card = n ∧ anySizeEquilateralTriangleCount d P = k}
+  change sSup S = m ↔ _
+  constructor
+  · rintro rfl
+    have hne : S.Nonempty := by
+      letI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+      obtain ⟨P, hP⟩ := Infinite.exists_subset_card_eq (EuclideanSpace ℝ (Fin d)) n
+      exact ⟨_, P, hP, rfl⟩
+    have hb : BddAbove S := by
+      refine ⟨n.choose 3, ?_⟩
+      rintro k ⟨P, hP, rfl⟩
+      unfold anySizeEquilateralTriangleCount
+      exact (Finset.card_filter_le _ _).trans_eq (by rw [Finset.card_powersetCard, hP])
+    exact ⟨Nat.sSup_mem hne hb, fun P hP => le_csSup hb ⟨P, hP, rfl⟩⟩
+  · rintro ⟨hm, hub⟩
+    suffices IsGreatest S m from this.csSup_eq
+    refine ⟨hm, ?_⟩
+    rintro k ⟨P, hP, rfl⟩
+    exact hub P hP
+
 @[category test, AMS 52]
 theorem erdos_755.test_dim_one :
     unitEquilateralTriangleCount 1 (∅ : Finset (EuclideanSpace ℝ (Fin 1))) = 0 := by
