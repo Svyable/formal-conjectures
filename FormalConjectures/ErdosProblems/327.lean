@@ -98,4 +98,60 @@ theorem positiveDensity2_imp_not_question2 : PositiveDensity2 → ¬ Question2 :
   have hNpos : (0 : ℝ) < N := by positivity
   nlinarith
 
+/--
+For $A$ as in the first question, $|A|\leq 57N/64+3$. This improves the leading
+constant in the $25/28+o(1)$ bound of Wouter van Doorn cited on the problem page.
+For each $m/12 < k \leq m/6$, at least one of $3k,6k$ is missing. These pairs are
+disjoint and lie in $(m/4,m]$, so we can repeat the count at smaller scales.
+-/
+@[category research solved, AMS 11]
+theorem erdos_327.variants.three_scales {N : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 N) (h : Admissible1 A) :
+    64 * A.card ≤ 57 * N + 192 := by
+  let missing (m : ℕ) := Finset.Icc 1 m \ A
+  let f (k : ℕ) := if 3 * k ∈ A then 6 * k else 3 * k
+  have step (m : ℕ) :
+      (missing (m / 4)).card + (m / 6 - m / 12) ≤ (missing m).card := by
+    let K := Finset.Ioc (m / 12) (m / 6)
+    have bounds {k : ℕ} (hk : k ∈ K) : m / 4 < f k ∧ f k ≤ m := by
+      have := Finset.mem_Ioc.mp hk
+      unfold f
+      split <;> omega
+    have inj : Set.InjOn f (K : Set ℕ) := by
+      intro i hi j hj he
+      have := Finset.mem_Ioc.mp hi
+      have h' := Finset.mem_Ioc.mp hj
+      unfold f at he
+      split_ifs at he <;> omega
+    have sub : K.image f ⊆ missing m \ missing (m / 4) := by
+      intro x hx
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨hl, hu⟩ := bounds hk
+      have hn : f k ∉ A := by
+        unfold f
+        split
+        · rename_i ha
+          intro hb
+          have := Finset.mem_Ioc.mp hk
+          exact h _ ha _ hb (by omega) ⟨2 * k, by ring⟩
+        · assumption
+      simp only [missing, Finset.mem_sdiff, Finset.mem_Icc]
+      exact ⟨⟨⟨by omega, hu⟩, hn⟩, fun h' => hl.not_ge h'.1.2⟩
+    have hs : missing (m / 4) ⊆ missing m := by
+      intro x hx
+      simp only [missing, Finset.mem_sdiff, Finset.mem_Icc] at hx ⊢
+      exact ⟨⟨hx.1.1, by omega⟩, hx.2⟩
+    have hc := Finset.card_le_card sub
+    rw [Finset.card_image_of_injOn inj, Finset.card_sdiff_of_subset hs] at hc
+    have := Finset.card_le_card hs
+    simp only [K, Nat.card_Ioc] at hc
+    omega
+  have hN : (missing N).card = N - A.card := by
+    simp [missing, Finset.card_sdiff_of_subset hA]
+  have hsize : A.card ≤ N := by simpa using Finset.card_le_card hA
+  have h₁ := step N
+  have h₂ := step (N / 4)
+  have h₃ := step (N / 4 / 4)
+  omega
+
 end Erdos327
