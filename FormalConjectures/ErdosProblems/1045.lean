@@ -53,7 +53,7 @@ theorem M_isGreatest (n : ℕ) :
     IsGreatest {d | ∃ z : Fin n → ℂ, (∀ i j, ‖z i - z j‖ ≤ 2) ∧ Δ z = d} (M n) := by
   let S := {z : Fin n → ℂ | ∀ i j, ‖z i - z j‖ ≤ 2}
   have hS : IsClosed S := by
-    simp only [S, Set.setOf_forall]
+    simp only [S, Set.ofPred_forall]
     exact isClosed_iInter fun i => isClosed_iInter fun j =>
       isClosed_le ((continuous_apply i).sub (continuous_apply j)).norm continuous_const
   have hc : Continuous (Δ (n := n)) := by
@@ -72,7 +72,7 @@ theorem M_isGreatest (n : ℕ) :
       rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_two]
       intro i
       have hi : 0 < n := Nat.zero_lt_of_lt i.isLt
-      simpa only [v, c, dif_pos hi] using hw i ⟨0, hi⟩
+      simpa only [v, c, dite_eq_left hi] using hw i ⟨0, hi⟩
     have hvS : v ∈ S := fun i j => by
       simpa only [v, sub_sub_sub_cancel_right] using hw i j
     have he : Δ v = Δ w := by simp only [Δ, v, sub_sub_sub_cancel_right]
