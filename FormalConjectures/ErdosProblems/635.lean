@@ -63,7 +63,7 @@ theorem maxCard_le (t N : ℕ) : maxCard t N ≤ N := by
 /-- Below $4t$, the forbidden pairs are $(d,2d)$ and $(2d,3d)$ for $d \ge t$.
 Deleting the doubles suffices, and the disjoint pairs $(d,2d)$ force as many deletions. -/
 @[category test, AMS 5 11]
-theorem maxCard_of_lt_four_mul {t N : ℕ} (ht : 1 ≤ t) (hN : N < 4 * t) :
+theorem maxCard_of_lt_four_mul {t N : ℕ} (hN : N < 4 * t) :
     maxCard t N = N - (N / 2 + 1 - t) := by
   classical
   let D := Icc t (N / 2)
@@ -80,6 +80,7 @@ theorem maxCard_of_lt_four_mul {t N : ℕ} (ht : 1 ≤ t) (hN : N < 4 * t) :
       refine card_le_card_of_injOn (fun d => if d ∈ A then 2 * d else d) ?_ ?_
       · intro d hd
         have := mem_Icc.mp hd
+        dsimp only
         split_ifs with hm
         · refine mem_sdiff.mpr ⟨mem_Icc.mpr (by omega), fun h => ha d hm (2 * d) h
             (by omega) ?_⟩
@@ -88,6 +89,7 @@ theorem maxCard_of_lt_four_mul {t N : ℕ} (ht : 1 ≤ t) (hN : N < 4 * t) :
       · intro a ha b hb he
         have h₁ := mem_Icc.mp ha
         have h₂ := mem_Icc.mp hb
+        dsimp only at he
         split_ifs at he <;> omega
     rw [card_sdiff_of_subset hs] at hle
     rw [← hc, card_sdiff_of_subset hD]
@@ -100,7 +102,7 @@ theorem maxCard_of_lt_four_mul {t N : ℕ} (ht : 1 ≤ t) (hN : N < 4 * t) :
       have := mem_Icc.mp hd
       exact mem_Icc.mpr (by omega)
     rw [← hc, card_sdiff_of_subset hD, ← card_image_of_injective D
-      (show Function.Injective (fun d : ℕ => 2 * d) from fun a b h => by omega),
+      (show Function.Injective (fun d : ℕ => 2 * d) from fun a b h => by simpa using h),
       ← card_sdiff_of_subset hB]
     refine card_le_maxCard sdiff_subset ?_
     intro a ha b hb hdiv hd
