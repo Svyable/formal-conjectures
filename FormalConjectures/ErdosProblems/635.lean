@@ -125,6 +125,91 @@ theorem erdos_635.variants.t_eq_one (N : ℕ) : maxCard 1 N = (N + 1) / 2 := by
             omega
 
 /--
+Erdős's construction for $t=2$ is admissible. Take the union of all odd numbers
+together with numbers of the shape $2^k$ with $k$ odd, truncated at any bound.
+-/
+@[category API, AMS 5 11]
+theorem admissible_odd_powers {A : Finset ℕ}
+    (hA : ∀ a ∈ A, a % 2 = 1 ∨ ∃ i : ℕ, a = 2 ^ (2 * i + 1)) :
+    IsAdmissible 2 A := by
+  intro a ha b hb hgap hd
+  have hd' : b - a ∣ a := by
+    have := Nat.dvd_sub hd (dvd_refl (b - a))
+    rwa [show b - (b - a) = a by omega] at this
+  have even_diff {i : ℕ} (h : b - a ∣ 2 ^ i) : 2 ∣ b - a := by
+    obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
+    cases j with
+    | zero => simp at hj; omega
+    | succ j => rw [hj, pow_succ]; exact dvd_mul_left _ _
+  have he : 2 ∣ b - a := by
+    rcases hA a ha with h | ⟨i, hi⟩
+    · rcases hA b hb with h' | ⟨j, hj⟩
+      · omega
+      · exact even_diff (hd.trans (dvd_of_eq hj) : b - a ∣ 2 ^ (2 * j + 1))
+    · exact even_diff (hd'.trans (dvd_of_eq hi) : b - a ∣ 2 ^ (2 * i + 1))
+  have both_even : 2 ∣ a ∧ 2 ∣ b := ⟨he.trans hd', he.trans hd⟩
+  obtain ⟨i, rfl⟩ := (hA a ha).resolve_left (by omega)
+  obtain ⟨j, rfl⟩ := (hA b hb).resolve_left (by omega)
+  have hij : i < j := by
+    by_contra! h
+    have := pow_le_pow_right₀ (show 1 ≤ (2 : ℕ) by decide)
+      (show 2 * j + 1 ≤ 2 * i + 1 by omega)
+    omega
+  have hsep := pow_le_pow_right₀ (show 1 ≤ (2 : ℕ) by decide)
+    (show 2 * i + 1 + 2 ≤ 2 * j + 1 by omega)
+  rw [pow_add _ (2 * i + 1) 2, show (2 : ℕ) ^ 2 = 4 by decide] at hsep
+  have := Nat.le_of_dvd (by positivity) hd'
+  omega
+
+/-- The odd numbers and the odd powers of two give an explicit finite lower bound. -/
+@[category API, AMS 5 11]
+theorem exists_admissible_odd_powers (N : ℕ) :
+    ∃ A : Finset ℕ, A ⊆ Icc 1 N ∧ IsAdmissible 2 A ∧
+      A.card = (N + 1) / 2 + (Nat.log 2 N + 1) / 2 := by
+  by_cases hN : N = 0
+  · subst N
+    exact ⟨∅, by simp [IsAdmissible]⟩
+  let k : ℕ := (Nat.log 2 N + 1) / 2
+  let O := (range ((N + 1) / 2)).image fun i => 2 * i + 1
+  let P : Finset ℕ := (range k).image fun i => 2 ^ (2 * i + 1)
+  have hp : ∀ a ∈ P, 2 ∣ a := by
+    intro a ha
+    obtain ⟨i, _, rfl⟩ := mem_image.mp ha
+    rw [pow_succ]
+    exact dvd_mul_left _ _
+  refine ⟨O ∪ P, ?_, admissible_odd_powers ?_, ?_⟩
+  · intro a ha
+    rcases mem_union.mp ha with ho | he
+    · obtain ⟨i, hi, rfl⟩ := mem_image.mp ho
+      simp only [mem_range] at hi
+      exact mem_Icc.mpr ⟨by omega, by omega⟩
+    · obtain ⟨i, hi, rfl⟩ := mem_image.mp he
+      have hi' : 2 * i + 1 ≤ Nat.log 2 N := by
+        have : i < (Nat.log 2 N + 1) / 2 := mem_range.mp hi
+        omega
+      exact mem_Icc.mpr ⟨Nat.succ_le_of_lt (by positivity),
+        (pow_le_pow_right₀ (by decide : 1 ≤ (2 : ℕ)) hi').trans
+        (Nat.pow_log_le_self 2 hN)⟩
+  · intro a ha
+    rcases mem_union.mp ha with ho | he
+    · obtain ⟨i, _, rfl⟩ := mem_image.mp ho
+      exact Or.inl (by omega)
+    · obtain ⟨i, _, rfl⟩ := mem_image.mp he
+      exact Or.inr ⟨i, rfl⟩
+  · have hd : Disjoint O P := by
+      refine disjoint_left.mpr fun a ha hb => ?_
+      have := hp a hb
+      obtain ⟨i, _, rfl⟩ := mem_image.mp ha
+      omega
+    have io : Function.Injective fun i : ℕ => 2 * i + 1 := fun _ _ e => by omega
+    have hi : Function.Injective fun i : ℕ => (2 : ℕ) ^ (2 * i + 1) :=
+      fun _ _ e => by have := (pow_right_strictMono₀ (by decide : 1 < (2 : ℕ))).injective e; omega
+    rw [card_union_of_disjoint hd]
+    dsimp only [O, P]
+    rw [card_image_of_injective _ io, card_image_of_injective _ hi,
+      card_range, card_range]
+
+/--
 Erdős observes that when $t=2$ there exists such an $A$ with
 $\lvert A\rvert \geq \frac{N}{2}+c\log N$ for some constant $c>0$: take $A$ to be the union
 of all odd numbers together with numbers of the shape $2^k$ with $k$ odd.
@@ -134,6 +219,29 @@ theorem erdos_635.variants.logarithmic_lower_bound :
     ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ A : Finset ℕ,
       A ⊆ Finset.Icc 1 N ∧ IsAdmissible 2 A ∧
         (N : ℝ) / 2 + c * Real.log N ≤ A.card := by
-  sorry
+  have hlog := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+  refine ⟨1 / (3 * Real.log 2), by positivity, 2, ?_⟩
+  intro N hN
+  let k := (Nat.log 2 N + 1) / 2
+  obtain ⟨A, hA, ha, hc⟩ := exists_admissible_odd_powers N
+  refine ⟨A, hA, ha, ?_⟩
+  rw [hc, Nat.cast_add]
+  have hk : Nat.log 2 N + 1 ≤ 3 * k := by
+    have := Nat.log_pos (by decide : 1 < 2) hN
+    unfold k
+    omega
+  have hl : Real.log N ≤ (3 * k : ℕ) * Real.log 2 := by
+    rw [← Real.log_pow]
+    apply Real.log_le_log (by positivity)
+    exact_mod_cast (Nat.lt_pow_succ_log_self (by decide : 1 < 2) N).le.trans
+      (pow_le_pow_right₀ (by decide : 1 ≤ (2 : ℕ)) hk)
+  have hn : (N : ℝ) ≤ 2 * (((N + 1) / 2 : ℕ) : ℝ) := by
+    exact_mod_cast (show N ≤ 2 * ((N + 1) / 2) by omega)
+  push_cast at hl
+  change (N : ℝ) / 2 + _ ≤ _ + (k : ℝ)
+  refine add_le_add (by linarith only [hn]) ?_
+  rw [one_div, inv_mul_eq_div]
+  apply (div_le_iff₀ (show 0 < 3 * Real.log 2 by positivity)).mpr
+  linarith only [hl]
 
 end Erdos635
