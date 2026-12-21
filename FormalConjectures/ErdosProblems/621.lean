@@ -73,4 +73,41 @@ theorem erdos_621 :
       4 * (a + t) ≤ n ^ 2 := by
   sorry
 
+/-- Deleting $T$ makes $G$ bipartite if the remaining edges admit a proper two-colouring. -/
+def BipartiteAfter {n : ℕ} (G : SimpleGraph (Fin n)) (T : Finset (Sym2 (Fin n))) : Prop :=
+  ∃ c : Fin n → Bool, ∀ x y, G.Adj x y → s(x, y) ∉ T → c x ≠ c y
+
+/-- Every set of edges whose deletion makes $G$ bipartite meets every triangle.
+In particular, $\tau_1(G)\leq\tau_B(G)$. -/
+@[category API, AMS 5]
+theorem BipartiteAfter.meets_triangle {n : ℕ} {G : SimpleGraph (Fin n)}
+    {T : Finset (Sym2 (Fin n))} (h : BipartiteAfter G T)
+    (x y z : Fin n) (hxy : G.Adj x y) (hyz : G.Adj y z) (hxz : G.Adj x z) :
+    (T ∩ ({s(x, y), s(y, z), s(x, z)} : Finset (Sym2 (Fin n)))).Nonempty := by
+  obtain ⟨c, hc⟩ := h
+  have hit (u v : Fin n) (huv : G.Adj u v) (he : c u = c v) : s(u, v) ∈ T := by
+    by_contra hn
+    exact hc u v huv hn he
+  by_cases h₁ : c x = c y
+  · exact ⟨_, Finset.mem_inter.mpr ⟨hit x y hxy h₁, by simp⟩⟩
+  by_cases h₂ : c y = c z
+  · exact ⟨_, Finset.mem_inter.mpr ⟨hit y z hyz h₂, by simp⟩⟩
+  have h₃ : c x = c z := by
+    cases hx : c x <;> cases hy : c y <;> cases hz : c z <;> simp_all
+  exact ⟨_, Finset.mem_inter.mpr ⟨hit x z hxz h₃, by simp⟩⟩
+
+open scoped Classical in
+/--
+Norin and Sun [NoSu16] proved that $\alpha_1(G)+\tau_B(G)\leq n^2/4$,
+where $\tau_B(G)$ is the minimum number of edges that need to be removed to
+make the graph bipartite.
+-/
+@[category research solved, AMS 5]
+theorem erdos_621.variants.norin_sun (n : ℕ) (G : SimpleGraph (Fin n))
+    (A : Finset (Sym2 (Fin n))) (hA : A ⊆ G.edgeFinset)
+    (h : ∀ x y z : Fin n, G.Adj x y → G.Adj y z → G.Adj x z →
+      (({s(x, y), s(y, z), s(x, z)} : Finset (Sym2 (Fin n))) ∩ A).card ≤ 1) :
+    ∃ T ⊆ G.edgeFinset, BipartiteAfter G T ∧ 4 * (A.card + T.card) ≤ n ^ 2 := by
+  sorry
+
 end Erdos621
