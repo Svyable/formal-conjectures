@@ -20,8 +20,6 @@ public import FormalConjecturesUtil
 /-!
 # Erdős Problem 153
 
-#TODO: Formalize the corresponding conjecture for infinite Sidon sets.
-
 *References:*
  - [erdosproblems.com/153](https://www.erdosproblems.com/153)
  - [ESS94] Erdős, P. and Sárközy, A. and Sós, T., On Sum Sets of Sidon Sets, I. Journal of Number
@@ -47,6 +45,21 @@ $$\frac{1}{t}\sum_{1\leq i<t}(s_{i+1}-s_i)^2 \to \infty$$
 as $\lvert A\rvert\to \infty$? -/
 @[category research open, question, AMS 5]
 theorem erdos_153 : Tendsto f atTop atTop := by
+  sorry
+
+/--
+A similar problem can be asked for infinite Sidon sets.
+Let $A$ be an infinite Sidon set and $A+A=\{s_1<s_2<\cdots\}$. Is it true that
+$$\frac{1}{t}\sum_{1\leq i<t}(s_{i+1}-s_i)^2 \to \infty$$
+as $t\to\infty$?
+-/
+@[category research open, question, AMS 5]
+theorem erdos_153.variants.infinite :
+    ∀ A : Set ℕ, A.Infinite → IsSidon A →
+      let s := Nat.nth (· ∈ A + A)
+      Tendsto (fun t : ℕ =>
+        (∑ i ∈ Finset.range (t - 1), ((s (i + 1) : ℝ) - s i) ^ 2) / (t : ℝ))
+        atTop atTop := by
   sorry
 
 end Erdos153
