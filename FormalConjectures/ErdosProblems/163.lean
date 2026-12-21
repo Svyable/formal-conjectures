@@ -54,6 +54,15 @@ theorem erdos_163 :
         (SimpleGraph.diagonalGraphRamsey H : ℝ) ≤ C * Fintype.card V := by
   sorry
 
--- TODO: Add variants of the problem.
+/--
+It is conjectured that $R(H) \leq 2^{O(d)}n$ for every $d$-degenerate graph $H$ on
+$n$ vertices.
+-/
+@[category research open, AMS 5]
+theorem erdos_163.variants.exponential :
+    ∃ C : ℕ, ∀ (d : ℕ), 1 ≤ d →
+      ∀ (V : Type) [Fintype V] (H : SimpleGraph V), H.IsDegenerate d →
+        SimpleGraph.diagonalGraphRamsey H ≤ 2 ^ (C * d) * Fintype.card V := by
+  sorry
 
 end Erdos163
