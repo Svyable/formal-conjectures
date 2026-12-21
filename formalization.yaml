@@ -1,0 +1,69 @@
+version: "v0.4"
+project:
+  name: "Finite event tests for matching integers to distinct multiples"
+  description: "For a fixed finite set of positive integer labels and integral window width, a matching exists at every real start at least one exactly when it exists at start one and the multiples of the labels through one least common multiple period. The proof floors the start, translates by a common period and retains witnesses between consecutive events. The extremal function still quantifies over all ground set sizes and label sets."
+  authors: ["Sven Hardy Benson"]
+  responsible_maintainers: ["Sven Hardy Benson"]
+  license: Apache-2.0
+classification:
+  arxiv: ["math.CO"]
+sources:
+  - title: "Erdős Problem 650"
+    id: "https://www.erdosproblems.com/650"
+    location: "https://www.erdosproblems.com/650"
+    type: "web discussion"
+    relationship: "background"
+    note: "The open-window formulation motivates these finite reductions."
+    author_endorsement: "not-contacted"
+  - title: "Formal Conjectures PR #10636, original proof commit"
+    id: "https://github.com/Svyable/formal-conjectures/blob/0031898760e42e37bea001a286094c58fb63c269/FormalConjectures/ErdosProblems/650.lean"
+    type: "other"
+    relationship: "adapts"
+    note: "Standalone port of the proofs from the author's fork. Problem definitions and conventions come from the Formal Conjectures authors under Apache-2.0. No priority claim."
+    author_endorsement: "n/a"
+status:
+  scope: "For a fixed finite set of positive integer labels and integral window width, a matching exists at every real start at least one exactly when it exists at start one and the multiples of the labels through one least common multiple period. The proof floors the start, translates by a common period and retains witnesses between consecutive events. The extremal function still quantifies over all ground set sizes and label sets."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT"]
+      framework: "Author-directed AI-assisted Lean development"
+      tool_setup: "Lean, Mathlib and GitHub Actions"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "hosted"
+      prompting_notes: "Port the existing FC proofs and preserve their statements."
+  spend_usd: "not tracked"
+  notes: "AI assisted with Lean proofs, packaging and documentation."
+fidelity:
+  divergences: "FC category and proof-link annotations are omitted. Only the stated finite tests are claimed."
+review:
+  status: "self-assessed"
+  notes: "The original proof files passed FC CI. No independent review of this standalone port is claimed."
+alignment:
+  namespace: Erdos650
+  statements:
+    - source: "FC PR #10636"
+      lean: "Erdos650.windowMatching_real_iff_nat"
+      module: Challenge
+      status: proved
+    - source: "FC PR #10636"
+      lean: "Erdos650.windowMatching_real_iff_finite"
+      module: Challenge
+      status: proved
+    - source: "FC PR #10636"
+      lean: "Erdos650.windowMatching_real_iff_lcm"
+      module: Challenge
+      status: proved
+    - source: "FC PR #10636"
+      lean: "Erdos650.f_eq_sSup_finite_starts"
+      module: Challenge
+      status: proved
+    - source: "FC PR #10636"
+      lean: "Erdos650.windowMatching_real_iff_event_starts"
+      module: Challenge
+      status: proved
