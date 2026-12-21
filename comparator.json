@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "definition_names": [
+    "Finset.HasHypergraphMatching",
+    "Hypergraph.extremalNumber",
+    "Erdos1020.f"
+  ],
+  "enable_nanoda": true,
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos1020.erdos_1020.variants.lower_bound"
+  ]
+}

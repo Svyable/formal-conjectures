@@ -1,0 +1,53 @@
+version: "v0.4"
+project:
+  name: "The two classical lower bounds for the Erdős matching conjecture"
+  description: "For positive integers r and k with n ≥ rk − 1, the maximum size of an r-uniform family on n vertices with no matching of size k is at least the larger of the clique and fixed-set bounds. The clique uses rk − 1 vertices. The second family consists of all edges meeting a fixed set of k − 1 vertices. This proves only the lower bound."
+  authors: ["Sven Hardy Benson"]
+  responsible_maintainers: ["Sven Hardy Benson"]
+  license: Apache-2.0
+classification:
+  arxiv: ["math.CO"]
+sources:
+  - title: "Erdős Problem 1020"
+    id: "https://www.erdosproblems.com/1020"
+    location: "https://www.erdosproblems.com/1020"
+    type: "web discussion"
+    relationship: "formalizes"
+    note: "The two classical examples only. The conjectured upper bound remains outside the claim."
+    author_endorsement: "not-contacted"
+  - title: "Formal Conjectures PR #10639, original proof commit"
+    id: "https://github.com/Svyable/formal-conjectures/blob/cf3676124b22b0bf945745c5365e96d6577fc53d/FormalConjectures/ErdosProblems/1020.lean"
+    type: "other"
+    relationship: "adapts"
+    note: "Standalone port of the proofs from the author's fork. Problem definitions and conventions come from the Formal Conjectures authors under Apache-2.0. No priority claim."
+    author_endorsement: "n/a"
+status:
+  scope: "For positive integers r and k with n ≥ rk − 1, the maximum size of an r-uniform family on n vertices with no matching of size k is at least the larger of the clique and fixed-set bounds. The clique uses rk − 1 vertices. The second family consists of all edges meeting a fixed set of k − 1 vertices. This proves only the lower bound."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT"]
+      framework: "Author-directed AI-assisted Lean development"
+      tool_setup: "Lean, Mathlib and GitHub Actions"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "hosted"
+      prompting_notes: "Port the existing FC proofs and preserve their statements."
+  spend_usd: "not tracked"
+  notes: "AI assisted with Lean proofs, packaging and documentation."
+fidelity:
+  divergences: "FC category and proof-link annotations are omitted. Only the stated lower bound are claimed."
+review:
+  status: "self-assessed"
+  notes: "The original proof files passed FC CI. No independent review of this standalone port is claimed."
+alignment:
+  namespace: Erdos1020
+  statements:
+    - source: "FC PR #10639"
+      lean: "Erdos1020.erdos_1020.variants.lower_bound"
+      module: Challenge
+      status: proved
