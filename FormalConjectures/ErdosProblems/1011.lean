@@ -184,4 +184,65 @@ theorem erdos_1011.variants.five_ge_47 {n : ℕ} (hn : 47 ≤ n) :
     IsLeast (thresholds 5 n) ((n - 6) ^ 2 / 4 + 6) := by
   sorry
 
+/-- The two neighbourhoods of an edge in a triangle-free graph are disjoint
+independent sets. Colour each with one colour and all other vertices separately. -/
+@[category textbook, AMS 5]
+theorem degree_sum_bound {n r : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hf : G.CliqueFree 3) (hr : r ≤ G.chromaticNumber) {v w : Fin n} (h : G.Adj v w) :
+    G.degree v + G.degree w + r ≤ n + 2 := by
+  let S := G.neighborFinset v ∪ G.neighborFinset w
+  have tri {a b c : Fin n} (ab : G.Adj a b) (ac : G.Adj a c) (bc : G.Adj b c) : False :=
+    hf {a, b, c} (is3Clique_triple_iff.mpr ⟨ab, ac, bc⟩)
+  have hd : Disjoint (G.neighborFinset v) (G.neighborFinset w) :=
+    Finset.disjoint_left.mpr fun _ ha hb =>
+      tri h ((G.mem_neighborFinset _ _).mp ha) ((G.mem_neighborFinset _ _).mp hb)
+  let f : Fin n → Option (Option (↥(Sᶜ : Finset (Fin n)))) := fun x =>
+    if hx : x ∈ S then (if G.Adj v x then none else some none)
+    else some (some ⟨x, Finset.mem_compl.mpr hx⟩)
+  have valid : ∀ {x y}, G.Adj x y → f x ≠ f y := by
+    intro x y hxy
+    have hw (u : Fin n) (hu : u ∈ S) (hv : ¬ G.Adj v u) : G.Adj w u := by
+      simpa [S, hv] using hu
+    have hne := hxy.ne
+    unfold f
+    split_ifs <;> simp <;> grind
+  have hc := le_chromaticNumber_iff_colorable.mp hr _ (Coloring.mk f valid).colorable
+  simp only [Fintype.card_option, Fintype.card_coe, Finset.card_compl, Fintype.card_fin] at hc
+  have hl := Finset.card_le_univ S
+  rw [Fintype.card_fin] at hl
+  have hs : S.card = G.degree v + G.degree w := Finset.card_union_of_disjoint hd
+  omega
+
+/-- Sum the edge inequality around a maximum-degree vertex, then complete the
+square. At $r=2$ this recovers Mantel's bound. -/
+@[category textbook, AMS 5]
+theorem erdos_1011.variants.degree_bound (r n : ℕ) (hn : 0 < n) :
+    (2 * n + 2 - r) ^ 2 / 16 + 1 ∈ thresholds r n := by
+  classical
+  intro G hm hr hf
+  let : NeZero n := ⟨hn.ne'⟩
+  obtain ⟨v, hv⟩ := G.exists_maximal_degree_vertex
+  let d := G.degree v
+  have h (w : Fin n) : G.degree w + (if G.Adj v w then 2 * d + r else 0) ≤
+      d + (if G.Adj v w then n + 2 else 0) := by
+    split
+    · rename_i ha
+      have := degree_sum_bound G hf hr ha
+      unfold d; omega
+    · simpa [d, ← hv] using G.degree_le_maxDegree w
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun w _ => h w)
+  simp only [Finset.sum_add_distrib, G.sum_degrees_eq_twice_card_edges,
+    ← Finset.sum_filter, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    smul_eq_mul] at hs
+  have he : Finset.univ.filter (G.Adj v) = G.neighborFinset v := by ext; simp
+  rw [he, card_neighborFinset_eq_degree] at hs
+  change 2 * G.edgeFinset.card + (d * (2 * d) + d * r) ≤ n * d + (d * n + d * 2) at hs
+  rw [← coe_edgeFinset, Set.ncard_coe_finset] at hm
+  have hx : 16 * G.edgeFinset.card ≤ (2 * n + 2 - r) ^ 2 := by
+    generalize hq : 2 * n + 2 - r = q
+    have hl : 2 * n + 2 ≤ q + r := by omega
+    zify at hs hl ⊢
+    nlinarith [sq_nonneg (4 * (d : ℤ) - q), mul_le_mul_of_nonneg_right hl (Int.natCast_nonneg d)]
+  omega
+
 end Erdos1011
