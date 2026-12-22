@@ -75,7 +75,6 @@ theorem erdos_1120.variants.exists_path (f : ℂ[X]) (hf : f.Monic)
     ∃ w : ℂ, ‖w‖ = 1 ∧ ∃ γ : Path (0 : ℂ) w, Set.range γ ⊆ {z | ‖f.eval z‖ ≤ 1} := by
   sorry
 
-
 /-- A positive power does not change the unit sublevel set, hence does not change
 the shortest escape length. -/
 @[category API, AMS 30]
@@ -83,8 +82,7 @@ theorem L_pow (f : ℂ[X]) {k : ℕ} (hk : k ≠ 0) : L (f ^ k) = L f := by
   have hs : {z : ℂ | ‖(f ^ k).eval z‖ ≤ 1} = {z : ℂ | ‖f.eval z‖ ≤ 1} := by
     ext z
     simp only [Set.mem_setOf_eq, eval_pow, norm_pow]
-    exact ⟨fun h ↦ le_of_not_gt fun hz ↦ (not_lt_of_ge h) (one_lt_pow₀ hz hk),
-      fun h ↦ pow_le_one₀ (norm_nonneg _) h⟩
+    exact pow_le_one_iff_of_nonneg (norm_nonneg _) hk
   unfold L
   rw [hs]
 
@@ -98,7 +96,8 @@ theorem W_le_of_dvd {n m : ℕ} (hm : m ≠ 0) (h : n ∣ m) : W n ≤ W m := by
   refine iSup_le fun f ↦ iSup_le fun hf ↦ ?_
   have hmonic : (f ^ k).Monic := hf.1.pow k
   have hdeg : (f ^ k).natDegree = n * k := by
-    rw [natDegree_pow' (pow_ne_zero _ hf.1.leadingCoeff_ne_zero), hf.2.1, Nat.mul_comm]
+    have hlead : f.leadingCoeff ≠ 0 := by rw [show f.leadingCoeff = 1 from hf.1]; exact one_ne_zero
+    rw [natDegree_pow' (pow_ne_zero _ hlead), hf.2.1, Nat.mul_comm]
   have hroots : (f ^ k).rootSet ℂ ⊆ Metric.closedBall 0 1 := by
     intro z hz
     apply hf.2.2
