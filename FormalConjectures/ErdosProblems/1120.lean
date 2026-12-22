@@ -75,4 +75,38 @@ theorem erdos_1120.variants.exists_path (f : ℂ[X]) (hf : f.Monic)
     ∃ w : ℂ, ‖w‖ = 1 ∧ ∃ γ : Path (0 : ℂ) w, Set.range γ ⊆ {z | ‖f.eval z‖ ≤ 1} := by
   sorry
 
+
+/-- A positive power does not change the unit sublevel set, hence does not change
+the shortest escape length. -/
+@[category API, AMS 30]
+theorem L_pow (f : ℂ[X]) {k : ℕ} (hk : k ≠ 0) : L (f ^ k) = L f := by
+  have hs : {z : ℂ | ‖(f ^ k).eval z‖ ≤ 1} = {z : ℂ | ‖f.eval z‖ ≤ 1} := by
+    ext z
+    simp only [Set.mem_setOf_eq, eval_pow, norm_pow]
+    exact ⟨fun h ↦ le_of_not_gt fun hz ↦ (not_lt_of_ge h) (one_lt_pow₀ hz hk),
+      fun h ↦ pow_le_one₀ (norm_nonneg _) h⟩
+  unfold L
+  rw [hs]
+
+/-- The worst-case escape length at degree $n$ is no greater than at a positive
+multiple of $n$: take the corresponding power of each admissible polynomial. -/
+@[category API, AMS 30]
+theorem W_le_of_dvd {n m : ℕ} (hm : m ≠ 0) (h : n ∣ m) : W n ≤ W m := by
+  obtain ⟨k, rfl⟩ := h
+  have hk : k ≠ 0 := fun h0 ↦ hm (by simp [h0])
+  unfold W
+  refine iSup_le fun f ↦ iSup_le fun hf ↦ ?_
+  have hmonic : (f ^ k).Monic := hf.1.pow k
+  have hdeg : (f ^ k).natDegree = n * k := by
+    rw [natDegree_pow' (pow_ne_zero _ hf.1.leadingCoeff_ne_zero), hf.2.1, Nat.mul_comm]
+  have hroots : (f ^ k).rootSet ℂ ⊆ Metric.closedBall 0 1 := by
+    intro z hz
+    apply hf.2.2
+    apply hf.1.mem_rootSet.mpr
+    have hz' := hmonic.mem_rootSet.mp hz
+    rw [map_pow] at hz'
+    exact eq_zero_of_pow_eq_zero hz'
+  rw [← L_pow f hk]
+  exact le_iSup_of_le (f ^ k) (le_iSup_of_le ⟨hmonic, hdeg, hroots⟩ le_rfl)
+
 end Erdos1120
