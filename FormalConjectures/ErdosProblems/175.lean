@@ -61,9 +61,18 @@ theorem erdos_175.variants.logarithmic :
 /--
 The largest $n$ known for which $\binom{2n}{n}$ is not divisible by the square of an odd
 prime is $n=786$ (found by Levine). Guy [Gu04] reports that Erdős 'feels sure that there
-are no larger such $n$'.
+are no larger such $n
+theorem erdos_175.variants.odd_prime_square (n : ℕ) (hn : 786 < n) :
+    ∃ p : ℕ, p.Prime ∧ Odd p ∧ p ^ 2 ∣ (2 * n).choose n := by
+  sorry
+
+end Erdos175
+.
+
+Granville and Ramaré [GrRa96, Theorem 1* and the following paragraph] confirm
+that $786$ is the largest such $n$.
 -/
-@[category research open, AMS 11]
+@[category research solved, AMS 11]
 theorem erdos_175.variants.odd_prime_square (n : ℕ) (hn : 786 < n) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ p ^ 2 ∣ (2 * n).choose n := by
   sorry
