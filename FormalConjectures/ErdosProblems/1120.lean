@@ -81,7 +81,7 @@ the shortest escape length. -/
 theorem L_pow (f : ℂ[X]) {k : ℕ} (hk : k ≠ 0) : L (f ^ k) = L f := by
   have hs : {z : ℂ | ‖(f ^ k).eval z‖ ≤ 1} = {z : ℂ | ‖f.eval z‖ ≤ 1} := by
     ext z
-    simp only [Set.mem_setOf_eq, eval_pow, norm_pow]
+    simp only [Set.mem_ofPred_eq, eval_pow, norm_pow]
     exact pow_le_one_iff_of_nonneg (norm_nonneg _) hk
   unfold L
   rw [hs]
