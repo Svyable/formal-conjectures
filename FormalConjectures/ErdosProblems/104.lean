@@ -62,4 +62,38 @@ theorem erdos_104 :
     (fun n : ℕ => (maxUnitCircleCount n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ) ^ 2) := by
   sorry
 
+/--
+Is the maximum number of distinct unit circles containing at least three of $n$ points in
+the plane $O(n^{3/2})$? Erdős [Er92e] offered a prize for a proof or disproof. The exponent
+would be sharp by the construction of Elekes [El84].
+-/
+@[category research open, question, AMS 52]
+theorem erdos_104.variants.three_halves :
+    (fun n : ℕ ↦ (maxUnitCircleCount n : ℝ)) =O[atTop] (fun n ↦ (n : ℝ) ^ (3 / 2 : ℝ)) := by
+  sorry
+
+def erdos_104.variants.general_position.answer : ℕ → ℕ := sorry
+
+/--
+Determine the maximum number of distinct unit circles containing at least three of $n$
+points in the plane in general position (no three on a line and no four on a circle).
+This is the general position modification of $f(n)$ in [Er75h, p. 2].
+-/
+@[category research open, question value, AMS 52]
+theorem erdos_104.variants.general_position (n : ℕ) :
+    IsGreatest {k : ℕ | ∃ P : Finset ℝ², P.card = n ∧ InGeneralPosition (P : Set ℝ²) ∧
+      unitCircleCount P = k} (erdos_104.variants.general_position.answer n) := by
+  sorry
+
+/-- In general position each circle counted by $f(n)$ contains exactly three of the points. -/
+@[category API, AMS 52]
+theorem ncard_eq_three_of_noFourConcyclic {P : Set ℝ²} (hP : NoFourConcyclic P)
+    (s : Sphere ℝ²) (hs : 3 ≤ {p ∈ P | p ∈ s}.ncard) :
+    {p ∈ P | p ∈ s}.ncard = 3 := by
+  refine le_antisymm ?_ hs
+  by_contra! h
+  obtain ⟨T, hT, hcard⟩ := Set.exists_subset_card_eq (show 4 ≤ {p ∈ P | p ∈ s}.ncard from h)
+  exact hP T (fun _ hp ↦ (hT hp).1) hcard
+    ⟨s.center, s.radius, fun _ hp ↦ mem_sphere.mp (hT hp).2⟩
+
 end Erdos104
