@@ -95,10 +95,17 @@ reciprocal sum tend to infinity as $n\to\infty$? -/
 theorem erdos_460.variants.erdos_graham : Filter.Tendsto (totalSum false) Filter.atTop Filter.atTop := by sorry
 
 /-- In the formulation of [ErGr80] without the zero test, does the sum over
-$0 < a_i < n$ for which some prime $p \leq a_i$ divides $n-a_i$ tend to infinity? -/
-@[category research open, AMS 11, question]
+$0 < a_i < n$ for which some prime $p \leq a_i$ divides $n-a_i$ tend to infinity?
+
+The answer is no. The registered proof of part (ii) also establishes the generic bound
+`properSum_frequently_le` for either convention; take `includeZero = false`
+([Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000019&version=1)).
+The negative statement is explicitly proved for both conventions by
+[`properSum_not_tendsto`](https://github.com/Svyable/erdos-460/blob/5f7c482b35809d8a544e7e65f3c7f34dd342ee48/FC460Bridge.lean#L136)
+with Boolean argument `false`. -/
+@[category research solved, AMS 11, question]
 theorem erdos_460.variants.erdos_graham_proper :
-    Filter.Tendsto (properSum false) Filter.atTop Filter.atTop := by
+    ¬ Filter.Tendsto (properSum false) Filter.atTop Filter.atTop := by
   sorry
 
 /-- Both scans select every rough candidate. A common prime divisor of $n-a$
