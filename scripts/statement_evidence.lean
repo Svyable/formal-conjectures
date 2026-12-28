@@ -103,7 +103,7 @@ def capture (n : Name) (candidate : Option Name) : CoreM Json := do
   let categories := (cats.map (fun t => toString t.category)).qsort (· < ·)
   let question ← getQuestionKind? n
   let body := target.value? true
-  let local ← match candidate with
+  let candidateResult ← match candidate with
     | none => pure Json.null
     | some c => localCandidate target c
   return Json.mkObj [
@@ -113,7 +113,7 @@ def capture (n : Name) (candidate : Option Name) : CoreM Json := do
     ("typeConstants", toJson (target.type.getUsedConstants.qsort Name.lt |>.map Name.toString)),
     ("categories", toJson categories), ("formalProofs", toJson proofs),
     ("question", toJson (question.map toString)),
-    ("bodyHasSorry", toJson (body.map Expr.hasSorry)), ("localCandidate", local)]
+    ("bodyHasSorry", toJson (body.map Expr.hasSorry)), ("localCandidate", candidateResult)]
 
 end StatementEvidence
 
