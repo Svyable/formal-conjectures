@@ -41,15 +41,22 @@ open SimpleGraph
 Let $G$ be a graph with chromatic number $k$ containing no $K_k$. If $a,b\geq 2$ and $a+b=k+1$
 then must there exist two disjoint subgraphs of $G$ with chromatic numbers $\geq a$ and $\geq b$
 respectively?
+
+Okechukwu's [*Universality of double-critical graphs: a disproof of the
+Erdős–Lovász conjecture*](https://hexagonmath.org/2612.10134v1) (2026), Theorem 1.1,
+constructs noncomplete double-critical graphs for sufficiently large chromatic number $k$.
+Such a graph has no $K_k$ and refutes the case $(a,b)=(2,k-1)$: a part of chromatic
+number at least two contains an edge, and deleting its endpoints leaves a graph of
+chromatic number $k-2$. A finite counterexample in universe zero suffices for the negation.
 -/
-@[category research open, AMS 5]
-theorem erdos_628 (V : Type*) [Fintype V] (G : SimpleGraph V) (k : ℕ)
-    (hG_chrom : G.chromaticNumber = (k : ℕ∞))
-    (hG_clique : G.CliqueFree k)
-    (a b : ℕ) (ha : a ≥ 2) (hb : b ≥ 2) (hab : a + b = k + 1) :
-    ∃ (s : Set V),
-      (G.induce s).chromaticNumber ≥ (a : ℕ∞) ∧
-      (G.induce sᶜ).chromaticNumber ≥ (b : ℕ∞) := by
+@[category research solved, AMS 5]
+theorem erdos_628 :
+    ¬ ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (k : ℕ),
+      G.chromaticNumber = (k : ℕ∞) → G.CliqueFree k →
+      ∀ (a b : ℕ), a ≥ 2 → b ≥ 2 → a + b = k + 1 →
+      ∃ (s : Set V),
+        (G.induce s).chromaticNumber ≥ (a : ℕ∞) ∧
+        (G.induce sᶜ).chromaticNumber ≥ (b : ℕ∞) := by
   sorry
 
 /- ## Variants and partial results -/
