@@ -93,3 +93,10 @@ srcDir = "scripts"
 root = "extract_names"
 exeName = "extract_names"
 supportInterpreter = true
+
+[[lean_exe]]
+name = "statement_evidence"
+srcDir = "scripts"
+root = "statement_evidence"
+exeName = "statement_evidence"
+supportInterpreter = true
