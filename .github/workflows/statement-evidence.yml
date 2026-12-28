@@ -1,0 +1,114 @@
+name: Optional statement evidence (fork research)
+on:
+  push:
+    branches: [research/statement-link-verification]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          lint: false
+          test: false
+          use-github-cache: false
+      - run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build statement_evidence
+          lake env lean -DwarningAsError=true scripts/statement_evidence.lean
+          bash scripts/statement-evidence/test.sh
+          git diff --exit-code
+  historical:
+    needs: fixture
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: 1020-before
+            repo: google-deepmind/formal-conjectures
+            pin: e67fd72ee1f47cc0f1056536be90f642ba124d55
+            module: FormalConjectures.ErdosProblems.1020
+            target: Erdos1020.erdos_1020.variants.lower_bound
+          - label: 1020-after
+            repo: Svyable/formal-conjectures
+            pin: 3b398396dfcd3035f41db0919d82c0a9b6183848
+            module: FormalConjectures.ErdosProblems.1020
+            target: Erdos1020.erdos_1020.variants.lower_bound
+          - label: 460-before
+            repo: google-deepmind/formal-conjectures
+            pin: dcfa7ca3db5d975578c930a07ceb4fe03eaa857f
+            module: FormalConjectures.ErdosProblems.460
+            target: Erdos460.erdos_460.parts.ii
+          - label: 460-after
+            repo: Svyable/formal-conjectures
+            pin: de32613c31a503990b91956782d13da01651171c
+            module: FormalConjectures.ErdosProblems.460
+            target: Erdos460.erdos_460.parts.ii
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.pin }}
+          path: historical
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          lint: false
+          test: false
+          use-github-cache: false
+          lake-package-directory: historical
+      - name: Capture exact historical statement and annotations
+        working-directory: historical
+        env:
+          PIN: ${{ matrix.pin }}
+          MODULE: ${{ matrix.module }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PIN"
+          lake exe cache get
+          lake build "$MODULE"
+          git diff --exit-code
+          lake env lean -DwarningAsError=true --run ../scripts/statement_evidence.lean "$MODULE" "$TARGET" > ../capture.json || { cat ../capture.json; exit 1; }
+          python3 -c 'import json; a=json.load(open("../capture.json")); print(a["target"].get("name"), a["target"].get("status"), a["target"].get("categories"), a["target"].get("formalProofs"), a["target"].get("bodyHasSorry"))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fc-${{ matrix.label }}
+          path: capture.json
+  compare:
+    needs: historical
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fc-*
+          path: evidence
+      - run: |
+          python3 scripts/statement-evidence/compare.py evidence/fc-1020-before/capture.json evidence/fc-1020-after/capture.json > 1020.json
+          python3 scripts/statement-evidence/compare.py evidence/fc-460-before/capture.json evidence/fc-460-after/capture.json > 460.json
+          cat 1020.json 460.json
+          python3 -c 'import json; a=json.load(open("1020.json")); b=json.load(open("460.json")); assert a["before"]=="not_loaded" and a["after"]=="loaded"; assert b["statementChanged"] and b["categoryChanged"] and b["proofAnnotationChanged"] and b["placeholderAfter"] is True'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fc-comparison
+          path: |
+            1020.json
+            460.json
