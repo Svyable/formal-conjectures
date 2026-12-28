@@ -1,0 +1,57 @@
+name: Check Erdős 628 negation statement
+on:
+  push:
+    branches:
+      - verify/erdos-628-negation
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source-only parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "b0d00ed71de5c5c8c1e06a0baed076b37887013e"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/verify-erdos-628-negation.yml"
+          git checkout --detach "b0d00ed71de5c5c8c1e06a0baed076b37887013e"
+          test "$(git diff --name-only HEAD^ HEAD)" = "FormalConjectures/ErdosProblems/628.lean"
+      - name: Install native Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          curl -fL --retry 4 https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Native warning-fatal build and statement compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          ./scripts/mk_all_formathlib.sh
+          lake --wfail build FormalConjecturesForMathlib FormalConjecturesUtil
+          lake --wfail test
+          lake --wfail build 'FormalConjectures.ErdosProblems.«628»'
+          curl -fL --retry 3 https://raw.githubusercontent.com/Svyable/500/5c99f5ab69d50034848d92a8b7b9141340efa628/research/tihany-donor-replay/TihanyBridge.lean -o "$RUNNER_TEMP/TihanyBridge.lean"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP'])
+          bridge = (p / 'TihanyBridge.lean').read_text()
+          start = bridge.index('def FC628Statement : Prop :=')
+          end = bridge.index('\n/--', start)
+          decl = bridge[start:end]
+          assert '∀ (W : Type) [Fintype W]' in decl
+          assert 'sorry' not in decl
+          src = 'import FormalConjectures.ErdosProblems.«628»\nopen SimpleGraph\nnamespace ShapeAudit\n'+decl+'\n#check (Erdos628.erdos_628 : ¬ FC628Statement)\nend ShapeAudit\n'
+          (p / 'FC628ShapeAudit.lean').write_text(src)
+          PY
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/FC628ShapeAudit.lean"
+          echo "FC native statement matches independently replayed negative adapter's carrier definition. This is a type check, not a fresh proof of the FC placeholder."
