@@ -83,6 +83,25 @@ theorem IsDGRFamily.mul_le_card {I J : ℕ} {A : Finset ℕ} {R : Finset (Finset
       obtain ⟨r, hr, har⟩ := Finset.mem_biUnion.mp ha
       exact (h.2.1 r hr).1 har
 
+/-- A counterexample needs only an interval construction and a positive set of at least
+the same size with no such family. There is no need to compute the minimum scope. -/
+@[category API, AMS 5 11 94]
+theorem counterexample_of_interval {I J N : ℕ} {A : Finset ℕ}
+    (hN : 0 < N) (hfit : HasDGRIn I J (Finset.Icc 1 N))
+    (hpos : ∀ a ∈ A, 0 < a) (hcard : N ≤ A.card) (hbad : ¬ HasDGRIn I J A) :
+    ¬ ∃ M : ℕ, IsLeastDGRScope I J M ∧
+      ∀ B : Finset ℕ, (∀ b ∈ B, 0 < b) → B.card = M → HasDGRIn I J B := by
+  rintro ⟨M, hM, hall⟩
+  have hle : M ≤ N := le_of_not_gt fun h => hM.2.2 N hN h hfit
+  obtain ⟨B, hBA, hB⟩ := Finset.exists_subset_card_eq (hle.trans hcard)
+  obtain ⟨R, hR, hr, hd⟩ := hall B (fun b hb => hpos b (hBA hb)) hB
+  exact hbad ⟨R, hR, fun r h => ⟨(hr r h).1.trans hBA, (hr r h).2⟩, hd⟩
+
+/-- A ten-mark ruler of length $55$ fits in the positive interval of size $56$. -/
+@[category test, AMS 5 11 94]
+theorem ten_mark_ruler : HasDGRIn 1 10 (Finset.Icc 1 56) := by
+  exact ⟨{{1, 2, 7, 11, 24, 27, 35, 42, 54, 56}}, by decide⟩
+
 /-- Two disjoint three-mark rulers attain the lower bound of six marks. -/
 @[category test, AMS 5 11 94]
 theorem two_three_mark_rulers :
