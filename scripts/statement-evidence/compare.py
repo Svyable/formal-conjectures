@@ -13,7 +13,7 @@ def compare(a,b):
             "typeConstantsChanged":x["typeConstants"]!=y["typeConstants"],
             "categoryChanged":x["categories"]!=y["categories"],
             "proofAnnotationChanged":[z["annotation"] for z in x["formalProofs"]]!=[z["annotation"] for z in y["formalProofs"]],
-            "conditionEvidenceChanged":[z["conditions"] for z in x["formalProofs"]]!=[z["conditions"] for z in y["formalProofs"]],
+            "conditionEvidenceChanged":sorted((z["conditions"] for z in x["formalProofs"] if z["conditions"]),key=lambda z:json.dumps(z,sort_keys=True))!=sorted((z["conditions"] for z in y["formalProofs"] if z["conditions"]),key=lambda z:json.dumps(z,sort_keys=True)),
             "questionChanged":x["question"]!=y["question"],"moduleChanged":x["module"]!=y["module"],
             "placeholderBefore":x["bodyHasSorry"],"placeholderAfter":y["bodyHasSorry"],
             "externalProofMatch":"unknown; metadata is not a statement certificate"}

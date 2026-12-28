@@ -19,6 +19,7 @@ for n,status in (("good","local_type_matches_standard_axiom_report"),("wrong","t
                  ("usesPlaceholder","nonstandard_axioms"),("missing","not_loaded")):
     d=read(n)["target"]
     assert d["bodyHasSorry"] is True and d["localCandidate"]["status"]==status,d
+a=read("before-categoryOnly"); b=json.loads(json.dumps(a)); b["target"]["formalProofs"]=[{"annotation":{"kind":"lean4","link":"https://example.invalid/new","conditions":[]},"conditions":[]}]; assert compare(a,b)["proofAnnotationChanged"] and not compare(a,b)["conditionEvidenceChanged"]
 assert "sorryAx" in read("usesPlaceholder")["target"]["localCandidate"]["axioms"]
 print("FC statement, metadata, conditional-assumption and actual local candidate controls passed")
 for n in ("strengthened","weakened","linkOnly","categoryOnly","renamedOld","conditionalLink"):
