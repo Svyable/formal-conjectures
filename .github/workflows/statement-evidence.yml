@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PIN"
           lake exe cache get
-          lake build "$MODULE"
+          lake build "${MODULE%.*}.«${MODULE##*.}»"
           git diff --exit-code
           lake env lean -DwarningAsError=true --run ../scripts/statement_evidence.lean "$MODULE" "$TARGET" > ../capture.json || { cat ../capture.json; exit 1; }
           python3 -c 'import json; a=json.load(open("../capture.json")); print(a["target"].get("name"), a["target"].get("status"), a["target"].get("categories"), a["target"].get("formalProofs"), a["target"].get("bodyHasSorry"))'

@@ -117,11 +117,15 @@ def capture (n : Name) (candidate : Option Name) : CoreM Json := do
 
 end StatementEvidence
 
+/-- Numeric file components are string names, not numeric Name indices. -/
+def moduleName (s : String) : Name :=
+  (s.splitOn ".").foldl Name.str .anonymous
+
 /-- CLI: module target [candidate-module candidate-name]. Imports trusted built modules only. -/
 unsafe def main (args : List String) : IO Unit := do
   let (mod, target, candidate) ← match args with
-    | [m, t] => pure (m.toName, t.toName, none)
-    | [m, t, cm, c] => pure (m.toName, t.toName, some (cm.toName, c.toName))
+    | [m, t] => pure (moduleName m, t.toName, none)
+    | [m, t, cm, c] => pure (moduleName m, t.toName, some (moduleName cm, c.toName))
     | _ => throw <| IO.userError "usage: statement_evidence MODULE TARGET [CANDIDATE_MODULE CANDIDATE]"
   initSearchPath (← findSysroot)
   enableInitializersExecution
