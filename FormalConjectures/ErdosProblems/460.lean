@@ -153,6 +153,44 @@ theorem roughSum_eq (n : ℕ) : roughSum false n = roughSum true n := by
   constructor <;> rintro ⟨⟨_, ha, han⟩, hr⟩ <;>
     exact ⟨⟨mem_greedyPrefix_of_rough _ ha han hr (by omega), ha, han⟩, hr⟩
 
+/-- Shifting the endpoint and all offsets by one turns the scan with the zero test into
+the scan without it. The first gcd test after the shift compares consecutive integers. -/
+@[category API, AMS 11]
+theorem greedyPrefix_shift {n : ℕ} (hn : 0 < n) (t : ℕ) :
+    greedyPrefix false (n + 1) (t + 1) = (greedyPrefix true n t).image Nat.succ := by
+  induction t with
+  | zero => simp [greedyPrefix]
+  | succ t ih =>
+    rw [greedyPrefix, ih, greedyPrefix]
+    have h : t + 1 = 1 → ∀ b ∈ greedyPrefix true n t, Nat.Coprime (n - (t + 1)) (n - b) := by
+      intro ht
+      have : t = 0 := by omega
+      subst t
+      simpa [greedyPrefix] using (Nat.coprime_self_sub_left hn).mpr (Nat.coprime_one_left n)
+    simp only [or_iff_right_of_imp h]
+    simp only [Nat.succ_ne_zero, Nat.succ.injEq, Finset.forall_mem_image,
+      Nat.succ_sub_succ_eq_sub, false_or]
+    split <;> simp [*]
+
+/-- The unanchored scan at $n+1$ includes the shifted zero as well as the shifted
+positive offsets. The strict upper cutoff is preserved. -/
+@[category API, AMS 11]
+theorem selected_shift {n : ℕ} (hn : 0 < n) :
+    selected false (n + 1) = insert 1 ((selected true n).image Nat.succ) := by
+  have hz : ∀ t, 0 ∈ greedyPrefix true n t := by
+    intro t
+    induction t with
+    | zero => simp [greedyPrefix]
+    | succ t ih => rw [greedyPrefix]; split <;> simp [ih]
+  unfold selected
+  rw [show n + 1 - 1 = n - 1 + 1 by omega, greedyPrefix_shift hn, Finset.filter_image,
+    ← show Nat.succ 0 = 1 from rfl, ← Finset.image_insert]
+  congr 1
+  ext a
+  by_cases ha : a = 0
+  · simp [ha, hz, hn]
+  · simp [ha, Nat.pos_of_ne_zero ha]
+
 /-- At $n=6$, testing against zero selects only $1$ and $5$. -/
 @[category test, AMS 11]
 theorem selected_six : selected true 6 = {1, 5} := by decide
