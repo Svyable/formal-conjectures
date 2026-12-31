@@ -1,0 +1,96 @@
+name: Focused 709 real lower bound verification
+on:
+  push:
+    branches: [research/709-lower-four-verify]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Svyable/formal-conjectures'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exact source and original conjecture pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:Research/Erdos709LowerFour.lean)" = 26a3d42ce8b20ef52e0cf28d69faf3c0d1c58cdb
+          test "$(git rev-parse HEAD:FormalConjectures/ErdosProblems/709.lean)" = 4c59698406f072fade62225df38ba824b66f5013
+          test "$(git rev-parse HEAD:lake-manifest.json)" = 0abd83005cf5132a532f8f8b5b175c9e16d4a01c
+          test "$(git rev-parse HEAD:lean-toolchain)" = 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+          test "$(git rev-parse HEAD^)" = 448b22a780022f58406e3be60f0531844703e9ab
+          git rev-parse HEAD
+          git diff --name-only HEAD^ HEAD
+      - name: Install native Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore exact Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          test "$(git -C .lake/packages/TauCeti rev-parse HEAD)" = d91980bdc255e6e50506be147ad9bcb88eb9fcc0
+          git diff --exit-code -- lake-manifest.json lean-toolchain
+      - name: Native 709 dependency build (existing conjecture placeholders separate)
+        run: lake build +FormalConjectures.ErdosProblems.709
+      - name: Warning-fatal detached proof leaf
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Research
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/Research/Erdos709LowerFour.olean Research/Erdos709LowerFour.lean
+      - name: Every public declaration standard-only audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/Audit709.lean <<'EOF'
+          import Research.Erdos709LowerFour
+          #print axioms Erdos709.LowerFour.U
+          #print axioms Erdos709.LowerFour.Mid
+          #print axioms Erdos709.LowerFour.beta
+          #print axioms Erdos709.LowerFour.gamma
+          #print axioms Erdos709.LowerFour.layer_control
+          #print axioms Erdos709.LowerFour.differences_dvd
+          #print axioms Erdos709.LowerFour.A
+          #print axioms Erdos709.LowerFour.modulus
+          #print axioms Erdos709.LowerFour.M
+          #print axioms Erdos709.LowerFour.modulus_injective
+          #print axioms Erdos709.LowerFour.pairwise_coprime
+          #print axioms Erdos709.LowerFour.crt_start
+          #print axioms Erdos709.LowerFour.S
+          #print axioms Erdos709.LowerFour.S_card
+          #print axioms Erdos709.LowerFour.S_contains_max
+          #print axioms Erdos709.LowerFour.S_inside
+          #print axioms Erdos709.LowerFour.start
+          #print axioms Erdos709.LowerFour.length
+          #print axioms Erdos709.LowerFour.layers
+          #print axioms Erdos709.LowerFour.layers_card
+          #print axioms Erdos709.LowerFour.layer_exhaustion
+          #print axioms Erdos709.LowerFour.bad_windows
+          #print axioms Erdos709.LowerFour.admissible_card
+          #print axioms Erdos709.LowerFour.f_ge_four
+          EOF
+          lake env lean -DwarningAsError=true /tmp/Audit709.lean | tee /tmp/audit709.log
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/audit709.log').read()
+          names=["Erdos709.LowerFour.U","Erdos709.LowerFour.Mid","Erdos709.LowerFour.beta","Erdos709.LowerFour.gamma","Erdos709.LowerFour.layer_control","Erdos709.LowerFour.differences_dvd","Erdos709.LowerFour.A","Erdos709.LowerFour.modulus","Erdos709.LowerFour.M","Erdos709.LowerFour.modulus_injective","Erdos709.LowerFour.pairwise_coprime","Erdos709.LowerFour.crt_start","Erdos709.LowerFour.S","Erdos709.LowerFour.S_card","Erdos709.LowerFour.S_contains_max","Erdos709.LowerFour.S_inside","Erdos709.LowerFour.start","Erdos709.LowerFour.length","Erdos709.LowerFour.layers","Erdos709.LowerFour.layers_card","Erdos709.LowerFour.layer_exhaustion","Erdos709.LowerFour.bad_windows","Erdos709.LowerFour.admissible_card","Erdos709.LowerFour.f_ge_four"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s)
+              assert m, 'missing named audit: '+name
+              axioms={a.strip() for a in (m.group(2) or '').split(',') if a.strip()}
+              assert axioms <= allowed, (name,axioms)
+          print(f'{len(names)} named declarations: standard-only')
+          PY
+      - name: Independent fresh kernel replay of exact leaf
+        run: lake env leanchecker --fresh Research.Erdos709LowerFour
