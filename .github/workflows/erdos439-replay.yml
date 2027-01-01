@@ -1,0 +1,50 @@
+name: Replay the square-sum obstruction
+on:
+  push:
+    branches: ['audit/erdos439-b9753485']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: b9753485534a8f85675087cc6f1f675369bb75c1
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+          mk_all-check: false
+      - name: Extract exactly the new theorem with only Mathlib's square predicate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b9753485534a8f85675087cc6f1f675369bb75c1"
+          git rev-parse HEAD
+          lake exe cache get Mathlib.Algebra.Group.Even
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path('FormalConjectures/ErdosProblems/439.lean').read_text()
+          start = source.index('theorem erdos_439.variants.three_colours')
+          theorem = source[start:source.index('end Erdos439', start)]
+          code = 'module\npublic import Mathlib.Algebra.Group.Even\n@[expose] public section\nnamespace Erdos439\n'
+          code += theorem + 'end Erdos439\n#print axioms Erdos439.erdos_439.variants.three_colours\n'
+          Path('Square.lean').write_text(code)
+          assert code.count('ne 180 304 22') == 1
+          Path('Control.lean').write_text(code.replace('ne 180 304 22', 'ne 180 304 23'))
+          PY
+          if grep -En '\b(sorry|admit|native_decide|sorryAx|axiom)\b' Square.lean; then exit 1; fi
+          lake env lean -DwarningAsError=true -DautoImplicit=false -o Square.olean Square.lean | tee axioms.log
+          grep -Fx "'Erdos439.erdos_439.variants.three_colours' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
+          if lake env lean Control.lean >negative.log 2>&1; then exit 1; fi
+          grep -F '23 * 23' negative.log
+      - name: Replay the proof and its imports from an empty kernel
+        run: |
+          set -euo pipefail
+          lake env bash -c 'export LEAN_PATH=".:$LEAN_PATH"; leanchecker --fresh -v Square'
